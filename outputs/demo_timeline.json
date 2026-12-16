@@ -1,0 +1,126 @@
+[
+  {
+    "scenario": "A: fall in a dead zone, rider silent",
+    "motion_label": "crash_fall",
+    "crash_prob": 0.9999756580076429,
+    "final_state": "SENT",
+    "events": [
+      {
+        "t": 1.67,
+        "kind": "helmet_audio",
+        "detail": {
+          "prompt": "vehicle_ahead",
+          "ttc_s": 1.91
+        }
+      },
+      {
+        "t": 63.0,
+        "kind": "motion_event",
+        "detail": {
+          "crash_prob": 1.0,
+          "severity": "high"
+        }
+      },
+      {
+        "t": 63.0,
+        "kind": "helmet_audio",
+        "detail": {
+          "prompt": "check",
+          "window_s": 20.0
+        }
+      },
+      {
+        "t": 84.0,
+        "kind": "sos_built",
+        "detail": {
+          "lat": 12.93,
+          "lon": 79.2,
+          "severity": "high",
+          "clip": "last_10s_dashcam.mp4",
+          "suggested_hospital": {
+            "hospital_id": "H5",
+            "name": "Sample Private Hospital E",
+            "eta_min": 23.8,
+            "why": "trauma centre within the extra-time limit",
+            "nearest_id": "H2",
+            "nearest_eta_min": 13.0,
+            "extra_min_vs_nearest": 10.7,
+            "transfer_needed": false
+          }
+        }
+      },
+      {
+        "t": 84.0,
+        "kind": "helmet_audio",
+        "detail": {
+          "prompt": "sos_sent"
+        }
+      },
+      {
+        "t": 84.0,
+        "kind": "sos_queued_bluetooth_relay",
+        "detail": {}
+      },
+      {
+        "t": 1440.57,
+        "kind": "sos_sent",
+        "detail": {
+          "route": "relayed by a passing app phone",
+          "relay_delay_min": 22.6
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "B: pothole then stop (should not alert)",
+    "motion_label": "pothole_then_stop",
+    "crash_prob": 4.694835680751174e-05,
+    "final_state": "RIDING",
+    "events": [
+      {
+        "t": 3.0,
+        "kind": "motion_event",
+        "detail": {
+          "crash_prob": 0.0,
+          "severity": "moderate"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "C: fall, rider says I'm okay",
+    "motion_label": "crash_fall",
+    "crash_prob": 0.9999971799210379,
+    "final_state": "RIDING",
+    "events": [
+      {
+        "t": 3.0,
+        "kind": "motion_event",
+        "detail": {
+          "crash_prob": 1.0,
+          "severity": "high"
+        }
+      },
+      {
+        "t": 3.0,
+        "kind": "helmet_audio",
+        "detail": {
+          "prompt": "check",
+          "window_s": 20.0
+        }
+      },
+      {
+        "t": 9.0,
+        "kind": "cancelled_by_rider",
+        "detail": {}
+      },
+      {
+        "t": 9.0,
+        "kind": "helmet_audio",
+        "detail": {
+          "prompt": "cancelled"
+        }
+      }
+    ]
+  }
+]

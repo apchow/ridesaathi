@@ -1,0 +1,165 @@
+{
+  "params": {
+    "traffic_vph": 300.0,
+    "adoption": 0.02,
+    "p_handover": 0.7,
+    "carrier_kmh": 50.0,
+    "zone_km": [
+      2.0,
+      12.0
+    ],
+    "horizon_min": 180.0
+  },
+  "rows": [
+    {
+      "traffic_vph": 60,
+      "adoption": 0.005,
+      "delivered_within_horizon": 0.71315,
+      "within_10_min": 0.03925,
+      "within_30_min": 0.1687,
+      "within_60_min": 0.3271,
+      "median_min": 66.43062902371237,
+      "p90_min": 148.81591993470224
+    },
+    {
+      "traffic_vph": 60,
+      "adoption": 0.01,
+      "delivered_within_horizon": 0.9133,
+      "within_10_min": 0.08215,
+      "within_30_min": 0.3065,
+      "within_60_min": 0.5445,
+      "median_min": 47.274950455872585,
+      "p90_min": 125.45706142736509
+    },
+    {
+      "traffic_vph": 60,
+      "adoption": 0.02,
+      "delivered_within_horizon": 0.9926,
+      "within_10_min": 0.15525,
+      "within_30_min": 0.51855,
+      "within_60_min": 0.7972,
+      "median_min": 28.518664612875142,
+      "p90_min": 84.52725084062575
+    },
+    {
+      "traffic_vph": 60,
+      "adoption": 0.05,
+      "delivered_within_horizon": 0.99995,
+      "within_10_min": 0.3366,
+      "within_30_min": 0.83945,
+      "within_60_min": 0.9789,
+      "median_min": 14.096992986040462,
+      "p90_min": 37.423425865946705
+    },
+    {
+      "traffic_vph": 60,
+      "adoption": 0.1,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.5532,
+      "within_30_min": 0.97085,
+      "within_60_min": 0.99975,
+      "median_min": 9.131585135102522,
+      "p90_min": 20.85412698593139
+    },
+    {
+      "traffic_vph": 300,
+      "adoption": 0.005,
+      "delivered_within_horizon": 0.99775,
+      "within_10_min": 0.1888,
+      "within_30_min": 0.59865,
+      "within_60_min": 0.8618,
+      "median_min": 23.829025354438627,
+      "p90_min": 69.77236812797715
+    },
+    {
+      "traffic_vph": 300,
+      "adoption": 0.01,
+      "delivered_within_horizon": 0.99995,
+      "within_10_min": 0.3366,
+      "within_30_min": 0.83945,
+      "within_60_min": 0.9789,
+      "median_min": 14.096992986040462,
+      "p90_min": 37.423425865946705
+    },
+    {
+      "traffic_vph": 300,
+      "adoption": 0.02,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.5532,
+      "within_30_min": 0.97085,
+      "within_60_min": 0.99975,
+      "median_min": 9.131585135102522,
+      "p90_min": 20.85412698593139
+    },
+    {
+      "traffic_vph": 300,
+      "adoption": 0.05,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.85465,
+      "within_30_min": 0.9999,
+      "within_60_min": 1.0,
+      "median_min": 5.601123458424988,
+      "p90_min": 11.193693498847034
+    },
+    {
+      "traffic_vph": 300,
+      "adoption": 0.1,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.97055,
+      "within_30_min": 1.0,
+      "within_60_min": 1.0,
+      "median_min": 4.069188868999933,
+      "p90_min": 7.8435880410924534
+    },
+    {
+      "traffic_vph": 1000,
+      "adoption": 0.005,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.4927,
+      "within_30_min": 0.94935,
+      "within_60_min": 0.99855,
+      "median_min": 10.147871602855218,
+      "p90_min": 24.183570694375337
+    },
+    {
+      "traffic_vph": 1000,
+      "adoption": 0.01,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.73225,
+      "within_30_min": 0.9972,
+      "within_60_min": 0.99995,
+      "median_min": 6.873393697685227,
+      "p90_min": 14.346767982178944
+    },
+    {
+      "traffic_vph": 1000,
+      "adoption": 0.02,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.91515,
+      "within_30_min": 0.99995,
+      "within_60_min": 1.0,
+      "median_min": 4.8740505049769896,
+      "p90_min": 9.522558492537037
+    },
+    {
+      "traffic_vph": 1000,
+      "adoption": 0.05,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.9954,
+      "within_30_min": 1.0,
+      "within_60_min": 1.0,
+      "median_min": 3.310566149473341,
+      "p90_min": 6.475767213992624
+    },
+    {
+      "traffic_vph": 1000,
+      "adoption": 0.1,
+      "delivered_within_horizon": 1.0,
+      "within_10_min": 0.9999,
+      "within_30_min": 1.0,
+      "within_60_min": 1.0,
+      "median_min": 2.614643915785196,
+      "p90_min": 5.429783110238085
+    }
+  ]
+}

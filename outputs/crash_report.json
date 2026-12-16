@@ -1,0 +1,164 @@
+{
+  "warning": "SIMULATED traces only. These are not field accuracy figures.",
+  "threshold": 0.5,
+  "features": [
+    "peak_acc_g",
+    "peak_gyro_dps",
+    "time_above_2p5g_s",
+    "orientation_change_deg",
+    "post_acc_std_g",
+    "post_gyro_mean_dps",
+    "speed_before_kmh",
+    "speed_after_kmh",
+    "max_jerk_g_per_s"
+  ],
+  "importances": {
+    "peak_acc_g": 0.026,
+    "peak_gyro_dps": 0.0458,
+    "time_above_2p5g_s": 0.3373,
+    "orientation_change_deg": 0.1292,
+    "post_acc_std_g": 0.0084,
+    "post_gyro_mean_dps": 0.0062,
+    "speed_before_kmh": 0.0542,
+    "speed_after_kmh": 0.0676,
+    "max_jerk_g_per_s": 0.3252
+  },
+  "results": [
+    {
+      "set": "held-out, same road roughness",
+      "n": 2000,
+      "model": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.0007,
+        "tp": 599,
+        "fp": 1,
+        "fn": 1,
+        "tn": 1399
+      },
+      "rule_baseline": {
+        "recall": 0.53,
+        "false_alarm_rate": 0.0
+      },
+      "per_class": {
+        "normal": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "speed_breaker": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "hard_brake": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "phone_drop_at_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole_then_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.005,
+          "rule_false_alarm_rate": 0.0
+        },
+        "tipover_parked": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "crash_fall": {
+          "n": 200,
+          "model_detected_as_crash": 0.995,
+          "rule_detected_as_crash": 0.69
+        },
+        "crash_collision": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.745
+        },
+        "crash_upright": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.155
+        }
+      }
+    },
+    {
+      "set": "stress: rougher roads than training",
+      "n": 2000,
+      "model": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.075,
+        "tp": 600,
+        "fp": 105,
+        "fn": 0,
+        "tn": 1295
+      },
+      "rule_baseline": {
+        "recall": 0.55,
+        "false_alarm_rate": 0.0
+      },
+      "per_class": {
+        "normal": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole": {
+          "n": 200,
+          "model_false_alarm_rate": 0.005,
+          "rule_false_alarm_rate": 0.0
+        },
+        "speed_breaker": {
+          "n": 200,
+          "model_false_alarm_rate": 0.03,
+          "rule_false_alarm_rate": 0.0
+        },
+        "hard_brake": {
+          "n": 200,
+          "model_false_alarm_rate": 0.005,
+          "rule_false_alarm_rate": 0.0
+        },
+        "phone_drop_at_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole_then_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.23,
+          "rule_false_alarm_rate": 0.0
+        },
+        "tipover_parked": {
+          "n": 200,
+          "model_false_alarm_rate": 0.255,
+          "rule_false_alarm_rate": 0.0
+        },
+        "crash_fall": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.725
+        },
+        "crash_collision": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.76
+        },
+        "crash_upright": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.165
+        }
+      }
+    }
+  ]
+}

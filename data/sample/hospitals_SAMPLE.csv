@@ -1,0 +1,8 @@
+# SAMPLE DATA, MADE UP FOR THE DEMO. Not real hospitals and not real capabilities.
+# A real deployment would use a verified state list (for example the state health department's trauma care facility list) checked with the hospitals.
+id,name,lat,lon,trauma_level,ct_24x7,neurosurgery,blood_bank
+H1,Sample Primary Health Centre A,12.9200,79.1300,none,no,no,no
+H2,Sample Community Health Centre B,12.9700,79.2400,none,no,no,yes
+H3,Sample District Hospital C,12.9350,79.3300,level2,yes,no,yes
+H4,Sample Medical College Hospital D,12.8800,79.5600,level1,yes,yes,yes
+H5,Sample Private Hospital E,13.0300,79.1800,level2,yes,yes,yes
