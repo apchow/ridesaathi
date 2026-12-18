@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RideSaathi screen mockups</title>
+<link rel="stylesheet" href="fonts/devanagari.css">
+<style>
+  :root {
+    --bg: #0d1015; --card: #171b22; --card2: #1f252e; --line: #2a313c;
+    --text: #f2f4f7; --muted: #9aa4b2; --dim: #6b7584;
+    --ok: #3ccf7a; --warn: #ffb020; --sos: #ff4d4f; --info: #5aa9ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1330px;
+    font-family: "Inter", "Noto Sans Devanagari", "FreeSans", sans-serif;
+    background: #e9ecf1; color: var(--text); padding: 40px;
+  }
+  .board-title { color: #1b2230; font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .board-sub { color: #4b5565; font-size: 15px; margin-bottom: 32px; }
+  .board { display: flex; flex-wrap: wrap; gap: 36px; }
+  .cell { display: flex; flex-direction: column; gap: 12px; }
+  .caption { color: #1b2230; font-size: 15px; font-weight: 600; width: 390px; }
+  .caption span { display: block; color: #4b5565; font-weight: 400; font-size: 13px; margin-top: 3px; }
+
+  .phone {
+    width: 390px; height: 844px; border-radius: 44px; background: var(--bg);
+    border: 10px solid #000; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(15,20,30,.25);
+  }
+  .status { display: flex; justify-content: space-between; padding: 14px 26px 6px; font-size: 14px; font-weight: 600; }
+  .status .r { display: flex; gap: 8px; align-items: center; color: var(--muted); font-weight: 500; }
+  .nosig { color: var(--sos); }
+  .screen { flex: 1; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .hi { font-family: "Noto Sans Devanagari", "FreeSans", sans-serif; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+  .brand b { color: var(--ok); }
+  .lang { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+
+  .hero { background: var(--card); border-radius: 22px; padding: 22px; text-align: center; }
+  .speed { font-size: 84px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+  .unit { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+  .pill.ok { background: rgba(60,207,122,.14); color: var(--ok); }
+  .pill.warn { background: rgba(255,176,32,.14); color: var(--warn); }
+  .pill.sos { background: rgba(255,77,79,.16); color: var(--sos); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { background: var(--card); border-radius: 18px; padding: 14px 15px; }
+  .tile .k { color: var(--muted); font-size: 12.5px; }
+  .tile .v { font-size: 16px; font-weight: 700; margin-top: 5px; }
+  .tile .s { color: var(--dim); font-size: 12px; margin-top: 3px; }
+  .v.ok { color: var(--ok); } .v.warn { color: var(--warn); } .v.sos { color: var(--sos); }
+
+  .row { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .row .m { color: var(--muted); }
+  .spacer { flex: 1; }
+  .bigbtn { border-radius: 22px; padding: 22px; text-align: center; font-size: 22px; font-weight: 800; }
+  .bigbtn small { display: block; font-size: 14px; font-weight: 500; margin-top: 4px; opacity: .85; }
+  .bigbtn.ok { background: var(--ok); color: #06240f; }
+  .bigbtn.sos { background: var(--sos); color: #fff; }
+  .bigbtn.ghost { background: var(--card2); color: var(--text); font-size: 17px; padding: 16px; }
+  .note { color: var(--dim); font-size: 12px; text-align: center; line-height: 1.45; }
+
+  /* hazard */
+  .alertband { background: var(--warn); color: #241600; border-radius: 24px; padding: 26px 22px; text-align: center; }
+  .alertband .big { font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .alertband .hi { font-size: 22px; font-weight: 700; margin-top: 8px; }
+  .alertband .ttc { margin-top: 14px; font-size: 15px; font-weight: 600; }
+  .car { margin: 0 auto; width: 100%; height: 210px; background: linear-gradient(#202733, #141920); border-radius: 22px; position: relative; overflow: hidden; }
+  .road { position: absolute; bottom: 0; left: 50%; width: 260px; height: 210px; transform: translateX(-50%); background: #2a2f38; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+  .lane { position: absolute; left: 50%; bottom: 0; width: 6px; height: 210px; transform: translateX(-50%); background: repeating-linear-gradient(#cfd5de 0 18px, transparent 18px 36px); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .6; }
+  .bbox { position: absolute; left: 50%; top: 72px; width: 120px; height: 84px; transform: translateX(-50%); border: 3px solid var(--warn); border-radius: 8px; background: rgba(255,176,32,.12); }
+  .bbox::after { content: "car · 0.91"; position: absolute; top: -24px; left: -3px; background: var(--warn); color: #241600; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+  .cam { position: absolute; top: 10px; right: 12px; font-size: 11px; color: var(--muted); background: rgba(0,0,0,.4); padding: 3px 8px; border-radius: 6px; }
+
+  /* check */
+  .ring { width: 230px; height: 230px; border-radius: 50%; margin: 6px auto 0;
+    background: conic-gradient(var(--warn) 0 70%, var(--card2) 70% 100%);
+    display: grid; place-items: center; }
+  .ring .in { width: 196px; height: 196px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; text-align: center; }
+  .ring .n { font-size: 72px; font-weight: 800; line-height: 1; }
+  .ring .l { color: var(--muted); font-size: 14px; }
+  .q { text-align: center; }
+  .q .en { font-size: 30px; font-weight: 800; }
+  .q .hi { font-size: 24px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .q .sub { color: var(--muted); font-size: 14px; margin-top: 10px; line-height: 1.45; }
+
+  /* sos */
+  .sosHead { background: linear-gradient(160deg, #3a1214, #1a0c0e); border: 1px solid #5a1c1f; border-radius: 22px; padding: 20px; }
+  .sosHead .t { font-size: 26px; font-weight: 800; margin-top: 10px; }
+  .sosHead .d { color: #e3b5b6; font-size: 14px; margin-top: 6px; line-height: 1.45; }
+  .pulse { position: relative; width: 66px; height: 66px; margin: 4px auto 0; }
+  .pulse i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--info); }
+  .pulse i:nth-child(2) { inset: 12px; opacity: .7; } .pulse i:nth-child(3) { inset: 24px; background: var(--info); }
+  .steps { background: var(--card); border-radius: 18px; padding: 6px 16px; }
+  .step { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: flex-start; }
+  .step:last-child { border-bottom: 0; }
+  .step .ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: none; margin-top: 1px; }
+  .ic.done { background: var(--ok); color: #06240f; } .ic.now { background: var(--info); color: #04172b; } .ic.wait { border: 2px solid var(--line); }
+  .step .m { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+  .hosp { background: var(--card); border-radius: 18px; padding: 16px; }
+  .hosp .k { color: var(--muted); font-size: 12.5px; }
+  .hosp .n { font-size: 18px; font-weight: 700; margin-top: 4px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 7px; background: var(--card2); color: var(--text); }
+  .tag.g { background: rgba(60,207,122,.14); color: var(--ok); }
+  .hosp .why { color: var(--muted); font-size: 12.5px; margin-top: 10px; line-height: 1.45; }
+
+  /* relayer */
+  .lock { background: radial-gradient(120% 70% at 50% 0%, #22324a, #0d1015 70%); }
+  .clock { text-align: center; font-size: 76px; font-weight: 300; letter-spacing: -2px; margin-top: 18px; }
+  .date { text-align: center; color: var(--muted); font-size: 15px; margin-top: -6px; }
+  .notif { background: rgba(32,38,48,.92); border: 1px solid var(--line); border-radius: 22px; padding: 16px; }
+  .notif .h { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
+  .notif .t { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .notif .b { color: #c9d1dc; font-size: 14px; margin-top: 5px; line-height: 1.45; }
+  .notif .acts { display: flex; gap: 8px; margin-top: 12px; }
+  .notif .acts div { flex: 1; text-align: center; background: var(--card2); border-radius: 12px; padding: 10px; font-size: 14px; font-weight: 600; }
+  .sms { background: var(--card2); border-radius: 18px 18px 18px 6px; padding: 13px 15px; font-size: 14px; line-height: 1.45; color: #dfe4ea; overflow-wrap: anywhere; }
+  .sms u { color: var(--info); }
+  .smsm { color: var(--dim); font-size: 11.5px; margin-top: 6px; }
+  .watermark { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: #4a5361; letter-spacing: .3px; }
+</style>
+</head>
+<body>
+<div class="board-title">RideSaathi: phone screen mockups</div>
+<div class="board-sub">Design mockups, not a built app. All data is sample data and matches <code>python demo.py</code> scenario A (SIMULATED).</div>
+
+<div class="board">
+
+<!-- 1 RIDING -->
+<div class="cell">
+<div class="phone" id="s1">
+  <div class="status"><span>9:41 PM</span><span class="r"><span class="nosig">No signal</span> · 🔋 64%</span></div>
+  <div class="screen">
+    <div class="topbar"><div class="brand">Ride<b>Saathi</b></div><div class="lang">EN · <span class="hi">हिं</span></div></div>
+    <div class="hero">
+      <div class="pill ok"><span class="dot"></span>Protected · riding</div>
+      <div class="speed" style="margin-top:18px">42</div>
+      <div class="unit">km/h · 37 min riding</div>
+    </div>
+    <div class="grid">
+      <div class="tile"><div class="k">Crash check</div><div class="v ok">On</div><div class="s">Motion sensors, on the phone</div></div>
+      <div class="tile"><div class="k">Helmet headset</div><div class="v ok">Connected</div><div class="s">Voice + button</div></div>
+      <div class="tile"><div class="k">Dashcam alerts</div><div class="v ok">On</div><div class="s">Last 10 s kept on phone</div></div>
+      <div class="tile"><div class="k">Mobile signal</div><div class="v warn">None</div><div class="s">SOS will relay via riders</div></div>
+    </div>
+    <div class="row"><span>Nearby riders with the app</span><span class="m">2 passed in 10 min</span></div>
+    <div class="row"><span>Emergency contacts</span><span class="m">3 set</span></div>
+    <div class="spacer"></div>
+    <div class="bigbtn sos" style="font-size:18px;padding:16px">Hold for SOS<small>Hold 3 seconds</small></div>
+  </div>
+</div>
+<div class="caption">1 · Riding<span>Glanceable status. Everything runs on the phone; here there is no signal, and the app says what that means.</span></div>
+</div>
+
+<!-- 2 HAZARD -->
+<div class="cell">
+<div class="phone" id="s2">
+  <div class="status"><span>9:41 PM</span><span class="r"><span class="nosig">No signal</span> · 🔋 64%</span></div>
+  <div class="screen">
+    <div class="topbar"><div class="brand">Ride<b>Saathi</b></div><div class="pill warn" style="padding:5px 11px"><span class="dot"></span>Alert</div></div>
+    <div class="car"><div class="road"></div><div class="lane"></div><div class="bbox"></div><div class="cam">Dashcam · live</div></div>
+    <div class="alertband">
+      <div class="big">Vehicle closing ahead</div>
+      <div class="hi">आगे गाड़ी पास आ रही है</div>
+      <div class="ttc">Time to collision 1.9 s · closing ~29 km/h</div>
+    </div>
+    <div class="row"><span>🔊 Spoken in helmet</span><span class="m">once, then quiet 10 s</span></div>
+    <div class="spacer"></div>
+    <div class="note">The voice is the alert; the screen is for later review.<br>In low visibility the app says “camera alerts paused” instead of guessing.</div>
+  </div>
+</div>
+<div class="caption">2 · Hazard alert<span>Only when a vehicle in the rider's lane is closing in under 2 s. Rare on purpose.</span></div>
+</div>
+
+<!-- 3 CHECK -->
+<div class="cell">
+<div class="phone" id="s3">
+  <div class="status"><span>9:42 PM</span><span class="r"><span class="nosig">No signal</span> · 🔋 63%</span></div>
+  <div class="screen">
+    <div class="pill warn" style="align-self:center"><span class="dot"></span>Possible fall detected</div>
+    <div class="ring"><div class="in"><div><div class="n">14</div><div class="l">seconds to cancel</div></div></div></div>
+    <div class="q">
+      <div class="en">Are you okay?</div>
+      <div class="hi">क्या आप ठीक हैं?</div>
+      <div class="sub">Say <b>“I am okay”</b> or press the helmet button.<br>If there is no answer, SOS is sent.</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="bigbtn ok">I'm okay<small class="hi">मैं ठीक हूँ</small></div>
+    <div class="bigbtn ghost">Send SOS now</div>
+  </div>
+</div>
+<div class="caption">3 · “Are you okay?”<span>Started by the crash model (probability 1.0 here). A false alarm costs one tap or one sentence.</span></div>
+</div>
+
+<!-- 4 SOS QUEUED -->
+<div class="cell">
+<div class="phone" id="s4">
+  <div class="status"><span>9:42 PM</span><span class="r"><span class="nosig">No signal</span> · 🔋 63%</span></div>
+  <div class="screen">
+    <div class="sosHead">
+      <div class="pill sos"><span class="dot"></span>SOS active · high severity</div>
+      <div class="t">No signal here. Asking passing riders to carry your SOS.</div>
+      <div class="d">Your phone is broadcasting a 32-byte SOS over Bluetooth. It will also send by SMS the moment signal returns.</div>
+    </div>
+    <div class="pulse"><i></i><i></i><i></i></div>
+    <div class="steps">
+      <div class="step"><div class="ic done">✓</div><div>Fall detected, no answer in 20 s<div class="m">9:42:24 PM</div></div></div>
+      <div class="step"><div class="ic done">✓</div><div>SOS built: location, time, last 10 s clip<div class="m">12.93000, 79.20000</div></div></div>
+      <div class="step"><div class="ic now">⋯</div><div>Broadcasting to passing app phones<div class="m">Waiting for a rider to pass · 3 min</div></div></div>
+      <div class="step"><div class="ic wait"></div><div>Delivered to contacts and 108/112 gateway</div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="bigbtn ghost">I'm okay, cancel SOS</div>
+    <div class="note">Screen dimmed to save battery · broadcasting every second</div>
+  </div>
+</div>
+<div class="caption">4 · SOS in a dead zone<span>Honest about the wait: on quiet roads with few app users, relay can take over an hour.</span></div>
+</div>
+
+<!-- 5 CONTACT RECEIVES -->
+<div class="cell">
+<div class="phone" id="s5">
+  <div class="status"><span>10:05 PM</span><span class="r">4G · 🔋 72%</span></div>
+  <div class="screen">
+    <div class="sosHead">
+      <div class="pill sos"><span class="dot"></span>SOS · high severity</div>
+      <div class="t">Arjun may have crashed and did not answer.</div>
+      <div class="d">You are one of Arjun's emergency contacts. Help has been asked for through 108/112.</div>
+    </div>
+    <div class="sms">RideSaathi SOS: high crash, rider did not answer. <u>https://maps.google.com/?q=12.93000,79.20000</u> id 75717cee Suggest: Sample Private Hospital E<div class="smsm">SMS · 10:05 PM</div></div>
+    <div class="steps">
+      <div class="step"><div class="ic done">✓</div><div>Fall detected, no answer in 20 s<div class="m">9:42 PM · in a no-signal stretch</div></div></div>
+      <div class="step"><div class="ic done">✓</div><div>Carried out by a passing rider's phone<div class="m">1 hop · delivered 22.6 min after the fall</div></div></div>
+    </div>
+    <div class="hosp">
+      <div class="k">Suggested to the 108 dispatcher, who decides</div>
+      <div class="n">Sample Private Hospital E</div>
+      <div class="tags"><span class="tag g">Trauma level 2</span><span class="tag g">CT 24×7</span><span class="tag">~24 min</span></div>
+      <div class="why">Chosen over the nearest centre (~13 min): it can treat trauma and adds only 10.7 min.</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="grid"><div class="bigbtn sos" style="font-size:17px;padding:15px">Call 112</div><div class="bigbtn ghost" style="padding:15px">Open map</div></div>
+  </div>
+</div>
+<div class="caption">5 · An emergency contact's phone<span>The SMS text is exactly what <code>relay/packet.py</code> produces. Rider name and hospital are sample data.</span></div>
+</div>
+
+<!-- 6 RELAYER -->
+<div class="cell">
+<div class="phone lock" id="s6">
+  <div class="status"><span>10:05 PM</span><span class="r">4G · 🔋 81%</span></div>
+  <div class="screen">
+    <div class="clock">10:05</div>
+    <div class="date">Friday, 18 December</div>
+    <div style="height:20px"></div>
+    <div class="notif">
+      <div class="h"><span>🛟 RideSaathi</span><span>now</span></div>
+      <div class="t">You carried an SOS out of a dead zone</div>
+      <div class="b">A rider's phone about 3 km back reported a fall with no answer. Your phone picked it up as you passed and has now delivered it. Nothing else to do.</div>
+      <div class="acts"><div>Details</div><div>Call 112</div></div>
+    </div>
+    <div class="notif">
+      <div class="h"><span>🛟 RideSaathi</span><span>4 min ago</span></div>
+      <div class="t">Carrying 1 SOS</div>
+      <div class="b">It will send automatically when you reach signal. If you can safely stop, the rider is about 3 km behind you.</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="note">Relayers see only that an SOS exists and roughly where.<br>No name, no phone number.</div>
+  </div>
+</div>
+<div class="caption">6 · A passing rider's phone<span>Store and forward: the relayer does nothing; their phone delivers once it has signal.</span></div>
+</div>
+
+</div>
+</body>
+</html>

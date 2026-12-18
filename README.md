@@ -42,7 +42,7 @@ pytest -q                             # 19 tests
 
 Everything shown in the demo video is produced by `demo.py` and the commands above. The same commands run on every push in GitHub Actions (`.github/workflows/tests.yml`).
 
-**Documents:** [submission write-up](docs/writeup.md) · [architecture and SOS packet format](docs/architecture.md) · [deck outline](docs/deck_outline.md) · [demo video script](docs/demo_script.md)
+**Documents:** [submission write-up](docs/writeup.md) · [architecture and SOS packet format](docs/architecture.md) · [deck outline](docs/deck_outline.md) · [demo video script](docs/demo_script.md) · [phone screen mockups](docs/mockups/png/all_screens.png) (design only; open `docs/mockups/index.html` in a browser)
 
 **Try it on your own ride:** record the phone's accelerometer and gyroscope (any sensor-logger app that exports CSV), then run `python -m ridesaathi.crash.classify_csv your.csv --columns ax=accX,ay=accY,az=accZ,gx=gyroX,gy=gyroY,gz=gyroZ` with your column names. Acceleration must be in g and rotation in deg/s (see `ridesaathi/crash/load_csv.py`).
 
@@ -151,6 +151,7 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 | Real motion data (next step) | JIIT New Delhi two-wheeler accelerometer traces, IEEE DataPort | CC BY 4.0; not downloaded (needs login) |
 | Voice prompts | Generated with espeak-ng | espeak-ng is GPL-3.0; it is a tool we run, not bundled code |
 | numpy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style permissive licences |
+| Hindi font in the mockups | Noto Sans Devanagari, Google Fonts | SIL Open Font License 1.1 |
 | Road statistics | IIT Madras hackathon page (MoRTH 2024 figures); Sangli study PMC11896012 | Cited, not redistributed |
 
 ## Team
