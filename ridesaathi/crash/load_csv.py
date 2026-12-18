@@ -6,6 +6,7 @@ Expected CSV columns (rename yours to match):
   ax,ay,az acceleration in g  (multiply m/s^2 by 1/9.81 first)
   gx,gy,gz rotation in deg/s
   speed    km/h (optional; 0 if missing)
+Lines starting with '#' are comments and skipped.
 The trace is resampled to 100 Hz.
 
 Intended first real source: the JIIT New Delhi two-wheeler accelerometer traces
@@ -26,7 +27,7 @@ def load(path: str | Path, columns: dict[str, str] | None = None) -> dict:
     cmap = {k: k for k in ("t", "ax", "ay", "az", "gx", "gy", "gz", "speed")}
     cmap.update(columns or {})
     with open(path, newline="") as f:
-        rows = list(csv.DictReader(f))
+        rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
     if not rows:
         raise ValueError(f"{path} has no rows")
     get = lambda k: np.array([float(r.get(cmap[k], 0) or 0) for r in rows])
