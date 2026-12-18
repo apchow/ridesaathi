@@ -33,9 +33,9 @@ pip install -r requirements.txt
 python -m ridesaathi.crash.model      # train + evaluate the crash model
 python -m ridesaathi.relay.sim        # dead-zone relay sweep
 python -m ridesaathi.routing.router   # hospital choice for a sample location
-python -m ridesaathi.voice.prompts    # helmet prompts as WAV (needs espeak-ng)
+python -m ridesaathi.voice.prompts    # rebuild helmet prompts as WAV (needs espeak-ng; ready-made in outputs/voice/)
 python demo.py                        # end-to-end timelines used in the video
-pytest -q                             # 12 tests
+pytest -q                             # 12 tests (pytest.ini puts the repo root on the path)
 ```
 
 Everything shown in the demo video is produced by `demo.py` and the commands above.
@@ -49,7 +49,7 @@ Everything shown in the demo video is produced by `demo.py` and the commands abo
 | `ridesaathi/crash/model.py` | Random forest vs a simple rule baseline; held-out and stress tests |
 | `ridesaathi/crash/load_csv.py` | Loads a real recording (CSV) into the same format |
 | `ridesaathi/hazard/ttc.py` | Time-to-collision from how fast a vehicle's box grows; rate limits; pause in low confidence; detections CSV loader |
-| `ridesaathi/voice/prompts.py` | Hindi and English helmet prompts |
+| `ridesaathi/voice/prompts.py` | Hindi and English helmet prompts (5 each); WAVs in `outputs/voice/` |
 | `ridesaathi/relay/sim.py` | Monte Carlo of store-and-forward SOS in no-signal stretches |
 | `ridesaathi/routing/router.py` | Trauma-aware hospital choice on a SAMPLE list |
 | `ridesaathi/fusion.py` | The phone hub's state machine |
@@ -137,9 +137,16 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 ## Team
 
-| Name | Role |
-|---|---|
-| _to fill_ | _to fill_ |
+Fill one row per member. Check the event's team-size limit before submitting (the 2025 edition allowed teams of at most 2; the 2027 limit is not confirmed here).
+
+| Name | Role in RideSaathi | Institution / organisation | Year or job | Contact (email) |
+|---|---|---|---|---|
+| _to fill_ | _e.g. crash model and data_ | _to fill_ | _to fill_ | _to fill_ |
+| _to fill_ | _e.g. app, voice prompts and demo_ | _to fill_ | _to fill_ | _to fill_ |
+| _to fill_ | _e.g. relay, routing and pilot plan_ | _to fill_ | _to fill_ | _to fill_ |
+| _to fill_ | _e.g. deck, video and hospital outreach_ | _to fill_ | _to fill_ | _to fill_ |
+
+Delete rows you do not need.
 
 ## Licence
 
