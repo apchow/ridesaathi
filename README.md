@@ -25,7 +25,7 @@ It **assists** riders and responders. It does not prevent crashes, and it does n
 
 ## Quick start
 
-Tested with Python 3.13 on Linux, CPU only, no GPU. All six commands together take about 10 seconds.
+Tested with Python 3.13 on Linux, CPU only, no GPU. All the commands together take about 15 seconds.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
@@ -34,11 +34,17 @@ python -m ridesaathi.crash.model      # train + evaluate the crash model
 python -m ridesaathi.relay.sim        # dead-zone relay sweep
 python -m ridesaathi.routing.router   # hospital choice for a sample location
 python -m ridesaathi.voice.prompts    # helmet prompts as WAV (needs espeak-ng)
+python -m ridesaathi.relay.packet     # encode a 32-byte SOS packet and its SMS text
+python -m ridesaathi.crash.classify_csv data/sample/ride_SAMPLE.csv   # run the model over a whole ride
 python demo.py                        # end-to-end timelines used in the video
-pytest -q                             # 12 tests
+pytest -q                             # 19 tests
 ```
 
-Everything shown in the demo video is produced by `demo.py` and the commands above.
+Everything shown in the demo video is produced by `demo.py` and the commands above. The same commands run on every push in GitHub Actions (`.github/workflows/tests.yml`).
+
+**Documents:** [submission write-up](docs/writeup.md) · [architecture and SOS packet format](docs/architecture.md) · [deck outline](docs/deck_outline.md) · [demo video script](docs/demo_script.md)
+
+**Try it on your own ride:** record the phone's accelerometer and gyroscope (any sensor-logger app that exports CSV), then run `python -m ridesaathi.crash.classify_csv your.csv --columns ax=accX,ay=accY,az=accZ,gx=gyroX,gy=gyroY,gz=gyroZ` with your column names. Acceleration must be in g and rotation in deg/s (see `ridesaathi/crash/load_csv.py`).
 
 ## Layout
 
@@ -48,12 +54,15 @@ Everything shown in the demo video is produced by `demo.py` and the commands abo
 | `ridesaathi/crash/features.py` | Nine features: peak g, rotation, time above 2.5 g, tilt change, stillness after, speed before/after, jerk |
 | `ridesaathi/crash/model.py` | Random forest vs a simple rule baseline; held-out and stress tests |
 | `ridesaathi/crash/load_csv.py` | Loads a real recording (CSV) into the same format |
+| `ridesaathi/crash/classify_csv.py` | Runs the model over a whole recording, one result per hit above 2.5 g |
 | `ridesaathi/hazard/ttc.py` | Time-to-collision from how fast a vehicle's box grows; rate limits; pause in low confidence; detections CSV loader |
 | `ridesaathi/voice/prompts.py` | Hindi and English helmet prompts |
+| `ridesaathi/relay/packet.py` | 32-byte SOS packet for Bluetooth LE, SMS text, relay inbox (de-duplication, hop limit) |
 | `ridesaathi/relay/sim.py` | Monte Carlo of store-and-forward SOS in no-signal stretches |
 | `ridesaathi/routing/router.py` | Trauma-aware hospital choice on a SAMPLE list |
 | `ridesaathi/fusion.py` | The phone hub's state machine |
 | `demo.py` | Three end-to-end scenarios |
+| `data/sample/ride_SAMPLE.csv` | A 24 s simulated ride (pothole, speed breaker, fall) in the CSV format |
 
 ## Results (simulated)
 
@@ -99,6 +108,14 @@ The relay helps most on busy roads, which are also where a passer-by is most lik
 
 For a high-severity crash at the sample point, the router picks a level-2 trauma centre with 24x7 CT at about 24 minutes, over the nearest health centre at about 13 minutes. It goes to a trauma centre only if the extra time is 20 minutes or less; otherwise it picks the nearest hospital and flags that a transfer is needed. The hospital list is made up.
 
+### Whole-ride check (simulated sample ride)
+
+`classify_csv` on `data/sample/ride_SAMPLE.csv` finds three hits above 2.5 g. The pothole (5.1 g) and the speed breaker (5.5 g) score 0.0 and 0.005; the fall (7.9 g) scores 1.0 and is the only one that starts the voice check.
+
+### SOS packet
+
+32 bytes: message id, time, location, severity, flags, suggested hospital, hop count, battery and a CRC. That fits a Bluetooth LE extended advertisement (255 bytes) but not a legacy one (31 bytes). Packets are **not signed**, so anyone could forge one; a real deployment needs per-install keys checked at the gateway. Layout: `docs/architecture.md`.
+
 ## Where it fails
 
 | Situation | What happens | What we do about it |
@@ -108,6 +125,7 @@ For a high-severity crash at the sample point, the router picks a level-2 trauma
 | Phone in a bag or pocket, not on the mount | Motion signals differ from training | Needs real data; app asks for mount use |
 | Rider unconscious and alone, no signal, quiet road | Relay may take over an hour | Shows the limit honestly; SOS still sends as soon as anyone passes |
 | Phone destroyed or thrown far away | No SOS | Optional helmet pod with its own sensor is a pilot item |
+| Forged SOS packets | A false dispatch | Not handled yet: packets need signing and a gateway check |
 | Wrong hospital data | Wrong suggestion | Hospital list must be checked with hospitals; it is only a suggestion to the dispatcher |
 | Battery | Camera + GPS drain the phone | Camera is optional; crash detection alone uses little power (to be measured) |
 
@@ -139,7 +157,7 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 | Name | Role |
 |---|---|
-| _to fill_ | _to fill_ |
+| _to fill before submission_ | _to fill before submission_ |
 
 ## Licence
 
