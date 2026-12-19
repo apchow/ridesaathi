@@ -71,7 +71,7 @@ node e2e/dashboards.mjs
 | `node --test app/test/` | browser engines match the Python byte for byte or to 1e-4 (features, forest, early check, TTC, router, packet, hard brakes, nudges) | 65 passed |
 | `e2e/rider_app.mjs` | demo ride end to end, cancel path, live mode via sensor hooks, offline SOS then send, dark theme | 6 of 6 |
 | `e2e/dashboards.mjs` | city map, table, chart, GeoJSON export, live SOS arrival, dark theme, no third-party requests | 31 of 31 |
-| `e2e/camera.mjs` | detector, tracker and TTC on a synthetic approach (needs `CAMERA_TEST_IMAGE`; no photo is kept in the repo) | see `docs/camera.md` |
+| `e2e/camera.mjs` | detector, tracker and TTC on a synthetic approach, steady car, next-lane car, live camera start/stop, 30 s real highway clip (needs `CAMERA_TEST_IMAGE`; no photo is kept in the repo) | all passed: 1 alert when closing, 0 otherwise |
 
 Rebuild the data and results:
 
@@ -140,6 +140,7 @@ So the current threshold (0.31, chosen on simulated data for 99% recall) is too 
 | Rider app first render / crash model ready | 140 ms / 194 ms (headless Chromium, localhost) |
 | SOS POST to the inbox page (server-sent event) | 1.6 ms median (localhost) |
 | Re-score the city near-miss map | about 20 ms |
+| Camera detector per frame | 611 ms median in headless Chromium with a software GPU (not a phone; phone speed to be measured on the demo phone) |
 
 The early check is a second, faster model that decides 2.0 s after the impact; the SOS still needs the full model's confirmation, so it cannot send more false SOS than before. Study: `outputs/latency_study.png`.
 
