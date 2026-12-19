@@ -2,7 +2,7 @@
   {
     "scenario": "A: fall in a dead zone, rider silent",
     "motion_label": "crash_fall",
-    "crash_prob": 0.9999756580076429,
+    "crash_prob": 1.0,
     "final_state": "SENT",
     "events": [
       {
@@ -74,7 +74,7 @@
   {
     "scenario": "B: pothole then stop (should not alert)",
     "motion_label": "pothole_then_stop",
-    "crash_prob": 4.694835680751174e-05,
+    "crash_prob": 0.0,
     "final_state": "RIDING",
     "events": [
       {
@@ -90,7 +90,7 @@
   {
     "scenario": "C: fall, rider says I'm okay",
     "motion_label": "crash_fall",
-    "crash_prob": 0.9999971799210379,
+    "crash_prob": 1.0,
     "final_state": "RIDING",
     "events": [
       {

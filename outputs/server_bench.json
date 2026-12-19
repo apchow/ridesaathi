@@ -1,0 +1,6 @@
+{"note": "python -m ridesaathi.server --bench on localhost, 300 requests (rides: 25). Milliseconds.",
+ "sos_ms": {"p50": 1.47, "p95": 2.43},
+ "sos_to_stream_ms": {"p50": 1.64, "p95": 2.54},
+ "hotspots_get_ms": {"p50": 0.29, "p95": 0.73},
+ "rides_post_ms": {"p50": 3.09, "p95": 3.90},
+ "rides_rescored_ms": {"p50": 43.92, "p95": 57.62}}

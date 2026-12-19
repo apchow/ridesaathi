@@ -4,3 +4,8 @@ __pycache__/
 .pytest_cache/
 outputs/*.joblib
 outputs/voice/
+node_modules/
+test-results/
+outputs/sos_inbox*.jsonl
+outputs/uploads/
+data/real/raw/
