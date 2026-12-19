@@ -26,7 +26,7 @@ It **assists** riders, responders and cities. It does not replace 108 or 112.
 - In a Sangli, Maharashtra study, only **20.6%** of crash victims reached hospital within the first hour. Delay came from transport (33%), money (30.5%) and not knowing where to go (14.6%) (PMC11896012).
 - A spot becomes an official blackspot only after serious crashes pile up over 3 years (MoRTH definition: about 500 m with 5 fatal or grievous crashes, or 10 deaths, in 3 calendar years). Meanwhile the GPS of buses, autos, cabs and delivery bikes already shows where vehicles brake hard for people crossing.
 
-**Pitch video (2 min):** [docs/deck/RideSaathi_pitch.mp4](docs/deck/RideSaathi_pitch.mp4) · **What we flag and what we fix:** [docs/evaluation_flags.md](docs/evaluation_flags.md)
+**Pitch video (3 min, three.js animation with narration and sound effects):** [docs/video/RideSaathi_pitch_animated.mp4](docs/video/RideSaathi_pitch_animated.mp4) · **Pitch deck PDF (14 pages):** [docs/deck/RideSaathi_deck.pdf](docs/deck/RideSaathi_deck.pdf) · **Slide video:** [docs/deck/RideSaathi_pitch.mp4](docs/deck/RideSaathi_pitch.mp4) · **What we flag and what we fix:** [docs/evaluation_flags.md](docs/evaluation_flags.md)
 
 ## Run it
 
@@ -179,7 +179,8 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 | `ridesaathi/crash/` | Crash simulator, features, model, latency study, real-data check |
 | `ridesaathi/hazard/`, `relay/`, `routing/`, `voice/`, `fusion.py` | TTC, SOS packet + relay model, hospital router, voice prompts, state machine |
 | `ridesaathi/export_app.py` | Exports the models and demo data the app uses |
-| `tools/` | Replays a real video through the app's camera code and cuts annotated demo clips |
+| `tools/` | Replays a real video through the app's camera code and cuts annotated demo clips; renders the pitch video and its sound |
+| `docs/video/` | The three.js pitch video: page, narration, clip frames, and the rendered MP4 |
 | `docs/` | Write-up, architecture, crash model, camera, real-data check, pitch deck (`docs/deck/`), demo script, judge Q&A |
 
 ## Where it fails
