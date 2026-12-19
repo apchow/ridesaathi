@@ -120,6 +120,17 @@ Random forest on 9 motion features, trained on simulated traces; threshold chose
 
 A loose mount is the worst case found: the phone slipping in its holder after a pothole looks like a fall. The answer is a locking mount and a warning when the phone's tilt shifts during a ride. Full write-up: `docs/crash_model.md`. Check on real recordings: `docs/real_data_check.md`.
 
+### Check on real riding (no crashes in it)
+
+The crash model was run, untuned, on about 4.8 hours (about 100 km) of public real two-wheeler recordings from Indonesia and Poland, plus 1.9 hours of car driving. Details and licences: `docs/real_data_check.md`.
+
+| | Hits above 2.5 g | False "Are you okay?" checks | Per hour |
+|---|---|---|---|
+| Two-wheeler riding, all | 408 | 29 | **6.1** (95% CI 4.1-8.7) |
+| Cars | 1 | 0 | 0 |
+
+So the current threshold (0.31, chosen on simulated data for 99% recall) is too eager on real roads: 28 of the 29 false checks scored 0.31-0.41. At 0.40 the same data gives 0.6 per hour, at a simulated recall of 99.2%. We have **not** changed the threshold on this data (it is our only real test set). Each false check costs the rider one "I'm okay", and no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
+
 ### Speed
 
 | Step | Time |
@@ -169,6 +180,7 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 |---|---|---|
 | Night, rain, glare, dirty lens | Camera detection becomes unreliable | Camera alerts pause and say so; crash detection does not use the camera |
 | Loose phone mount, very rough roads | More false crash alarms (18.6%, 10.5% in stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
+| Real roads (untuned check) | About 6 false voice checks per hour of riding at today's threshold | Choose the threshold with pilot data; add a speed gate for phone handling; 20 s cancel means no false SOS |
 | Phone in a bag or pocket | Motion signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Shown honestly; SOS sends as soon as anyone passes or signal returns |
 | Bluetooth relay in a browser | Browsers cannot advertise over BLE | Web app queues and sends when signal returns; the native wrap adds BLE relay |
