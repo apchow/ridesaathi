@@ -589,6 +589,18 @@
       el('p', null, host, 'The same model, run on real ride recordings, to count false alarms on real roads.');
       return;
     }
+    // real_check.py writes summary as a list of groups; use the all-two-wheeler row
+    if (Array.isArray(R.summary)) {
+      var tw = R.summary.filter(function (g) { return /^ALL TWO-WHEELER/i.test(g.group || ''); })[0];
+      if (tw) {
+        el('h4', null, host, 'Real two-wheeler riding');
+        [['Hours, no crashes in it', fmtN(tw.hours, 1)], ['False voice checks / hour', fmtN(tw.false_alarms_per_hour, 1)]
+        ].forEach(function (f) { var r = el('div', { class: 'rc-row' }, host); el('span', null, r, f[0]); el('b', null, r, f[1]); });
+        var c2 = el('span', { class: 'chip real' }, host, 'real recordings');
+        c2.style.alignSelf = 'flex-start';
+        return;
+      }
+    }
     var headline = get(R, 'headline|summary.headline|verdict');
     var dataset = get(R, 'dataset.name|dataset|source.name|source');
     el('h4', null, host, typeof dataset === 'string' ? dataset : 'Real phone recordings');
