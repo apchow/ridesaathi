@@ -228,8 +228,10 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 | Name | Role |
 |---|---|
-| Apoorv | Lead: product, engines, app, integration |
-| _add teammates_ | _add role_ |
+| Apoorv | Lead, Integration ,API |
+| Ratujeet |Demo, Footage , Presentation|
+|Sharan |Connections ,Code|
+|Adamya |Testing, Evaluation|
 
 ## Licence
 
