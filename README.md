@@ -1,12 +1,22 @@
 # RideSaathi: a phone-based crash and hazard assist for two-wheeler riders
 
-Entry for the IIT Madras Road Safety Hackathon 2027, **Theme 3: Emergency care for crash victims**.
+Entry for the IIT Madras Road Safety Hackathon 2027, **Theme 03: Emergency Care that Saves Crash Victims**.
 
 RideSaathi turns a rider's own phone into the hub of a small safety kit: a dashcam (or the phone camera), the phone's motion sensors and GPS, and a Bluetooth helmet headset. Every decision is made on the phone. The network is used only to deliver an SOS.
 
 It **assists** riders and responders. It does not prevent crashes, and it does not replace 108 or 112.
 
 > **Read this first.** Every number in this repository comes from **simulated** data or from stated assumptions. None of it is field accuracy. The pilot plan below is how we would get real figures.
+
+## Demo and pitch
+
+| What | Where |
+|---|---|
+| Demo video (1:54) | [`docs/RideSaathi_demo.mp4`](docs/RideSaathi_demo.mp4) · public link: _add YouTube/Drive link_ |
+| Pitch deck (10 slides) | [`docs/RideSaathi_deck.pdf`](docs/RideSaathi_deck.pdf) ([pptx](docs/RideSaathi_deck.pptx)) |
+| Idea submission text | [`docs/idea_submission.md`](docs/idea_submission.md) |
+
+The video and deck are rebuilt from this repository by `python docs/make_video.py` (needs ffmpeg) and `python docs/make_deck.py` (needs `pip install python-pptx`). Everything on screen in the video is real output of `demo.py`, the crash model and the router, plus the helmet prompts in `outputs/voice/`.
 
 ## The problem
 
@@ -22,6 +32,14 @@ It **assists** riders and responders. It does not prevent crashes, and it does n
 4. **No signal? Relay it.** The phone advertises the SOS over Bluetooth. Any passing vehicle with the app picks it up and sends it as soon as that phone reaches signal.
 5. **Send to a hospital that can treat trauma**, not just the nearest clinic, as a suggestion to the dispatcher.
 6. **Hazard alerts while riding**: a short voice alert when a vehicle ahead is closing in under 2 s. Alerts are rare on purpose, and pause when the camera cannot see well.
+
+## How it works
+
+1. **Sense.** The phone samples its motion sensors at 100 Hz and GPS; an optional dashcam (or the phone camera) gives vehicle boxes from any detector.
+2. **Decide on the phone.** `crash/features.py` turns each 8 s window into nine features and `crash/model.py` (random forest) scores it; `hazard/ttc.py` turns growing boxes into time-to-collision and rate-limits alerts.
+3. **Ask the rider.** `fusion.py` plays the voice check through the helmet (`voice/prompts.py`) and waits 20 s for a voice or button cancel.
+4. **Send.** With signal, the SOS goes to contacts and a dispatcher. Without, it is advertised over Bluetooth and carried out by the next passing phone with the app (`relay/sim.py` models this).
+5. **Suggest a hospital.** `routing/router.py` picks a trauma-capable hospital if it is within 20 extra minutes of the nearest one.
 
 ## Quick start
 
