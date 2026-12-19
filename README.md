@@ -131,6 +131,10 @@ The crash model was run, untuned, on about 4.8 hours (about 100 km) of public re
 
 So the current threshold (0.31, chosen on simulated data for 99% recall) is too eager on real roads: 28 of the 29 false checks scored 0.31-0.41. At 0.40 the same data gives 0.6 per hour, at a simulated recall of 99.2%. We have **not** changed the threshold on this data (it is our only real test set). Each false check costs the rider one "I'm okay", and no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
 
+### Camera on real night footage (one clip, no accuracy claim)
+
+We ran the app's own camera code, with default settings, over one real handlebar-camera recording at night (5 min 28 s on a busy street). It raised 6 alerts; by eye, none is a clear closing hazard. Five were parked or kerb-side motorbikes or people at the roadside, and one was a shadow. The alerter never paused, even on the dark stretches, and auto-rickshaws are not detected. This is the most useful finding so far: parked vehicles and lane width need fixing before any pilot. Details, timestamps and the 10 demo moments: `docs/demo_clips.md`. Rebuild with `tools/`.
+
 ### Speed
 
 | Step | Time |
@@ -173,6 +177,7 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 | `ridesaathi/crash/` | Crash simulator, features, model, latency study, real-data check |
 | `ridesaathi/hazard/`, `relay/`, `routing/`, `voice/`, `fusion.py` | TTC, SOS packet + relay model, hospital router, voice prompts, state machine |
 | `ridesaathi/export_app.py` | Exports the models and demo data the app uses |
+| `tools/` | Replays a real video through the app's camera code and cuts annotated demo clips |
 | `docs/` | Write-up, architecture, crash model, camera, real-data check, pitch deck (`docs/deck/`), demo script, judge Q&A |
 
 ## Where it fails
@@ -220,7 +225,8 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 | Name | Role |
 |---|---|
-| _to fill before submission_ | _to fill before submission_ |
+| Apoorv | Lead: product, engines, app, integration |
+| _add teammates_ | _add role_ |
 
 ## Licence
 

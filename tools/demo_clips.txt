@@ -1,0 +1,10 @@
+0|14|01_dark_start_glare
+58|14|02_roadside_pedestrian_alert
+90|14|03_pedestrians_no_alert
+128|14|04_quiet_then_parked_scooter
+136|16|05_parked_bikes_at_kerb_alert
+164|14|06_busy_traffic_no_alert
+208|14|07_clear_road_quiet
+272|14|08_dark_silhouette_alert
+300|14|09_late_traffic_no_alert
+222|14|10_rough_road_nothing_seen
