@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "description": "Node tests for app/js/engine (run: node --test app/test/). index.mjs lets Node 22 run this directory."
+}

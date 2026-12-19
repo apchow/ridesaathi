@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RideSaathi · pitch deck</title>
+<!-- Same design tokens and fonts as the app (cream day / deep-green night). -->
+<link rel="stylesheet" href="../../app/css/tokens.css">
+<link rel="stylesheet" href="deck.css">
+<!-- Optional snapshot of the result files, written by export.mjs, so the deck
+     still shows numbers when opened straight from disk (file://). When the deck
+     is served over http it always reads the live JSON files instead. -->
+<script src="data.js"></script>
+<script src="deck.js" defer></script>
+</head>
+<body class="deck-body">
+
+<!-- Shared SVG definitions: icons, patterns, gradients (not display:none, or gradients break). -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch-night" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="rgba(255,255,255,0.025)"/>
+      <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(255,255,255,0.10)" stroke-width="4"/>
+    </pattern>
+    <pattern id="hatch-day" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="rgba(28,35,33,0.02)"/>
+      <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(28,35,33,0.08)" stroke-width="4"/>
+    </pattern>
+    <radialGradient id="heat-glow">
+      <stop offset="0" stop-color="#d2463f" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#e0893a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e0893a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sos-glow">
+      <stop offset="0" stop-color="#ff6b6b" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Scooter, side view, facing right (no rider). -->
+  <symbol id="i-scooter" viewBox="0 0 72 56">
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="14" cy="44" r="8.5"/>
+      <circle cx="58" cy="44" r="8.5"/>
+      <path d="M5 33 C10 27 21 27 27 30 L30 38 H44 L50 17"/>
+      <path d="M50 17 L58 44"/>
+      <path d="M45 15 H55"/>
+    </g>
+  </symbol>
+
+  <!-- Scooter with rider, side view, facing right. -->
+  <symbol id="i-rider" viewBox="0 0 72 56">
+    <use href="#i-scooter" width="72" height="56"/>
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 29 L31 12 L47 16"/>
+      <path d="M26 29 L39 31 L44 38"/>
+    </g>
+    <circle cx="33" cy="7" r="6.5" fill="currentColor"/>
+  </symbol>
+
+  <!-- After a fall: scooter tipped over, rider lying on the road. -->
+  <symbol id="i-fallen" viewBox="0 0 120 60">
+    <g transform="rotate(-24 14 52)"><use href="#i-scooter" x="0" y="8" width="62" height="48"/></g>
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M70 54 L95 51"/>
+      <path d="M70 54 L61 45 L52 53"/>
+      <path d="M88 52 L92 41"/>
+    </g>
+    <circle cx="104" cy="49" r="6.5" fill="currentColor"/>
+  </symbol>
+
+  <!-- Pedestrian, walking. -->
+  <symbol id="i-ped" viewBox="0 0 24 44">
+    <circle cx="13" cy="5" r="4.5" fill="currentColor"/>
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 12 L11 26"/>
+      <path d="M11 26 L5 41"/>
+      <path d="M11 26 L18 33 L18 41"/>
+      <path d="M12 14 L5 22"/>
+      <path d="M12 14 L19 21"/>
+    </g>
+  </symbol>
+
+  <!-- Car, side view, facing left. -->
+  <symbol id="i-car" viewBox="0 0 96 44">
+    <path d="M6 30 C6 24 10 21 16 20 L28 9 C30 7 33 6 36 6 H64 C68 6 71 8 73 11 L80 20 C88 21 92 24 92 30 V34 H6 Z" fill="currentColor"/>
+    <path d="M30 19 L38 11 H52 V19 Z M56 19 V11 H66 L72 19 Z" fill="var(--bg, #efe5d1)" opacity="0.55"/>
+    <circle cx="24" cy="35" r="8" fill="currentColor" stroke="var(--bg, #efe5d1)" stroke-width="3"/>
+    <circle cx="74" cy="35" r="8" fill="currentColor" stroke="var(--bg, #efe5d1)" stroke-width="3"/>
+  </symbol>
+
+  <!-- Bus, side view. -->
+  <symbol id="i-bus" viewBox="0 0 64 40">
+    <rect x="3" y="4" width="58" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <path d="M3 18 H61" stroke="currentColor" stroke-width="3.2"/>
+    <path d="M12 9 V18 M24 9 V18 M36 9 V18 M48 9 V18" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="16" cy="34" r="5" fill="currentColor"/>
+    <circle cx="48" cy="34" r="5" fill="currentColor"/>
+  </symbol>
+
+  <!-- Auto-rickshaw, side view. -->
+  <symbol id="i-auto" viewBox="0 0 56 40">
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 30 V16 C6 9 12 5 20 5 H34 C40 5 44 9 46 14 L52 28 V30 Z"/>
+      <path d="M20 5 V30"/>
+    </g>
+    <circle cx="13" cy="33" r="5" fill="currentColor"/>
+    <circle cx="44" cy="33" r="5" fill="currentColor"/>
+  </symbol>
+
+  <!-- Phone. -->
+  <symbol id="i-phone" viewBox="0 0 30 48">
+    <rect x="2.5" y="2.5" width="25" height="43" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M11 39 H19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Signal bars, crossed out. -->
+  <symbol id="i-nosignal" viewBox="0 0 44 36">
+    <g fill="currentColor" opacity="0.45">
+      <rect x="3" y="26" width="6" height="8" rx="1.5"/>
+      <rect x="13" y="19" width="6" height="15" rx="1.5"/>
+      <rect x="23" y="12" width="6" height="22" rx="1.5"/>
+      <rect x="33" y="4" width="6" height="30" rx="1.5"/>
+    </g>
+    <path d="M4 4 L40 33" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Signal tower. -->
+  <symbol id="i-tower" viewBox="0 0 48 56">
+    <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 16 L14 54 M24 16 L34 54 M17 42 H31"/>
+      <path d="M14 8 C10 12 10 20 14 24 M34 8 C38 12 38 20 34 24"/>
+      <path d="M7 2 C0 10 0 26 7 32 M41 2 C48 10 48 26 41 32"/>
+    </g>
+    <circle cx="24" cy="16" r="4" fill="currentColor"/>
+  </symbol>
+
+  <!-- Hospital. -->
+  <symbol id="i-hosp" viewBox="0 0 44 44">
+    <rect x="2.5" y="2.5" width="39" height="39" rx="9" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <path d="M22 11 V33 M11 22 H33" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Bluetooth. -->
+  <symbol id="i-bt" viewBox="0 0 24 36">
+    <path d="M4 10 L19 25 L11 33 V3 L19 11 L4 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Helmet. -->
+  <symbol id="i-helmet" viewBox="0 0 48 40">
+    <path d="M4 30 C4 14 14 4 27 4 C38 4 45 12 45 22 V30 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M25 16 H45 V24 H29 C26 24 25 22 25 20 Z" fill="currentColor"/>
+    <path d="M4 34 H45" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Camera. -->
+  <symbol id="i-cam" viewBox="0 0 48 36">
+    <rect x="3" y="8" width="42" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <path d="M15 8 L19 2 H29 L33 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="24" cy="21" r="7" fill="none" stroke="currentColor" stroke-width="3.2"/>
+  </symbol>
+
+  <!-- Motion sensor wave. -->
+  <symbol id="i-motion" viewBox="0 0 48 32">
+    <path d="M2 16 H10 L14 4 L20 28 L26 10 L30 22 L33 16 H46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- GPS pin. -->
+  <symbol id="i-pin" viewBox="0 0 32 44">
+    <path d="M16 42 C16 42 3 26 3 16 A13 13 0 0 1 29 16 C29 26 16 42 16 42 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="16" cy="16" r="5" fill="currentColor"/>
+  </symbol>
+
+  <!-- Check and cross. -->
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M4 12.5 L10 18 L20 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24">
+    <path d="M6 12 H18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- The rider's journey: BEFORE (crossing) / DURING (vehicle closing) / AFTER (fall in a no-signal stretch).
+     Cloned by deck.js into every .journey-slot, so CSS applies normally. -->
+<template id="tpl-journey">
+  <svg class="journey" viewBox="0 0 1720 290" role="img" aria-label="A rider's trip: an unmarked crossing in town, a vehicle closing ahead, then a fall on a highway stretch with no signal where a passing rider carries the SOS out">
+    <!-- no-signal stretch -->
+    <rect class="j-dead" x="1090" y="34" width="430" height="230" rx="10"/>
+    <use href="#i-nosignal" x="1106" y="46" width="34" height="28" class="j-ink-muted"/>
+    <text class="j-mono" x="1150" y="68">NO SIGNAL</text>
+
+    <!-- town buildings -->
+    <g class="j-bldg">
+      <rect x="10" y="96" width="70" height="92" rx="4"/>
+      <rect x="88" y="70" width="58" height="118" rx="4"/>
+      <rect x="154" y="112" width="84" height="76" rx="4"/>
+      <rect x="246" y="84" width="40" height="104" rx="4"/>
+      <rect x="398" y="104" width="76" height="84" rx="4"/>
+      <rect x="482" y="76" width="52" height="112" rx="4"/>
+      <rect x="542" y="118" width="88" height="70" rx="4"/>
+      <rect x="638" y="96" width="46" height="92" rx="4"/>
+      <rect x="692" y="128" width="72" height="60" rx="4"/>
+      <rect x="772" y="140" width="40" height="48" rx="4"/>
+    </g>
+    <g class="j-awning">
+      <rect x="154" y="112" width="84" height="12" rx="3"/>
+      <rect x="398" y="104" width="76" height="12" rx="3"/>
+      <rect x="542" y="118" width="88" height="12" rx="3"/>
+    </g>
+    <!-- tree line on the highway -->
+    <g class="j-tree">
+      <circle cx="900" cy="170" r="14"/><circle cx="960" cy="164" r="18"/><circle cx="1012" cy="172" r="12"/>
+      <circle cx="1560" cy="168" r="15"/><circle cx="1612" cy="172" r="11"/>
+    </g>
+
+    <!-- road -->
+    <rect class="j-road" x="0" y="194" width="1720" height="62"/>
+    <line class="j-lane" x1="0" y1="225" x2="1720" y2="225"/>
+
+    <!-- BEFORE: unmarked crossing hotspot -->
+    <ellipse cx="336" cy="225" rx="118" ry="50" fill="url(#heat-glow)"/>
+    <use href="#i-ped" x="318" y="182" width="22" height="40" class="j-ink"/>
+    <use href="#i-ped" x="348" y="198" width="22" height="40" class="j-ink"/>
+    <use href="#i-rider" x="116" y="186" width="74" height="58" class="j-before"/>
+    <g transform="translate(78 132)">
+      <rect class="j-bubble-before" width="176" height="40" rx="20"/>
+      <path class="j-bubble-before" d="M70 38 L84 52 L92 38 Z"/>
+      <text class="j-bubble-text" x="88" y="27" text-anchor="middle">Slow to 20</text>
+    </g>
+
+    <!-- DURING: vehicle closing ahead -->
+    <use href="#i-rider" x="654" y="186" width="74" height="58" class="j-during"/>
+    <use href="#i-car" x="830" y="190" width="104" height="48" class="j-car"/>
+    <g transform="translate(730 150)">
+      <rect class="j-bubble-during" width="92" height="40" rx="20"/>
+      <text class="j-bubble-text dark" x="46" y="27" text-anchor="middle">&lt; 2 s</text>
+    </g>
+
+    <!-- AFTER: fall, SOS relayed by a passing rider -->
+    <circle cx="1196" cy="226" r="58" fill="url(#sos-glow)"/>
+    <use href="#i-fallen" x="1150" y="196" width="104" height="52" class="j-after"/>
+    <g class="j-bt-arcs" transform="translate(1268 212)">
+      <path d="M0 -16 C8 -8 8 8 0 16"/><path d="M12 -26 C26 -12 26 12 12 26"/>
+    </g>
+    <use href="#i-rider" x="1330" y="186" width="74" height="58" class="j-relay"/>
+    <use href="#i-bt" x="1296" y="160" width="16" height="24" class="j-relay"/>
+    <path class="j-carry" d="M1410 180 C1460 150 1520 140 1570 150"/>
+    <path class="j-carry-head" d="M1562 141 L1576 151 L1561 159"/>
+    <use href="#i-tower" x="1586" y="118" width="42" height="50" class="j-ink"/>
+    <use href="#i-hosp" x="1650" y="132" width="40" height="40" class="j-after"/>
+
+    <!-- labels -->
+    <g class="j-label">
+      <text class="j-k j-k-before" x="78" y="30">BEFORE</text>
+      <text class="j-t" x="78" y="58">An unmarked crossing, found from hard braking</text>
+      <text class="j-k j-k-during" x="654" y="30">DURING</text>
+      <text class="j-t" x="654" y="58">A vehicle closing in</text>
+      <text class="j-k j-k-after" x="1160" y="112">AFTER</text>
+      <text class="j-t" x="1160" y="140">A fall with no signal</text>
+    </g>
+  </svg>
+</template>
+
+<main id="deck" aria-live="polite">
+
+<!-- 1 ─────────────────────────────── TITLE -->
+<section class="slide night title" data-strip="RideSaathi" data-right="IIT Madras Road Safety Hackathon 2027">
+  <div class="title-main">
+    <h1 class="wordmark">RideSaathi</h1>
+    <p class="tagline"><span class="c-before">Before</span> the crash. <span class="c-during">During</span> it. <span class="c-after">After</span> it.</p>
+    <p class="lede">A phone-first safety net for India's two-wheeler riders, and an early-warning map for the engineers who fix their roads.</p>
+  </div>
+  <div class="journey-slot"></div>
+  <footer class="foot"><span>Team: names to add before submission</span><span>Results in this deck come from simulated data unless marked otherwise</span></footer>
+  <aside class="notes">Open on the rider, not the tech. One product, three moments: before a crash (the city fixes the crossing), during (a warning), after (help finds you, even without signal).</aside>
+</section>
+
+<!-- 2 ─────────────────────────────── HOOK -->
+<section class="slide hook" data-strip="Two stories">
+  <h2>Two places where help waits too long</h2>
+  <div class="hook-grid">
+    <article class="hook-card night">
+      <svg class="hook-art" viewBox="0 0 800 300" role="img" aria-label="A fallen scooter on a dark highway with no mobile signal">
+        <rect width="800" height="300" fill="#0b1513"/>
+        <g fill="#ebe6d8" opacity="0.5"><circle cx="70" cy="40" r="1.6"/><circle cx="160" cy="76" r="1.2"/><circle cx="260" cy="30" r="1.4"/><circle cx="420" cy="58" r="1.2"/><circle cx="530" cy="26" r="1.6"/><circle cx="640" cy="70" r="1.3"/><circle cx="730" cy="36" r="1.2"/><circle cx="360" cy="96" r="1"/></g>
+        <circle cx="690" cy="64" r="22" fill="#ebe6d8" opacity="0.14"/>
+        <rect x="0" y="40" width="800" height="230" fill="url(#hatch-night)"/>
+        <g fill="#13201d"><circle cx="90" cy="186" r="26"/><circle cx="140" cy="178" r="34"/><circle cx="196" cy="190" r="20"/><circle cx="610" cy="184" r="30"/><circle cx="660" cy="190" r="22"/><circle cx="720" cy="180" r="32"/></g>
+        <rect x="0" y="206" width="800" height="64" fill="#1b2a26"/>
+        <line x1="0" y1="238" x2="800" y2="238" stroke="#3a4a46" stroke-width="4" stroke-dasharray="26 22"/>
+        <circle cx="400" cy="236" r="78" fill="url(#sos-glow)"/>
+        <use href="#i-fallen" x="336" y="196" width="130" height="65" style="color:#ff8a8a"/>
+        <g transform="translate(486 136)">
+          <rect x="-6" y="-6" width="140" height="44" rx="10" fill="#16231f" stroke="#2f403b" stroke-width="2"/>
+          <use href="#i-nosignal" x="4" y="2" width="34" height="28" style="color:#ff8a8a"/>
+          <text x="48" y="24" fill="#ebe6d8" font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="1.5">NO SIGNAL</text>
+        </g>
+        <text x="32" y="40" fill="#a3aba2" font-family="IBM Plex Mono, monospace" font-size="18" letter-spacing="2">11:40 PM</text>
+      </svg>
+      <div class="hook-text">
+        <p class="kicker">Highway at night · no signal</p>
+        <h3>A rider falls alone. Nobody knows.</h3>
+        <p>No passer-by, no bars on the phone. Help starts only when someone happens to find them.</p>
+        <div class="sig-strip"><span>Signal</span><span class="none">No signal: the phone cannot send anything<i></i></span><span>Signal</span></div>
+      </div>
+    </article>
+    <article class="hook-card">
+      <svg class="hook-art" viewBox="0 0 800 300" role="img" aria-label="People crossing a busy market road where there is no marked crossing">
+        <rect width="800" height="300" class="h-sky"/>
+        <g class="h-shop">
+          <rect x="20" y="70" width="150" height="128" rx="6"/><rect x="186" y="96" width="120" height="102" rx="6"/>
+          <rect x="322" y="60" width="160" height="138" rx="6"/><rect x="498" y="90" width="128" height="108" rx="6"/>
+          <rect x="642" y="74" width="140" height="124" rx="6"/>
+        </g>
+        <g class="h-awn">
+          <rect x="20" y="70" width="150" height="20" rx="4"/><rect x="322" y="60" width="160" height="20" rx="4"/><rect x="642" y="74" width="140" height="20" rx="4"/>
+        </g>
+        <g class="h-awn2"><rect x="186" y="96" width="120" height="18" rx="4"/><rect x="498" y="90" width="128" height="18" rx="4"/></g>
+        <g class="h-door"><rect x="70" y="140" width="46" height="58" rx="3"/><rect x="230" y="150" width="36" height="48" rx="3"/><rect x="380" y="136" width="48" height="62" rx="3"/><rect x="540" y="146" width="40" height="52" rx="3"/><rect x="692" y="140" width="44" height="58" rx="3"/></g>
+        <rect x="0" y="206" width="800" height="72" class="h-road"/>
+        <line x1="0" y1="242" x2="800" y2="242" class="h-lane"/>
+        <ellipse cx="420" cy="240" rx="150" ry="56" fill="url(#heat-glow)"/>
+        <use href="#i-ped" x="380" y="196" width="24" height="44" class="h-ink"/>
+        <use href="#i-ped" x="416" y="214" width="24" height="44" class="h-ink"/>
+        <use href="#i-ped" x="452" y="200" width="24" height="44" class="h-ink"/>
+        <use href="#i-auto" x="150" y="214" width="64" height="46" class="h-ink2"/>
+        <use href="#i-rider" x="630" y="208" width="70" height="54" class="h-ink2" transform="translate(1330 0) scale(-1 1)"/>
+        <g transform="translate(310 136)">
+          <rect x="0" y="0" width="220" height="36" rx="18" class="h-tag"/>
+          <text x="110" y="24" text-anchor="middle" class="h-tag-text">NO MARKED CROSSING</text>
+        </g>
+      </svg>
+      <div class="hook-text">
+        <p class="kicker">Market road · daytime</p>
+        <h3>People cross here every day. It is listed only after the crashes are counted.</h3>
+        <div class="bs-rule">
+          <div class="bs-years"><span>Year 1</span><span>Year 2</span><span>Year 3</span><span class="bs-end">Listed</span></div>
+          <p class="bs-def"><b>Blackspot, MoRTH definition:</b> a ~500 m stretch with 5 fatal or grievous crashes, or 10 deaths, in 3 calendar years.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+  <p class="hook-bottom">RideSaathi moves both earlier: <span class="c-before">hotspots from braking data</span>, and <span class="c-after">an SOS that gets out of the dead zone</span>.</p>
+  <aside class="notes">Both stories end the same way: the system learns too late. The rider is found late; the crossing is fixed late. RideSaathi moves both earlier.</aside>
+</section>
+
+<!-- 3 ─────────────────────────────── PROBLEM -->
+<section class="slide problem" data-strip="The problem">
+  <h2>Riders are nearly half of road deaths, and help comes late</h2>
+  <div class="stat-row">
+    <div class="stat"><div class="num-xl">46.2<span class="pct">%</span></div><p>of India's road deaths in 2024 were <b>two-wheeler riders</b></p></div>
+    <div class="stat"><div class="num-xl">70.8<span class="pct">%</span></div><p>of road deaths were on <b>rural roads</b></p></div>
+    <div class="stat accent-after"><div class="num-xl">20.6<span class="pct">%</span></div><p>of crash victims reached hospital within the <b>golden hour</b> (Sangli study)</p></div>
+  </div>
+  <div class="delays">
+    <p class="kicker">Why help came late (Sangli study)</p>
+    <div class="delay-row hit"><span class="d-name">Transport</span><span class="d-bar"><i style="--v:33"></i></span><span class="d-val">33%</span><span class="d-fix">RideSaathi: the SOS gets out, even from a no-signal stretch</span></div>
+    <div class="delay-row"><span class="d-name">Money</span><span class="d-bar"><i style="--v:30.5"></i></span><span class="d-val">30.5%</span><span class="d-fix muted">Not something an app can fix</span></div>
+    <div class="delay-row hit"><span class="d-name">Not knowing where to go</span><span class="d-bar"><i style="--v:14.6"></i></span><span class="d-val">14.6%</span><span class="d-fix">RideSaathi: a trauma-capable hospital, suggested to the dispatcher</span></div>
+  </div>
+  <footer class="foot src"><span>Sources: MoRTH 2024 figures as quoted on the IIT Madras hackathon page · Sangli, Maharashtra study, PMC11896012</span></footer>
+  <aside class="notes">Three numbers. Riders are almost half the deaths; most deaths are rural; only one in five reaches hospital in the golden hour. Two of the three delay causes are ones software can shorten; money is not, and we say so.</aside>
+</section>
+
+<!-- 4 ─────────────────────────────── INSIGHT -->
+<section class="slide insight" data-strip="The insight">
+  <h2>The data to act earlier already exists</h2>
+  <div class="two-col">
+    <article class="card big-card">
+      <p class="kicker">Already recorded</p>
+      <h3>Fleet GPS already logs every hard brake</h3>
+      <div class="fleet-icons" aria-hidden="true">
+        <svg viewBox="0 0 64 40"><use href="#i-bus"/></svg>
+        <svg viewBox="0 0 56 40"><use href="#i-auto"/></svg>
+        <svg viewBox="0 0 72 56"><use href="#i-rider"/></svg>
+        <svg viewBox="0 0 96 44"><use href="#i-car"/></svg>
+        <span>buses, autos, delivery bikes, cabs: position and speed every second</span>
+      </div>
+      <svg class="brake-trace" viewBox="0 0 760 250" role="img" aria-label="Illustration: a GPS speed trace with one sharp drop marked as a hard brake">
+        <line x1="40" y1="212" x2="740" y2="212" class="ax"/>
+        <text x="40" y="242" class="ax-t">time, one GPS sample a second (illustration)</text>
+        <text x="40" y="24" class="ax-t">speed</text>
+        <rect x="332" y="52" width="66" height="152" rx="8" class="brake-zone"/>
+        <path class="trace" d="M40 70 L100 66 L160 72 L220 68 L280 70 L330 69 L352 136 L372 180 L392 190 L420 170 L470 120 L520 90 L580 76 L640 70 L700 72 L740 70"/>
+        <circle cx="392" cy="190" r="7" class="brake-dot"/>
+        <text x="414" y="200" class="ax-t strong">hard brake: ≥ 3 m/s² from ≥ 15 km/h</text>
+      </svg>
+      <ol class="method">
+        <li><b>Hard brakes per vehicle that passes</b>, not raw counts</li>
+        <li>Compared with <b>what is normal for that kind of spot</b>: mid-block, junction, stop</li>
+        <li>Flagged when risk is <b>over 2× normal with 95% confidence</b></li>
+      </ol>
+    </article>
+    <article class="card big-card">
+      <p class="kicker">Already carried</p>
+      <h3>Riders already carry the sensors</h3>
+      <ul class="sensor-list">
+        <li><svg viewBox="0 0 48 32"><use href="#i-motion"/></svg><span><b>Motion sensors</b> tell a fall from a pothole</span></li>
+        <li><svg viewBox="0 0 32 44"><use href="#i-pin"/></svg><span><b>GPS</b> gives speed nudges and the crash location</span></li>
+        <li><svg viewBox="0 0 48 40"><use href="#i-helmet"/></svg><span><b>Bluetooth headset</b> carries the voice in the helmet</span></li>
+        <li><svg viewBox="0 0 48 36"><use href="#i-cam"/></svg><span><b>Camera</b> (optional) spots a vehicle closing in</span></li>
+      </ul>
+      <div class="onphone">
+        <p class="kicker">On the phone, no server</p>
+        <p>Crash model (random forest, 9 motion features) · time to collision · speed nudges · voice prompts in Hindi and English</p>
+        <p class="kicker">Over the network</p>
+        <p>Only the SOS, and ride data the rider chooses to share for the city map</p>
+      </div>
+    </article>
+  </div>
+  <aside class="notes">The insight: we don't need new sensors in the road. Fleets already record braking; riders already carry phones. We connect the two.</aside>
+</section>
+
+<!-- 5 ─────────────────────────────── PRODUCT -->
+<section class="slide product" data-strip="The product">
+  <h2>One rider, three moments</h2>
+  <div class="journey-slot compact"></div>
+  <div class="bda">
+    <article class="bda-col before">
+      <p class="kicker">Before · near-miss map</p>
+      <h3>Find the crossing before it kills</h3>
+      <ul>
+        <li>Hard brakes <b>per vehicle that passes</b>, compared with what is normal for that kind of spot</li>
+        <li>City engineers get ranked hotspots with a <b>suggested fix</b></li>
+        <li>Riders hear <b>"Slow to 20. Crossing ahead."</b> in the helmet</li>
+      </ul>
+      <p class="bda-foot">Reads any fleet GPS file: trip, time, lat, lon, speed</p>
+    </article>
+    <article class="bda-col during">
+      <p class="kicker">During · camera on the phone</p>
+      <h3>Warn when a vehicle closes in</h3>
+      <ul>
+        <li>On-device detector and tracker measure <b>time to collision</b></li>
+        <li>One short voice alert <b>under 2 s</b></li>
+        <li><b>Pauses</b> and says so when the camera cannot see well</li>
+      </ul>
+      <p class="bda-foot">Checked on synthetic approach sequences, not yet on road video</p>
+    </article>
+    <article class="bda-col after">
+      <p class="kicker">After · crash check and SOS</p>
+      <h3>Get help to the right hospital</h3>
+      <ul>
+        <li>Tells <b>a fall from a pothole</b>, on the phone</li>
+        <li><b>"Are you okay?"</b> <span class="hi" lang="hi">क्या आप ठीक हैं?</span> with <b>20 s</b> to cancel</li>
+        <li><b>32-byte SOS</b>, carried out of no-signal stretches by passing riders</li>
+        <li>A <b>trauma-capable hospital</b>, suggested to the 108 dispatcher</li>
+      </ul>
+      <p class="bda-foot">Phone-to-phone relay needs the native app; the web app queues the SOS</p>
+    </article>
+  </div>
+  <footer class="foot"><span>Assists riders and responders. It does not replace 108 or 112.</span></footer>
+  <aside class="notes">Walk left to right along the trip. Before: the city. During: the rider. After: the responders. One phone app and one small server.</aside>
+</section>
+
+<!-- 6 ─────────────────────────────── DEMO -->
+<section class="slide demo" data-strip="Working build">
+  <h2>It runs today, in a phone browser</h2>
+  <div class="demo-grid">
+    <div class="phones" id="demo-phones"></div>
+    <div class="screens" id="demo-screens"></div>
+  </div>
+  <footer class="foot"><span id="demo-paths">Rider app: app/index.html?demo=1 · City dashboard: app/city.html · SOS test inbox: app/inbox.html · server: python -m ridesaathi.server</span><span class="chip sim">demo ride replays simulated sensors</span></footer>
+  <aside class="notes">Switch to the live demo here if time allows: the demo ride, then the city dashboard, then the inbox receiving the SOS.</aside>
+</section>
+
+<!-- 7 ─────────────────────────────── NEAR-MISS EVIDENCE -->
+<section class="slide evidence nearmiss" data-strip="Evidence · before the crash" data-tag="sim">
+  <h2>Found in weeks, not after 3 years of crashes</h2>
+  <div class="nm-grid">
+    <div class="nm-stats">
+      <div class="stat">
+        <div class="num-l"><span data-bind="nm.daysAll"></span><span class="unit">days</span></div>
+        <p>of fleet GPS to flag <b><span data-bind="nm.foundAll"></span> of <span data-bind="nm.total"></span></b> planted danger spots <span class="chip sim">simulated</span></p>
+      </div>
+      <div class="stat muted-stat">
+        <div class="num-l"><span data-bind="nm.bsShare3"></span></div>
+        <p>listed by the <b>3-year blackspot rule</b>, after about <span data-bind="nm.bsCrashes3"></span> serious crashes at those spots <span class="chip sim">simulated</span></p>
+      </div>
+      <ul class="nm-facts">
+        <li>Held-out cities: all spots by day <span data-bind="nm.heldDays"></span></li>
+        <li>Flags that were not planted spots, at 4 weeks: <span data-bind="nm.fp28"></span></li>
+        <li>Smaller fleet (<span data-bind="nm.smallVeh"></span> vehicles): <span data-bind="nm.smallRecall"></span> by day 28</li>
+      </ul>
+    </div>
+    <figure class="chart-card">
+      <figcaption><span class="kicker">Danger spots identified over time</span><span class="chip sim">simulated</span></figcaption>
+      <div id="nm-chart" class="chart"></div>
+    </figure>
+    <figure class="map-card">
+      <figcaption><span class="kicker">Synthetic city after 4 weeks</span></figcaption>
+      <div id="nm-map" class="map"></div>
+    </figure>
+  </div>
+  <footer class="foot src"><span id="nm-assume">Assumptions: app/data/nearmiss_eval.json</span></footer>
+  <aside class="notes">Planted danger spots in a synthetic city; the engine never sees them. It flags all of them from one week of fleet braking; two held-out cities take two and four weeks. The 3-year blackspot rule, on simulated crashes at the same spots, lists under half. Honest limits: smaller fleets take longer; a few flags are not planted spots.</aside>
+</section>
+
+<!-- 8 ─────────────────────────────── CRASH EVIDENCE -->
+<section class="slide evidence crash" data-strip="Evidence · after the crash" data-tag="sim">
+  <h2>Tells a fall from a pothole</h2>
+  <div class="stat-row three">
+    <div class="stat"><span class="chip sim corner">simulated</span><div class="num-l" data-bind="cr.recall"></div><p>of crashes caught on <b>new</b> simulated rides <span class="ci" id="cr-recall-ci"></span></p></div>
+    <div class="stat"><span class="chip sim corner">simulated</span><div class="num-l" data-bind="cr.fa"></div><p>false alarms on the same simulated test set <span class="ci" id="cr-fa-ci"></span></p></div>
+    <div class="stat muted-stat"><span class="chip sim corner">simulated</span><div class="num-l" data-bind="cr.rule"></div><p>caught by a simple <b>threshold rule</b> (peak g, tilt, stillness) on the same rides</p></div>
+  </div>
+  <div class="cr-grid">
+    <figure class="chart-card">
+      <figcaption><span class="kicker">Crashes caught, by kind of crash</span><span class="chip sim">simulated</span></figcaption>
+      <div id="cr-bars" class="chart"></div>
+    </figure>
+    <figure class="chart-card">
+      <figcaption><span class="kicker">False alarms when conditions are worse than training</span><span class="chip sim">simulated</span></figcaption>
+      <div id="cr-stress" class="chart"></div>
+    </figure>
+    <div class="real-card" id="cr-real"></div>
+  </div>
+  <footer class="foot src"><span id="cr-src">outputs/crash_report.json</span><span class="chip sim">simulated traces, not field accuracy</span></footer>
+  <aside class="notes">The model catches crashes where the bike stays upright; a threshold rule misses most of those. On rougher roads, two hard cases raise false alarms: that is why every alert starts a 20-second voice check, so a false alarm costs a "cancel", not an ambulance.</aside>
+</section>
+
+<!-- 9 ─────────────────────────────── RELAY EVIDENCE -->
+<section class="slide evidence relay" data-strip="Evidence · no signal" data-tag="sim">
+  <h2>No signal? Passing riders carry the SOS</h2>
+  <div class="rl-grid">
+    <div class="rl-left">
+      <svg class="relay-diagram" viewBox="0 0 820 230" role="img" aria-label="The fallen rider's phone passes a 32-byte SOS over Bluetooth to a passing rider, who delivers it on reaching signal">
+        <rect x="0" y="10" width="560" height="200" rx="14" class="dz"/>
+        <text x="20" y="40" class="dz-t">NO SIGNAL</text>
+        <circle cx="100" cy="150" r="58" fill="url(#sos-glow)"/>
+        <use href="#i-fallen" x="40" y="118" width="120" height="60" class="c-after"/>
+        <g class="arcs" transform="translate(178 136)"><path d="M0 -16 C9 -8 9 8 0 16"/><path d="M14 -28 C30 -14 30 14 14 28"/></g>
+        <text x="236" y="84" class="rd-t">32 bytes over Bluetooth</text>
+        <use href="#i-rider" x="300" y="112" width="78" height="60" class="c-before"/>
+        <path d="M392 140 C470 110 560 100 640 118" class="carry"/>
+        <path d="M630 108 L645 119 L630 129" class="carry"/>
+        <text x="420" y="196" class="rd-t">carried to signal</text>
+        <use href="#i-tower" x="652" y="74" width="48" height="56" class="ink"/>
+        <use href="#i-hosp" x="724" y="86" width="44" height="44" class="c-after"/>
+        <text x="652" y="166" class="rd-t">test inbox · 108</text>
+      </svg>
+      <div class="packet" id="rl-packet" aria-label="SOS packet layout, 32 bytes"></div>
+      <div class="sms">
+        <p class="kicker">The same SOS as an SMS to emergency contacts · real output, sample location</p>
+        <p class="sms-text">RideSaathi SOS: high crash, rider did not answer. https://maps.google.com/?q=12.93000,79.20000 id 40ee5532 Suggest: Sample Private Hospital E</p>
+      </div>
+      <p class="rl-note">Packet, relay inbox and de-duplication are real code. Phone-to-phone Bluetooth relay needs the <b>native app</b> (a browser cannot advertise over Bluetooth); the web app queues the SOS until signal returns.</p>
+    </div>
+    <div class="rl-right">
+      <figure class="chart-card">
+        <figcaption><span class="kicker">SOS delivered within 30 minutes</span><span class="chip sim">Monte Carlo · simulated</span></figcaption>
+        <div id="rl-heat" class="chart"></div>
+      </figure>
+      <div class="callout warn-call" id="rl-quiet"></div>
+    </div>
+  </div>
+  <footer class="foot src"><span id="rl-params">outputs/relay_sweep.json</span></footer>
+  <aside class="notes">Busy road, even 1 in 100 vehicles with the app: almost always out in 30 minutes. Quiet rural road with few users: it can take over an hour. We show that limit on the slide and in the app itself.</aside>
+</section>
+
+<!-- 10 ─────────────────────────────── SPEED -->
+<section class="slide speed" data-strip="Speed">
+  <h2>Fast where the seconds count</h2>
+  <div class="sp-timeline" id="sp-timeline"></div>
+  <div class="sp-bottom">
+    <figure class="chart-card">
+      <figcaption><span class="kicker">Why not decide sooner? Crashes caught by decision time</span><span class="chip sim">simulated</span></figcaption>
+      <div id="sp-chart" class="chart"></div>
+    </figure>
+    <div class="sp-grid" id="sp-grid"></div>
+  </div>
+  <footer class="foot src"><span id="sp-src">outputs/latency_study.json · app/data/hotspots.json</span></footer>
+  <aside class="notes">After a fall the phone decides on its own, with no server. It waits a few seconds after the hit on purpose: deciding sooner misses crashes if a crashed bike goes still sooner than we simulated. The study's answer is a fast lane: start the voice check at about 2 s, keep the later decision for the SOS. The 20-second cancel window is a choice, not a delay.</aside>
+</section>
+
+<!-- 11 ─────────────────────────────── WHAT IS NEW -->
+<section class="slide new" data-strip="What is new">
+  <h2>What changes with RideSaathi</h2>
+  <table class="vs">
+    <thead><tr><th></th><th>Today</th><th>With RideSaathi</th></tr></thead>
+    <tbody>
+      <tr><th>Finding a dangerous crossing</th><td>Listed as a blackspot after 5 fatal or grievous crashes, or 10 deaths, in 3 years (MoRTH definition)</td><td><b>Flagged from fleet hard braking</b> within weeks of data, with a suggested fix</td></tr>
+      <tr><th>Knowing a rider crashed</th><td>Crash detection on some phones and watches, built mainly for car crashes</td><td><b>Two-wheeler crash check</b> on the rider's own phone, trained to ignore potholes and speed breakers</td></tr>
+      <tr><th>Asking the rider</th><td>An SOS button the rider has to find and press</td><td><b>"Are you okay?" in the helmet</b>, Hindi or English; answered by voice or the headset button</td></tr>
+      <tr><th>No mobile signal</th><td>An SOS needs a mobile network</td><td><b>32-byte SOS hops through passing riders' phones</b> until one reaches signal (native app)</td></tr>
+      <tr><th>Where the ambulance goes</th><td>Not knowing where to go: 14.6% of the delays in the Sangli study</td><td><b>Trauma-capable hospital suggested</b> to the dispatcher, with the extra minutes shown</td></tr>
+    </tbody>
+  </table>
+  <footer class="foot"><span>Each part exists somewhere. Putting them together, on phones riders already own, for Indian two-wheelers, is the new part.</span></footer>
+  <aside class="notes">Be fair to what exists. Phone crash detection, dashcams and blackspot audits are real. What is new is acting on near-misses instead of deaths, and connecting the rider's phone to the city's map and the dispatcher.</aside>
+</section>
+
+<!-- 12 ─────────────────────────────── WHERE IT FAILS -->
+<section class="slide fails" data-strip="Where it fails">
+  <h2>Where it fails, and what we do about it</h2>
+  <table class="fail-table">
+    <thead><tr><th>Situation</th><th>What happens</th><th>What we do</th></tr></thead>
+    <tbody>
+      <tr><td>Night, rain, glare, dirty lens</td><td>Camera detection becomes unreliable</td><td>Camera alerts pause and say so; crash check needs no camera</td></tr>
+      <tr><td>Roads rougher than any training data</td><td>False alarms rise to <span data-bind="cr.veryRoughFa"></span> (simulated)</td><td>20 s voice cancel; pilot counts false alarms per 100 km</td></tr>
+      <tr><td>Loose phone mount</td><td>False alarms rise to <span data-bind="cr.looseFa"></span> (simulated)</td><td>App asks for a firm mount; pilot collects loose-mount data</td></tr>
+      <tr><td>Phone in a pocket or bag</td><td>Motion differs from the mounted training data</td><td>Not claimed yet; needs real data</td></tr>
+      <tr><td>Alone, no signal, quiet road</td><td>The relay can take over an hour</td><td>Said plainly in the app; the SOS leaves when anyone passes</td></tr>
+      <tr><td>Small fleets, little data</td><td>Hotspots take weeks, not days</td><td>Each hotspot shows its confidence; more fleets, faster map</td></tr>
+      <tr><td>Phone destroyed or thrown</td><td>No SOS</td><td>Optional helmet pod with its own sensor (pilot item)</td></tr>
+      <tr><td>Forged SOS packets</td><td>A false dispatch</td><td>Not handled yet: sign per install, check at the gateway</td></tr>
+      <tr><td>Wrong hospital data</td><td>A wrong suggestion</td><td>Checked with hospitals; a suggestion, the dispatcher decides</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes">Read two rows out loud: rough roads and the quiet-road relay. Judges trust a team that shows its failures.</aside>
+</section>
+
+<!-- 13 ─────────────────────────────── COST + PILOT -->
+<section class="slide pilot" data-strip="Cost and pilot">
+  <h2>Cheap to run, four weeks to real numbers</h2>
+  <div class="pilot-grid">
+    <div class="cost">
+      <p class="kicker">Cost to a rider (estimates)</p>
+      <div class="cost-row"><span class="num-m">₹0</span><p>beyond a phone mount (a few hundred rupees)</p></div>
+      <div class="cost-row"><span class="num-s">from ~₹1,500</span><p>Bluetooth helmet headset, optional; many riders already own one</p></div>
+      <div class="cost-row"><span class="num-s">under ~₹1,000</span><p>helmet pod parts for the pilot (ESP32, motion sensor, battery)</p></div>
+      <p class="kicker gap">Cost to a city</p>
+      <div class="cost-row"><span class="num-s">existing data</span><p>fleet GPS it already logs, one small server; re-scoring the whole map took <b><span data-bind="hs.scoreMs"></span></b> on a CPU <span class="chip sim">simulated city</span></p></div>
+    </div>
+    <ol class="weeks">
+      <li><span class="wk">Week 1</span><p>Map no-signal stretches on one rural corridor; confirm trauma capability with its hospitals; load one city ward's fleet GPS</p></li>
+      <li><span class="wk">Weeks 2–3</span><p>20–30 riders use the app; log false crash alarms per 100 km, cancels, hazard alerts per hour</p></li>
+      <li><span class="wk">Week 3</span><p>Staged SOS drops in no-signal stretches; time until a passing app phone carries the SOS out</p></li>
+      <li><span class="wk">Week 4</span><p>Compare hotspots with recorded crash locations; report every figure, including failures</p></li>
+    </ol>
+  </div>
+  <footer class="foot"><span>No real 108 call is placed in the pilot: SOS messages go to a test inbox the team controls. Prices are estimates to be confirmed with shop quotes.</span></footer>
+  <aside class="notes">Everything in this deck is simulated. The pilot is how we replace every simulated number with a measured one, in four weeks.</aside>
+</section>
+
+<!-- 14 ─────────────────────────────── ASK -->
+<section class="slide night ask" data-strip="The ask">
+  <h2>Help us run it on one real corridor</h2>
+  <ol class="asks">
+    <li><span class="n">1</span><p><b>A corridor and 20–30 riders</b> for four weeks: a riding group or a delivery fleet</p></li>
+    <li><span class="n">2</span><p><b>Eight weeks of anonymised fleet GPS</b> from one city ward, to check hotspots against recorded crashes</p></li>
+    <li><span class="n">3</span><p><b>Hospitals on the corridor</b> to confirm what trauma care they offer, around the clock</p></li>
+    <li><span class="n">4</span><p><b>108 operations feedback</b> on the SOS bundle a dispatcher would see</p></li>
+  </ol>
+  <p class="bring"><b>What we bring:</b> the working rider app, city dashboard and test inbox; open code (MIT); and a public report of every pilot number, failures included.</p>
+  <div class="closing">
+    <p class="tagline"><span class="c-before">Weeks of braking data,</span> not years of deaths.<br><span class="c-after">An SOS that leaves a dead zone,</span> not a rider waiting to be found.</p>
+  </div>
+  <footer class="foot"><span>Code, data and every number in this deck: github.com/apchow/ridesaathi</span><span>All results simulated until the pilot</span></footer>
+  <aside class="notes">Close on the two stories from slide 2, now with a different ending.</aside>
+</section>
+
+</main>
+
+<div class="hud" aria-hidden="true">
+  <span id="hud-pos"></span>
+  <span>← → move · T theme · N notes · O overview</span>
+  <span id="hud-data"></span>
+</div>
+<div class="notes-panel" id="notes-panel" hidden></div>
+<noscript><p style="padding:24px;font:16px system-ui">This deck needs JavaScript for navigation and to read the result files. Use the exported PDF instead: RideSaathi_deck.pdf.</p></noscript>
+</body>
+</html>

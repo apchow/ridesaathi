@@ -1,6 +1,7 @@
 {
   "warning": "SIMULATED traces only. These are not field accuracy figures.",
-  "threshold": 0.5,
+  "version": 2,
+  "threshold": 0.31,
   "features": [
     "peak_acc_g",
     "peak_gyro_dps",
@@ -13,27 +14,267 @@
     "max_jerk_g_per_s"
   ],
   "importances": {
-    "peak_acc_g": 0.026,
-    "peak_gyro_dps": 0.0458,
-    "time_above_2p5g_s": 0.3373,
-    "orientation_change_deg": 0.1292,
-    "post_acc_std_g": 0.0084,
-    "post_gyro_mean_dps": 0.0062,
-    "speed_before_kmh": 0.0542,
-    "speed_after_kmh": 0.0676,
-    "max_jerk_g_per_s": 0.3252
+    "peak_acc_g": 0.0239,
+    "peak_gyro_dps": 0.0564,
+    "time_above_2p5g_s": 0.4172,
+    "orientation_change_deg": 0.1567,
+    "post_acc_std_g": 0.0143,
+    "post_gyro_mean_dps": 0.0082,
+    "speed_before_kmh": 0.086,
+    "speed_after_kmh": 0.0819,
+    "max_jerk_g_per_s": 0.1555
   },
   "results": [
     {
-      "set": "held-out, same road roughness",
+      "set": "held-out, same roads as training (roughness 0.05-0.45)",
       "n": 2000,
+      "threshold": 0.31,
       "model": {
         "recall": 0.9983,
         "false_alarm_rate": 0.0007,
         "tp": 599,
         "fp": 1,
         "fn": 1,
-        "tn": 1399
+        "tn": 1399,
+        "recall_ci95": [
+          0.9906,
+          0.9997
+        ],
+        "false_alarm_ci95": [
+          0.0001,
+          0.004
+        ]
+      },
+      "rule_baseline": {
+        "recall": 0.5233,
+        "false_alarm_rate": 0.0
+      },
+      "per_class": {
+        "normal": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "speed_breaker": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "hard_brake": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "phone_drop_at_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole_then_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.0,
+          "rule_false_alarm_rate": 0.0
+        },
+        "tipover_parked": {
+          "n": 200,
+          "model_false_alarm_rate": 0.005,
+          "rule_false_alarm_rate": 0.0
+        },
+        "crash_fall": {
+          "n": 200,
+          "model_detected_as_crash": 0.995,
+          "rule_detected_as_crash": 0.69
+        },
+        "crash_collision": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.72
+        },
+        "crash_upright": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.16
+        }
+      }
+    },
+    {
+      "set": "stress: very rough roads (0.45-0.60), rougher than any training trace",
+      "n": 2000,
+      "threshold": 0.31,
+      "model": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.105,
+        "tp": 600,
+        "fp": 147,
+        "fn": 0,
+        "tn": 1253,
+        "recall_ci95": [
+          0.9936,
+          1.0
+        ],
+        "false_alarm_ci95": [
+          0.09,
+          0.1222
+        ]
+      },
+      "rule_baseline": {
+        "recall": 0.4917,
+        "false_alarm_rate": 0.0
+      },
+      "per_class": {
+        "normal": {
+          "n": 200,
+          "model_false_alarm_rate": 0.035,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole": {
+          "n": 200,
+          "model_false_alarm_rate": 0.035,
+          "rule_false_alarm_rate": 0.0
+        },
+        "speed_breaker": {
+          "n": 200,
+          "model_false_alarm_rate": 0.045,
+          "rule_false_alarm_rate": 0.0
+        },
+        "hard_brake": {
+          "n": 200,
+          "model_false_alarm_rate": 0.18,
+          "rule_false_alarm_rate": 0.0
+        },
+        "phone_drop_at_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.015,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole_then_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.16,
+          "rule_false_alarm_rate": 0.0
+        },
+        "tipover_parked": {
+          "n": 200,
+          "model_false_alarm_rate": 0.265,
+          "rule_false_alarm_rate": 0.0
+        },
+        "crash_fall": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.725
+        },
+        "crash_collision": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.61
+        },
+        "crash_upright": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.14
+        }
+      }
+    },
+    {
+      "set": "stress: loose phone mount (wobble, rattle, slip), never in training",
+      "n": 2000,
+      "threshold": 0.31,
+      "model": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.1857,
+        "tp": 599,
+        "fp": 260,
+        "fn": 1,
+        "tn": 1140,
+        "recall_ci95": [
+          0.9906,
+          0.9997
+        ],
+        "false_alarm_ci95": [
+          0.1662,
+          0.2069
+        ]
+      },
+      "rule_baseline": {
+        "recall": 0.5367,
+        "false_alarm_rate": 0.0
+      },
+      "per_class": {
+        "normal": {
+          "n": 200,
+          "model_false_alarm_rate": 0.01,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole": {
+          "n": 200,
+          "model_false_alarm_rate": 0.27,
+          "rule_false_alarm_rate": 0.0
+        },
+        "speed_breaker": {
+          "n": 200,
+          "model_false_alarm_rate": 0.315,
+          "rule_false_alarm_rate": 0.0
+        },
+        "hard_brake": {
+          "n": 200,
+          "model_false_alarm_rate": 0.045,
+          "rule_false_alarm_rate": 0.0
+        },
+        "phone_drop_at_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.045,
+          "rule_false_alarm_rate": 0.0
+        },
+        "pothole_then_stop": {
+          "n": 200,
+          "model_false_alarm_rate": 0.355,
+          "rule_false_alarm_rate": 0.0
+        },
+        "tipover_parked": {
+          "n": 200,
+          "model_false_alarm_rate": 0.26,
+          "rule_false_alarm_rate": 0.0
+        },
+        "crash_fall": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.695
+        },
+        "crash_collision": {
+          "n": 200,
+          "model_detected_as_crash": 1.0,
+          "rule_detected_as_crash": 0.69
+        },
+        "crash_upright": {
+          "n": 200,
+          "model_detected_as_crash": 0.995,
+          "rule_detected_as_crash": 0.225
+        }
+      }
+    },
+    {
+      "set": "smoother roads (0.05-0.25): the v1 held-out set",
+      "n": 2000,
+      "threshold": 0.31,
+      "model": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "tp": 600,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1400,
+        "recall_ci95": [
+          0.9936,
+          1.0
+        ],
+        "false_alarm_ci95": [
+          0.0,
+          0.0027
+        ]
       },
       "rule_baseline": {
         "recall": 0.53,
@@ -67,7 +308,7 @@
         },
         "pothole_then_stop": {
           "n": 200,
-          "model_false_alarm_rate": 0.005,
+          "model_false_alarm_rate": 0.0,
           "rule_false_alarm_rate": 0.0
         },
         "tipover_parked": {
@@ -77,7 +318,7 @@
         },
         "crash_fall": {
           "n": 200,
-          "model_detected_as_crash": 0.995,
+          "model_detected_as_crash": 1.0,
           "rule_detected_as_crash": 0.69
         },
         "crash_collision": {
@@ -93,15 +334,24 @@
       }
     },
     {
-      "set": "stress: rougher roads than training",
+      "set": "rough roads (0.30-0.45): the v1 stress set, now inside the training range",
       "n": 2000,
+      "threshold": 0.31,
       "model": {
-        "recall": 1.0,
-        "false_alarm_rate": 0.075,
-        "tp": 600,
-        "fp": 105,
-        "fn": 0,
-        "tn": 1295
+        "recall": 0.9983,
+        "false_alarm_rate": 0.0086,
+        "tp": 599,
+        "fp": 12,
+        "fn": 1,
+        "tn": 1388,
+        "recall_ci95": [
+          0.9906,
+          0.9997
+        ],
+        "false_alarm_ci95": [
+          0.0049,
+          0.0149
+        ]
       },
       "rule_baseline": {
         "recall": 0.55,
@@ -115,17 +365,17 @@
         },
         "pothole": {
           "n": 200,
-          "model_false_alarm_rate": 0.005,
+          "model_false_alarm_rate": 0.0,
           "rule_false_alarm_rate": 0.0
         },
         "speed_breaker": {
           "n": 200,
-          "model_false_alarm_rate": 0.03,
+          "model_false_alarm_rate": 0.0,
           "rule_false_alarm_rate": 0.0
         },
         "hard_brake": {
           "n": 200,
-          "model_false_alarm_rate": 0.005,
+          "model_false_alarm_rate": 0.0,
           "rule_false_alarm_rate": 0.0
         },
         "phone_drop_at_stop": {
@@ -135,12 +385,12 @@
         },
         "pothole_then_stop": {
           "n": 200,
-          "model_false_alarm_rate": 0.23,
+          "model_false_alarm_rate": 0.035,
           "rule_false_alarm_rate": 0.0
         },
         "tipover_parked": {
           "n": 200,
-          "model_false_alarm_rate": 0.255,
+          "model_false_alarm_rate": 0.025,
           "rule_false_alarm_rate": 0.0
         },
         "crash_fall": {
@@ -155,10 +405,445 @@
         },
         "crash_upright": {
           "n": 200,
-          "model_detected_as_crash": 1.0,
+          "model_detected_as_crash": 0.995,
           "rule_detected_as_crash": 0.165
         }
       }
+    }
+  ],
+  "model": {
+    "type": "RandomForestClassifier",
+    "n_estimators": 100,
+    "max_depth": 12,
+    "min_samples_leaf": 3,
+    "class_weight": "balanced",
+    "node_count": 14532,
+    "max_depth_reached": 12,
+    "node_budget": 25000
+  },
+  "training": {
+    "seed": 1,
+    "n_per_class": 1000,
+    "roughness_range": [
+      0.05,
+      0.45
+    ],
+    "hard_negatives": [
+      "pothole_then_stop",
+      "tipover_parked",
+      "phone_drop_at_stop"
+    ],
+    "hard_negative_factor": 1.5,
+    "n_traces": 11500
+  },
+  "threshold_choice": {
+    "rule": "highest threshold (rounded down to 0.01) at which the validation crashes give one-sided 95% confidence (Wilson lower bound) that crash recall >= 99%",
+    "recall_target": 0.99,
+    "confidence_z": 1.645,
+    "validation": {
+      "set": "validation: 500 per class, seed 5, roughness 0.05-0.45",
+      "n_crashes": 1500,
+      "n_non_crashes": 3500,
+      "picked_threshold": 0.31,
+      "threshold_in_code": 0.31,
+      "recall_at_threshold": 0.9947,
+      "false_alarm_rate_at_threshold": 0.0031,
+      "sweep": [
+        {
+          "threshold": 0.05,
+          "recall": 1.0,
+          "false_alarm_rate": 0.0414
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.9993,
+          "false_alarm_rate": 0.0226
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.9987,
+          "false_alarm_rate": 0.0151
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.9973,
+          "false_alarm_rate": 0.0103
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.9947,
+          "false_alarm_rate": 0.0063
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.9947,
+          "false_alarm_rate": 0.0037
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.9947,
+          "false_alarm_rate": 0.0031
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.994,
+          "false_alarm_rate": 0.0029
+        },
+        {
+          "threshold": 0.45,
+          "recall": 0.99,
+          "false_alarm_rate": 0.0009
+        },
+        {
+          "threshold": 0.5,
+          "recall": 0.9887,
+          "false_alarm_rate": 0.0006
+        },
+        {
+          "threshold": 0.6,
+          "recall": 0.984,
+          "false_alarm_rate": 0.0003
+        },
+        {
+          "threshold": 0.7,
+          "recall": 0.9793,
+          "false_alarm_rate": 0.0003
+        }
+      ]
+    }
+  },
+  "before_after": [
+    {
+      "key": "held_out",
+      "set": "held-out, same roads as training (roughness 0.05-0.45)",
+      "n": 2000,
+      "v1": {
+        "recall": 0.9967,
+        "false_alarm_rate": 0.0193,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.0,
+          "hard_brake": 0.005,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.04,
+          "tipover_parked": 0.09,
+          "crash_fall": 0.995,
+          "crash_collision": 1.0,
+          "crash_upright": 0.995
+        }
+      },
+      "v2": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.0007,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.0,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.0,
+          "tipover_parked": 0.005,
+          "crash_fall": 0.995,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "rule_baseline": {
+        "recall": 0.5233,
+        "false_alarm_rate": 0.0
+      }
+    },
+    {
+      "key": "stress_very_rough",
+      "set": "stress: very rough roads (0.45-0.60), rougher than any training trace",
+      "n": 2000,
+      "v1": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.2157,
+        "per_class": {
+          "normal": 0.035,
+          "pothole": 0.035,
+          "speed_breaker": 0.05,
+          "hard_brake": 0.22,
+          "phone_drop_at_stop": 0.02,
+          "pothole_then_stop": 0.4,
+          "tipover_parked": 0.75,
+          "crash_fall": 0.995,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "v2": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.105,
+        "per_class": {
+          "normal": 0.035,
+          "pothole": 0.035,
+          "speed_breaker": 0.045,
+          "hard_brake": 0.18,
+          "phone_drop_at_stop": 0.015,
+          "pothole_then_stop": 0.16,
+          "tipover_parked": 0.265,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "rule_baseline": {
+        "recall": 0.4917,
+        "false_alarm_rate": 0.0
+      }
+    },
+    {
+      "key": "stress_loose_mount",
+      "set": "stress: loose phone mount (wobble, rattle, slip), never in training",
+      "n": 2000,
+      "v1": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.2171,
+        "per_class": {
+          "normal": 0.01,
+          "pothole": 0.195,
+          "speed_breaker": 0.22,
+          "hard_brake": 0.05,
+          "phone_drop_at_stop": 0.03,
+          "pothole_then_stop": 0.455,
+          "tipover_parked": 0.56,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.995
+        }
+      },
+      "v2": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.1857,
+        "per_class": {
+          "normal": 0.01,
+          "pothole": 0.27,
+          "speed_breaker": 0.315,
+          "hard_brake": 0.045,
+          "phone_drop_at_stop": 0.045,
+          "pothole_then_stop": 0.355,
+          "tipover_parked": 0.26,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.995
+        }
+      },
+      "rule_baseline": {
+        "recall": 0.5367,
+        "false_alarm_rate": 0.0
+      }
+    },
+    {
+      "key": "smooth",
+      "set": "smoother roads (0.05-0.25): the v1 held-out set",
+      "n": 2000,
+      "v1": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.0007,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.0,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.005,
+          "tipover_parked": 0.0,
+          "crash_fall": 0.995,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "v2": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.0,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.0,
+          "tipover_parked": 0.0,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "rule_baseline": {
+        "recall": 0.53,
+        "false_alarm_rate": 0.0
+      }
+    },
+    {
+      "key": "rough",
+      "set": "rough roads (0.30-0.45): the v1 stress set, now inside the training range",
+      "n": 2000,
+      "v1": {
+        "recall": 1.0,
+        "false_alarm_rate": 0.075,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.005,
+          "speed_breaker": 0.03,
+          "hard_brake": 0.005,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.23,
+          "tipover_parked": 0.255,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      "v2": {
+        "recall": 0.9983,
+        "false_alarm_rate": 0.0086,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.0,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.035,
+          "tipover_parked": 0.025,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.995
+        }
+      },
+      "rule_baseline": {
+        "recall": 0.55,
+        "false_alarm_rate": 0.0
+      }
+    }
+  ],
+  "loose_mount_ablation": {
+    "set": "loose mount, 100 per class, seed 53, roughness 0.05-0.45; same traces and random numbers, one effect left out",
+    "rows": [
+      {
+        "left_out": null,
+        "recall": 0.9967,
+        "false_alarm_rate": 0.2057,
+        "per_class": {
+          "normal": 0.01,
+          "pothole": 0.31,
+          "speed_breaker": 0.37,
+          "hard_brake": 0.03,
+          "phone_drop_at_stop": 0.05,
+          "pothole_then_stop": 0.4,
+          "tipover_parked": 0.27,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.99
+        }
+      },
+      {
+        "left_out": "wobble",
+        "recall": 0.9967,
+        "false_alarm_rate": 0.1871,
+        "per_class": {
+          "normal": 0.01,
+          "pothole": 0.32,
+          "speed_breaker": 0.37,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.02,
+          "pothole_then_stop": 0.38,
+          "tipover_parked": 0.21,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.99
+        }
+      },
+      {
+        "left_out": "rattle",
+        "recall": 1.0,
+        "false_alarm_rate": 0.16,
+        "per_class": {
+          "normal": 0.01,
+          "pothole": 0.26,
+          "speed_breaker": 0.37,
+          "hard_brake": 0.01,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.38,
+          "tipover_parked": 0.09,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      },
+      {
+        "left_out": "slip",
+        "recall": 1.0,
+        "false_alarm_rate": 0.0571,
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.03,
+          "hard_brake": 0.03,
+          "phone_drop_at_stop": 0.05,
+          "pothole_then_stop": 0.07,
+          "tipover_parked": 0.22,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 1.0
+        }
+      }
+    ]
+  },
+  "v1": {
+    "description": "previous model: roughness 0.05-0.25, 400 per class, 200 trees of depth 8",
+    "threshold": 0.5,
+    "node_count": 13202
+  },
+  "test_sets": [
+    {
+      "key": "held_out",
+      "set": "held-out, same roads as training (roughness 0.05-0.45)",
+      "n_per_class": 200,
+      "seed": 23,
+      "roughness_range": [
+        0.05,
+        0.45
+      ]
+    },
+    {
+      "key": "stress_very_rough",
+      "set": "stress: very rough roads (0.45-0.60), rougher than any training trace",
+      "n_per_class": 200,
+      "seed": 29,
+      "roughness_range": [
+        0.45,
+        0.6
+      ]
+    },
+    {
+      "key": "stress_loose_mount",
+      "set": "stress: loose phone mount (wobble, rattle, slip), never in training",
+      "n_per_class": 200,
+      "seed": 31,
+      "roughness_range": [
+        0.05,
+        0.45
+      ],
+      "mount": "loose"
+    },
+    {
+      "key": "smooth",
+      "set": "smoother roads (0.05-0.25): the v1 held-out set",
+      "n_per_class": 200,
+      "seed": 7
+    },
+    {
+      "key": "rough",
+      "set": "rough roads (0.30-0.45): the v1 stress set, now inside the training range",
+      "n_per_class": 200,
+      "seed": 11,
+      "roughness_range": [
+        0.3,
+        0.45
+      ]
     }
   ]
 }

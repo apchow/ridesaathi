@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="RideSaathi pilot SOS test inbox. Nothing here reaches 108 or 112.">
+<title>SOS test inbox · RideSaathi pilot</title>
+<script>try{var t=localStorage.getItem("rs.dashTheme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<script type="module" src="js/inbox.js"></script>
+</head>
+<body class="dash inbox">
+<div class="wrap">
+  <header class="strip danger">
+    <span class="tag">Emergency · Test inbox</span>
+    <span class="right"><span id="conn" class="conn">Connecting</span></span>
+  </header>
+
+  <div class="banner">
+    <div class="callout alert" role="note">
+      <div>
+        <div class="title">Pilot test inbox. Nothing here reaches 108 or 112.</div>
+        <div class="body">It stands in for a dispatcher's screen during the pilot. In a real emergency, call 108 or 112.</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn btn-s" id="sound" aria-pressed="false" title="Play a sound when an SOS arrives">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2.5L9 3v10L5.5 10H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path class="waves" d="M11.2 5.6a3.4 3.4 0 0 1 0 4.8M13 4a5.6 5.6 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Sound off</span></button>
+      <div class="segmented" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Day</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="inbox-grid">
+    <main class="feed" aria-labelledby="feed-title">
+      <div class="feed-head">
+        <h1 id="feed-title">SOS received</h1>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div id="list" class="feed" aria-live="polite"></div>
+    </main>
+
+    <aside>
+      <section class="card side-card" aria-labelledby="stats-title">
+        <h2 id="stats-title">This session</h2>
+        <div class="stats">
+          <div><div class="sv" id="s-total">0</div><div class="sl">SOS received</div></div>
+          <div><div class="sv" id="s-unans">0</div><div class="sl">rider did not answer</div></div>
+          <div><div class="sv" id="s-relay">0</div><div class="sl">came by relay</div></div>
+          <div><div class="sv" id="s-delay">–</div><div class="sl">median crash-to-inbox</div></div>
+        </div>
+      </section>
+
+      <section class="card side-card" aria-labelledby="flow-title">
+        <h2 id="flow-title">How an SOS gets here</h2>
+        <ul class="flow">
+          <li><span class="dot"></span><span><b>Direct.</b> The rider's phone has signal and posts the SOS as soon as the 20 s "Are you okay?" check runs out.</span></li>
+          <li><span class="dot relay"></span><span><b>Relay.</b> No signal: the phone broadcasts a 32-byte packet over Bluetooth. A passing RideSaathi phone carries it and posts it when it reaches signal. Copies are merged by message id.</span></li>
+        </ul>
+        <p>Packets are not signed in the pilot. A real deployment needs signed packets checked at a gateway before anything reaches a dispatcher.</p>
+      </section>
+
+      <section class="card side-card" aria-labelledby="send-title">
+        <h2 id="send-title">Send a test SOS</h2>
+        <p>Run the demo ride in the <a href="index.html">rider app</a>. It ends in a simulated fall; when nobody answers the check, the SOS lands here in under a second.</p>
+        <p>Or from a terminal: <code>python -m ridesaathi.server --send-test-sos</code></p>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>Simulated and sample data only. Hospital names and capabilities are made up.</span>
+    <span><a href="index.html">Rider app</a> · <a href="city.html">City view</a></span>
+  </footer>
+</div>
+</body>
+</html>
