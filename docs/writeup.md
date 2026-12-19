@@ -36,18 +36,22 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 | Hospital choice | `ridesaathi/routing/router.py` | Working on a made-up list |
 | Phone hub state machine | `ridesaathi/fusion.py`, `demo.py` | Three end-to-end scenarios |
 
-19 automated tests run on every push (GitHub Actions). The phone app itself is not built; the repository is the decision logic an app would run.
+130 automated tests (65 Python, 65 for the browser engines) run on every push, plus end-to-end browser checks of the rider app and dashboards. The rider app is a working mobile-first web app (`app/index.html`) that can be wrapped as a native app; see the README for how to run it.
 
 ## 4. Results (simulated)
 
-**Crash detection** (trained on 4,000 simulated traces, tested on 2,000 new ones):
+**Near-miss engine** (synthetic city, 10 planted unmarked-crossing points, 150 simulated fleet vehicles): all 10 found from 7 days of GPS with no false hotspots; held-out cities 70-100% in 7 days and 90-100% in 14. The 3-year blackspot rule, with assumed crash rates at the same spots, identifies 42% after 3 years, after about 34 serious crashes there.
 
-| Test set | Model: crashes caught | Model: false alarms | Rule baseline: caught | Rule: false alarms |
-|---|---|---|---|---|
-| Same road roughness | 99.8% | 0.1% | 53% | 0% |
-| Rougher roads than training | 100% | 7.5% | 55% | 0% |
+**Crash detection** (random forest, threshold chosen on validation data; 2,000 test traces per set):
 
-The rule baseline misses crashes where the bike stays upright. On rougher roads, the model's false alarms rise to 23% for "pothole then stop" and 25.5% for "parked bike tips over". Real data will be harder than simulated data.
+| Test set | Crashes caught | False alarms | Simple rule: caught |
+|---|---|---|---|
+| Same kinds of roads as training | 99.8% | 0.07% | 52% |
+| Rough roads | 99.8% | 0.9% | 55% |
+| Stress: very rough roads | 100% | 10.5% | 49% |
+| Stress: loose phone mount | 99.8% | 18.6% | 54% |
+
+The simple rule misses crashes where the bike stays upright. A loose mount is the worst case: the phone slipping in its holder looks like a fall. "Are you okay?" starts about 2 s after the impact (early model), and the SOS still needs the full model's confirmation. Real data will be harder than simulated data.
 
 **Dead-zone relay**: share of SOS delivered within 30 minutes.
 

@@ -1,0 +1,23 @@
+{
+  "name": "RideSaathi",
+  "short_name": "RideSaathi",
+  "description": "Crash check, helmet voice, an SOS that waits for signal, and speed nudges near near-miss hotspots. Assists riders; does not replace 108 or 112.",
+  "lang": "en-IN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#efe5d1",
+  "theme_color": "#1b2b28",
+  "categories": ["navigation", "health", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Try the demo ride", "url": "./index.html?demo=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Near-miss map", "url": "./index.html?tab=map", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

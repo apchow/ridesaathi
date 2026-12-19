@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="RideSaathi city view: near-miss hotspots found from fleet hard braking before they become blackspots. Simulated city and fleet.">
+<title>City view · Near-miss hotspots · RideSaathi (simulated)</title>
+<script>try{var t=localStorage.getItem("rs.dashTheme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<script type="module" src="js/city.js"></script>
+</head>
+<body class="dash city">
+<div class="wrap">
+  <header class="strip primary">
+    <span class="tag">RideSaathi · City view</span>
+    <span class="right"><span class="sim-badge">Simulated city and fleet</span><span id="conn" class="conn">Loading</span></span>
+  </header>
+
+  <div class="titlebar">
+    <div>
+      <h1>Near-miss hotspots</h1>
+      <p class="lede">Where vehicles brake hard, per vehicle that passes, compared with what is normal for that kind of spot.
+        Found from the GPS that fleets already record, before anyone is killed there.</p>
+    </div>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Day</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Night</button>
+      </div>
+      <button type="button" class="btn btn-s" id="export-geojson" disabled title="Download hotspots as GeoJSON points">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GeoJSON</button>
+      <button type="button" class="btn btn-s" id="export-csv" disabled title="Download hotspots as CSV">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>CSV</button>
+    </div>
+  </div>
+
+  <section class="kpis" aria-label="Headline numbers">
+    <div class="card kpi"><span class="label">Fleet km analysed</span><span class="v" id="k-km">–</span><span class="s" id="k-km-s">&nbsp;</span></div>
+    <div class="card kpi"><span class="label">Trips</span><span class="v" id="k-trips">–</span><span class="s" id="k-trips-s">&nbsp;</span></div>
+    <div class="card kpi"><span class="label">Hard-brake events</span><span class="v" id="k-brakes">–</span><span class="s">from 1 Hz GPS speed</span></div>
+    <div class="card kpi"><span class="label">Hotspots flagged</span><span class="v" id="k-hot">–</span><span class="s" id="k-hot-s">&nbsp;</span></div>
+    <div class="card kpi hero" id="k-hero">
+      <div class="half"><span class="label">Near-miss engine</span><span class="v good" id="k-found">–</span><span class="s" id="k-found-s">&nbsp;</span></div>
+      <div class="half"><span class="label">3-year blackspot rule</span><span class="v slow" id="k-black">–</span><span class="s" id="k-black-s">&nbsp;</span></div>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <section class="card map-card" aria-labelledby="map-title">
+      <div class="card-head">
+        <div>
+          <h2 class="h2" id="map-title">Hard braking per pass, by spot</h2>
+          <div class="sub" id="map-sub">Synthetic city: 10 × 10 street grid, 200 m blocks</div>
+        </div>
+        <label class="switch" title="Planted conflict points are part of the simulation. The engine never sees them.">
+          <span class="toggle"><input type="checkbox" id="truth-toggle"><span></span></span>
+          Simulation check: show planted conflict points
+        </label>
+      </div>
+      <div class="truth-summary" id="truth-summary" hidden></div>
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" viewBox="0 0 820 530" role="img" aria-labelledby="map-title map-desc"><desc id="map-desc">Map of the synthetic city with near-miss hotspots. The table below lists every hotspot.</desc></svg>
+        <div class="tip" id="map-tip" role="status" hidden></div>
+      </div>
+      <div class="map-legend" id="map-legend"></div>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-labelledby="chart-title">
+        <div class="card-head">
+          <div>
+            <h2 class="h2" id="chart-title">Found in days, not years</h2>
+            <div class="sub" id="chart-sub">Share of planted danger spots identified over time (simulated)</div>
+          </div>
+        </div>
+        <div class="legend" id="chart-legend"></div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" viewBox="0 0 520 214" role="img" aria-labelledby="chart-title chart-sub"></svg>
+          <div class="tip" id="chart-tip" hidden></div>
+        </div>
+        <details class="tv" id="chart-table"><summary>Table view</summary></details>
+      </section>
+
+      <section class="card detail" id="detail" aria-live="polite">
+        <div class="label">Top hotspot</div>
+        <div class="where muted">Loading…</div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card table-card" aria-labelledby="table-title">
+    <div class="card-head">
+      <div>
+        <h2 class="h2" id="table-title">Ranked hotspots</h2>
+        <div class="sub" id="table-sub">Click a row to find it on the map.</div>
+      </div>
+      <div class="sub" id="baseline"></div>
+    </div>
+    <div class="table-scroll">
+      <table class="data" id="hot-table">
+        <thead><tr>
+          <th scope="col">#</th><th scope="col">Where</th><th scope="col">Type</th>
+          <th scope="col" title="Hard braking here divided by what is normal for this kind of spot (shrunk towards 1 when data is thin)">× normal hard braking</th>
+          <th scope="col">Hard brakes / passes</th><th scope="col">Per 1,000 passes</th>
+          <th scope="col" title="Probability that hard braking here is more than twice normal">Confidence &gt; 2×</th>
+          <th scope="col">Suggested fix</th><th scope="col">Rider nudge</th>
+          <th scope="col" class="truth-col" hidden>Planted point</th>
+        </tr></thead>
+        <tbody><tr class="empty-row"><td colspan="10">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="how-grid">
+    <section class="card how" aria-labelledby="how-title">
+      <h2 class="h2" id="how-title">How it works</h2>
+      <ol>
+        <li><span class="n">1</span><div><div class="t">Hard brakes from ordinary GPS</div><div class="m">A one-second speed drop of 3 m/s² or more from above 15 km/h, in the 1 Hz position and speed that fleets and phones already record. No new hardware.</div></div></li>
+        <li><span class="n">2</span><div><div class="t">Per vehicle that passes</div><div class="m">Brakes are divided by how many trips passed each 20 m cell, so a busy road is not flagged just for being busy.</div></div></li>
+        <li><span class="n">3</span><div><div class="t">Compared with what is normal there</div><div class="m">Mid-block, junction, or a place where vehicles normally stop (signals, stop lines), each recognised from the traffic itself.</div></div></li>
+        <li><span class="n">4</span><div><div class="t">Empirical Bayes, so thin data is not over-flagged</div><div class="m">A spot seen by few vehicles is pulled towards normal. It is flagged only when it is at least 95% likely to be more than twice normal, with 4 or more hard brakes.</div></div></li>
+      </ol>
+      <p class="muted" style="margin:14px 0 0;font-size:13px">Riders with the RideSaathi app hear a short voice nudge to slow down when they approach a flagged spot, while the city fixes it.</p>
+    </section>
+    <section class="card assume" aria-labelledby="assume-title">
+      <h2 class="h2" id="assume-title">What is simulated</h2>
+      <dl id="assumptions"><dt>Data</dt><dd>Loading…</dd></dl>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span id="foot-src">Every number on this page comes from a simulated city and fleet. It shows what the method does, not field accuracy.</span>
+    <span><a href="index.html">Rider app</a> · <a href="inbox.html">SOS test inbox</a></span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

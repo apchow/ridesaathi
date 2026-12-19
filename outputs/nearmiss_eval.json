@@ -1,0 +1,608 @@
+{
+ "simulated": true,
+ "headline": "Simulated city: the near-miss engine found 100% of planted danger spots from 7 days of fleet GPS; the blackspot rule would have identified 42% of them after 3 years, after about 34 serious crashes there.",
+ "assumptions": {
+  "city": "synthetic 10x10 street grid, 200 m blocks, 30% of inner junctions signalised; 10 planted unmarked-crossing points",
+  "conflict": "a passing vehicle brakes hard at a planted point with probability 1.5-6% (assumed)",
+  "fleet": "150 vehicles (buses, autos, delivery bikes, cabs), 6 trips a day, 1 Hz GPS, 4 m position noise",
+  "background": "0.04 random hard brakes per km anywhere; signal stops are usually gentle",
+  "crashes": "each planted point has 0.4-1.6 serious crashes a year (assumed) + 0.3 a year on the rest of its 500 m stretch",
+  "tuning": "engine settings were chosen on the main city (seed 0); cities 1 and 2 were used to check one later change (junction radius 40 m -> 20 m); held-out cities 3 and 4 were never used for any choice"
+ },
+ "fleet": {
+  "vehicles": 150,
+  "trips_per_day": 900,
+  "km_per_week": 9148,
+  "gps_points": 5002263
+ },
+ "nearmiss": [
+  {
+   "week": 0.14,
+   "day": 1,
+   "hotspots": 0,
+   "true_hotspots": 0,
+   "recall": 0.0,
+   "precision": null,
+   "found": [],
+   "fleet_km": 1325,
+   "hard_brakes": 95
+  },
+  {
+   "week": 0.29,
+   "day": 2,
+   "hotspots": 3,
+   "true_hotspots": 2,
+   "recall": 0.2,
+   "precision": 0.667,
+   "found": [
+    "Z5",
+    "Z10"
+   ],
+   "fleet_km": 2615,
+   "hard_brakes": 182
+  },
+  {
+   "week": 0.43,
+   "day": 3,
+   "hotspots": 6,
+   "true_hotspots": 5,
+   "recall": 0.5,
+   "precision": 0.833,
+   "found": [
+    "Z1",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z10"
+   ],
+   "fleet_km": 3933,
+   "hard_brakes": 276
+  },
+  {
+   "week": 0.71,
+   "day": 5,
+   "hotspots": 8,
+   "true_hotspots": 8,
+   "recall": 0.8,
+   "precision": 1.0,
+   "found": [
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z8",
+    "Z10"
+   ],
+   "fleet_km": 6543,
+   "hard_brakes": 478
+  },
+  {
+   "week": 1.0,
+   "day": 7,
+   "hotspots": 10,
+   "true_hotspots": 10,
+   "recall": 1.0,
+   "precision": 1.0,
+   "found": [
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z7",
+    "Z8",
+    "Z9",
+    "Z10"
+   ],
+   "fleet_km": 9148,
+   "hard_brakes": 640
+  },
+  {
+   "week": 2.0,
+   "day": 14,
+   "hotspots": 12,
+   "true_hotspots": 10,
+   "recall": 1.0,
+   "precision": 0.833,
+   "found": [
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z7",
+    "Z8",
+    "Z9",
+    "Z10"
+   ],
+   "fleet_km": 18230,
+   "hard_brakes": 1301
+  },
+  {
+   "week": 3.0,
+   "day": 21,
+   "hotspots": 12,
+   "true_hotspots": 10,
+   "recall": 1.0,
+   "precision": 0.833,
+   "found": [
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z7",
+    "Z8",
+    "Z9",
+    "Z10"
+   ],
+   "fleet_km": 27195,
+   "hard_brakes": 1931
+  },
+  {
+   "week": 4.0,
+   "day": 28,
+   "hotspots": 11,
+   "true_hotspots": 10,
+   "recall": 1.0,
+   "precision": 0.909,
+   "found": [
+    "Z1",
+    "Z2",
+    "Z3",
+    "Z4",
+    "Z5",
+    "Z6",
+    "Z7",
+    "Z8",
+    "Z9",
+    "Z10"
+   ],
+   "fleet_km": 36270,
+   "hard_brakes": 2542
+  }
+ ],
+ "held_out": [
+  {
+   "city_seed": 3,
+   "rows": [
+    {
+     "day": 1,
+     "hotspots": 1,
+     "true_hotspots": 1,
+     "recall": 0.1,
+     "precision": 1.0,
+     "found": [
+      "Z9"
+     ],
+     "fleet_km": 1272,
+     "hard_brakes": 76
+    },
+    {
+     "day": 3,
+     "hotspots": 5,
+     "true_hotspots": 5,
+     "recall": 0.5,
+     "precision": 1.0,
+     "found": [
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z9"
+     ],
+     "fleet_km": 3883,
+     "hard_brakes": 291
+    },
+    {
+     "day": 7,
+     "hotspots": 11,
+     "true_hotspots": 10,
+     "recall": 1.0,
+     "precision": 0.909,
+     "found": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10"
+     ],
+     "fleet_km": 9072,
+     "hard_brakes": 713
+    },
+    {
+     "day": 14,
+     "hotspots": 12,
+     "true_hotspots": 10,
+     "recall": 1.0,
+     "precision": 0.833,
+     "found": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10"
+     ],
+     "fleet_km": 18222,
+     "hard_brakes": 1401
+    },
+    {
+     "day": 28,
+     "hotspots": 13,
+     "true_hotspots": 10,
+     "recall": 1.0,
+     "precision": 0.769,
+     "found": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10"
+     ],
+     "fleet_km": 36366,
+     "hard_brakes": 2801
+    }
+   ],
+   "first_seen_day": {
+    "Z9": 1,
+    "Z2": 3,
+    "Z3": 3,
+    "Z4": 3,
+    "Z5": 3,
+    "Z1": 7,
+    "Z6": 7,
+    "Z7": 7,
+    "Z8": 7,
+    "Z10": 7
+   }
+  },
+  {
+   "city_seed": 4,
+   "rows": [
+    {
+     "day": 1,
+     "hotspots": 0,
+     "true_hotspots": 0,
+     "recall": 0.0,
+     "precision": null,
+     "found": [],
+     "fleet_km": 1279,
+     "hard_brakes": 99
+    },
+    {
+     "day": 3,
+     "hotspots": 3,
+     "true_hotspots": 3,
+     "recall": 0.3,
+     "precision": 1.0,
+     "found": [
+      "Z4",
+      "Z5",
+      "Z6"
+     ],
+     "fleet_km": 3892,
+     "hard_brakes": 271
+    },
+    {
+     "day": 7,
+     "hotspots": 7,
+     "true_hotspots": 7,
+     "recall": 0.7,
+     "precision": 1.0,
+     "found": [
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9"
+     ],
+     "fleet_km": 9163,
+     "hard_brakes": 669
+    },
+    {
+     "day": 14,
+     "hotspots": 9,
+     "true_hotspots": 9,
+     "recall": 0.9,
+     "precision": 1.0,
+     "found": [
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10"
+     ],
+     "fleet_km": 18262,
+     "hard_brakes": 1374
+    },
+    {
+     "day": 28,
+     "hotspots": 11,
+     "true_hotspots": 10,
+     "recall": 1.0,
+     "precision": 0.909,
+     "found": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z6",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10"
+     ],
+     "fleet_km": 36520,
+     "hard_brakes": 2846
+    }
+   ],
+   "first_seen_day": {
+    "Z4": 3,
+    "Z5": 3,
+    "Z6": 3,
+    "Z3": 7,
+    "Z7": 7,
+    "Z8": 7,
+    "Z9": 7,
+    "Z2": 14,
+    "Z10": 14,
+    "Z1": 28
+   }
+  }
+ ],
+ "small_fleet": {
+  "vehicles": 50,
+  "rows": [
+   {
+    "day": 1,
+    "hotspots": 0,
+    "true_hotspots": 0,
+    "recall": 0.0,
+    "precision": null,
+    "found": [],
+    "fleet_km": 426,
+    "hard_brakes": 16
+   },
+   {
+    "day": 3,
+    "hotspots": 1,
+    "true_hotspots": 1,
+    "recall": 0.1,
+    "precision": 1.0,
+    "found": [
+     "Z2"
+    ],
+    "fleet_km": 1283,
+    "hard_brakes": 88
+   },
+   {
+    "day": 7,
+    "hotspots": 1,
+    "true_hotspots": 1,
+    "recall": 0.1,
+    "precision": 1.0,
+    "found": [
+     "Z2"
+    ],
+    "fleet_km": 2986,
+    "hard_brakes": 204
+   },
+   {
+    "day": 14,
+    "hotspots": 6,
+    "true_hotspots": 6,
+    "recall": 0.6,
+    "precision": 1.0,
+    "found": [
+     "Z1",
+     "Z2",
+     "Z3",
+     "Z4",
+     "Z5",
+     "Z10"
+    ],
+    "fleet_km": 6067,
+    "hard_brakes": 421
+   },
+   {
+    "day": 28,
+    "hotspots": 9,
+    "true_hotspots": 9,
+    "recall": 0.9,
+    "precision": 1.0,
+    "found": [
+     "Z1",
+     "Z2",
+     "Z3",
+     "Z4",
+     "Z5",
+     "Z6",
+     "Z7",
+     "Z8",
+     "Z10"
+    ],
+    "fleet_km": 12125,
+    "hard_brakes": 890
+   }
+  ],
+  "first_seen_day": {
+   "Z2": 3,
+   "Z1": 14,
+   "Z3": 14,
+   "Z4": 14,
+   "Z5": 14,
+   "Z10": 14,
+   "Z6": 28,
+   "Z7": 28,
+   "Z8": 28
+  }
+ },
+ "blackspot": {
+  "by_year": [
+   {
+    "year": 1,
+    "share_identified": 0.019,
+    "expected_serious_crashes_at_zones": 11.3
+   },
+   {
+    "year": 2,
+    "share_identified": 0.172,
+    "expected_serious_crashes_at_zones": 22.6
+   },
+   {
+    "year": 3,
+    "share_identified": 0.425,
+    "expected_serious_crashes_at_zones": 33.8
+   }
+  ],
+  "p_identified_by_year3": [
+   0.482,
+   0.223,
+   0.4,
+   0.616,
+   0.55,
+   0.132,
+   0.289,
+   0.477,
+   0.443,
+   0.64
+  ],
+  "rule": "5 serious crashes within 3 years on the ~500 m stretch",
+  "background_per_year": 0.3
+ },
+ "zones": [
+  {
+   "id": "Z1",
+   "street": "4th Cross, between 4th and 5th Main",
+   "kind": "Railway station exit",
+   "p_conflict": 0.044,
+   "serious_crashes_per_year": 1.23,
+   "first_flagged_day": 3,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.482
+  },
+  {
+   "id": "Z2",
+   "street": "7th Main, between 6th and 7th Cross",
+   "kind": "College gate",
+   "p_conflict": 0.039,
+   "serious_crashes_per_year": 0.77,
+   "first_flagged_day": 5,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.223
+  },
+  {
+   "id": "Z3",
+   "street": "8th Main, between 1st and 2nd Cross",
+   "kind": "Bus depot exit",
+   "p_conflict": 0.031,
+   "serious_crashes_per_year": 1.09,
+   "first_flagged_day": 5,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.4
+  },
+  {
+   "id": "Z4",
+   "street": "10th Main, between 5th and 6th Cross",
+   "kind": "Vegetable market",
+   "p_conflict": 0.033,
+   "serious_crashes_per_year": 1.47,
+   "first_flagged_day": 3,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.616
+  },
+  {
+   "id": "Z5",
+   "street": "4th Main, between 1st and 2nd Cross",
+   "kind": "Hospital gate",
+   "p_conflict": 0.052,
+   "serious_crashes_per_year": 1.34,
+   "first_flagged_day": 2,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.55
+  },
+  {
+   "id": "Z6",
+   "street": "1st Main, between 1st and 2nd Cross",
+   "kind": "Temple entrance",
+   "p_conflict": 0.03,
+   "serious_crashes_per_year": 0.58,
+   "first_flagged_day": 3,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.132
+  },
+  {
+   "id": "Z7",
+   "street": "1st Main, between 7th and 8th Cross",
+   "kind": "Factory shift gate",
+   "p_conflict": 0.017,
+   "serious_crashes_per_year": 0.89,
+   "first_flagged_day": 7,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.289
+  },
+  {
+   "id": "Z8",
+   "street": "3rd Main, between 6th and 7th Cross",
+   "kind": "Weekly market ground",
+   "p_conflict": 0.028,
+   "serious_crashes_per_year": 1.21,
+   "first_flagged_day": 5,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.477
+  },
+  {
+   "id": "Z9",
+   "street": "6th Main, between 1st and 2nd Cross",
+   "kind": "Park entrance",
+   "p_conflict": 0.02,
+   "serious_crashes_per_year": 1.15,
+   "first_flagged_day": 7,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.443
+  },
+  {
+   "id": "Z10",
+   "street": "10th Main, between 9th and 10th Cross",
+   "kind": "Hostel opposite a canteen",
+   "p_conflict": 0.06,
+   "serious_crashes_per_year": 1.54,
+   "first_flagged_day": 2,
+   "first_flagged_week": 1,
+   "p_blackspot_by_year3": 0.64
+  }
+ ],
+ "worst_case_first_flag_day": 7,
+ "timing": {
+  "add_s": 2.26,
+  "score_s": 0.16,
+  "score_ms_last": 19.0
+ }
+}

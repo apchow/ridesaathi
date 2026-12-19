@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .crash.model import THRESHOLD
+
 CHECK_WINDOW_S = 20.0
 
 
@@ -29,7 +31,7 @@ class Event:
 
 @dataclass
 class Hub:
-    crash_threshold: float = 0.5
+    crash_threshold: float = THRESHOLD
     state: str = "RIDING"
     log: list[Event] = field(default_factory=list)
     _check_started: float | None = None

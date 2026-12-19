@@ -1,98 +1,138 @@
-# RideSaathi: a phone-based crash and hazard assist for two-wheeler riders
+# RideSaathi: before, during and after a two-wheeler crash
 
-Entry for the IIT Madras Road Safety Hackathon 2027, **Theme 3: Emergency care for crash victims**.
+Entry for the IIT Madras Road Safety Hackathon 2027.
 
-RideSaathi turns a rider's own phone into the hub of a small safety kit: a dashcam (or the phone camera), the phone's motion sensors and GPS, and a Bluetooth helmet headset. Every decision is made on the phone. The network is used only to deliver an SOS.
+RideSaathi is a phone web app for two-wheeler riders, built mobile-first so it can be wrapped as a native app, plus a near-miss engine for cities:
 
-It **assists** riders and responders. It does not prevent crashes, and it does not replace 108 or 112.
+- **Before a crash.** The near-miss engine finds dangerous spots, such as unmarked pedestrian crossings, from the hard braking already present in fleet GPS. It does this weeks after data starts flowing, instead of after years of fatal crashes. Riders hear a speed nudge when they approach a hotspot; city engineers get a dashboard with suggested fixes.
+- **During.** The phone camera runs an on-device vehicle detector and says "Vehicle closing ahead" when time to contact drops under 2 s.
+- **After.** The phone's motion sensors tell a fall from a pothole. The helmet asks "Are you okay?" in Hindi or English. If nobody answers, a 32-byte SOS goes out; with no signal, it waits on the phone (and, in the native app, relays through passing riders' phones). It suggests a hospital that can treat trauma, not just the nearest clinic.
 
-> **Read this first.** Every number in this repository comes from **simulated** data or from stated assumptions. None of it is field accuracy. The pilot plan below is how we would get real figures.
+It **assists** riders, responders and cities. It does not replace 108 or 112.
+
+> **Read this first.** Every result number in this repository comes from **simulated** data or stated assumptions, and is labelled so. None of it is field accuracy. The pilot plan says how we would get real figures.
+
+| Rider app (day) | Rider app (night) |
+|---|---|
+| ![Rider app, day](docs/screenshots/all_light.png) | ![Rider app, night](docs/screenshots/all_dark.png) |
+
+| City near-miss dashboard | SOS test inbox |
+|---|---|
+| ![City dashboard](docs/screenshots/city_light.png) | ![SOS inbox](docs/screenshots/inbox_dark.png) |
 
 ## The problem
 
-- Two-wheeler riders were **46.2%** of India's road deaths in 2024, and **70.8%** of road deaths were on rural roads (figures quoted on the hackathon page, from MoRTH).
-- In a study in Sangli, Maharashtra, only **20.6%** of crash victims reached hospital within the first hour. The main causes of delay were transport (33%), money (30.5%) and not knowing where to go (14.6%) (PMC11896012).
-- A rider who falls alone on a rural stretch at night, especially where there is no mobile signal, may not be found for a long time.
+- Two-wheeler riders were **46.2%** of India's road deaths in 2024, and **70.8%** of road deaths were on rural roads (MoRTH figures quoted on the hackathon page).
+- In a Sangli, Maharashtra study, only **20.6%** of crash victims reached hospital within the first hour. Delay came from transport (33%), money (30.5%) and not knowing where to go (14.6%) (PMC11896012).
+- A spot becomes an official blackspot only after serious crashes pile up over 3 years (MoRTH definition: about 500 m with 5 fatal or grievous crashes, or 10 deaths, in 3 calendar years). Meanwhile the GPS of buses, autos, cabs and delivery bikes already shows where vehicles brake hard for people crossing.
 
-## What it does
+## Run it
 
-1. **Crash check on the phone.** A model reads the phone's motion sensors and tells a fall or collision apart from a pothole, speed breaker, hard brake or a dropped phone.
-2. **"Are you okay?" in the helmet**, in Hindi or English. The rider has 20 seconds to cancel by voice or the headset button.
-3. **SOS bundle**: location, time, severity, the last 10 s of dashcam video and a suggested hospital.
-4. **No signal? Relay it.** The phone advertises the SOS over Bluetooth. Any passing vehicle with the app picks it up and sends it as soon as that phone reaches signal.
-5. **Send to a hospital that can treat trauma**, not just the nearest clinic, as a suggestion to the dispatcher.
-6. **Hazard alerts while riding**: a short voice alert when a vehicle ahead is closing in under 2 s. Alerts are rare on purpose, and pause when the camera cannot see well.
-
-## Quick start
-
-Tested with Python 3.13 on Linux, CPU only, no GPU. All the commands together take about 15 seconds.
+Tested with Python 3.13 and Node 22 on Linux, CPU only.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-python -m ridesaathi.crash.model      # train + evaluate the crash model
-python -m ridesaathi.relay.sim        # dead-zone relay sweep
-python -m ridesaathi.routing.router   # hospital choice for a sample location
-python -m ridesaathi.voice.prompts    # helmet prompts as WAV (needs espeak-ng)
-python -m ridesaathi.relay.packet     # encode a 32-byte SOS packet and its SMS text
-python -m ridesaathi.crash.classify_csv data/sample/ride_SAMPLE.csv   # run the model over a whole ride
-python demo.py                        # end-to-end timelines used in the video
-pytest -q                             # 19 tests
 ```
 
-Everything shown in the demo video is produced by `demo.py` and the commands above. The same commands run on every push in GitHub Actions (`.github/workflows/tests.yml`).
+```bash
+python -m ridesaathi.server
+```
 
-**Documents:** [submission write-up](docs/writeup.md) · [architecture and SOS packet format](docs/architecture.md) · [deck outline](docs/deck_outline.md) · [demo video script](docs/demo_script.md) · [phone screen mockups](docs/mockups/png/all_screens.png) (design only; open `docs/mockups/index.html` in a browser)
+Then open:
+- http://127.0.0.1:8000/ : the rider app. Tap **Try the demo ride** (or open `/?demo=1&speed=10`) to watch the whole chain on simulated sensors: speed nudge at a hotspot, camera alert, pothole ignored, fall, "Are you okay?", SOS in a dead zone, delivery, hospital suggestion.
+- http://127.0.0.1:8000/city.html : the city near-miss dashboard.
+- http://127.0.0.1:8000/inbox.html : the SOS test inbox. Run the demo ride and the SOS lands here.
 
-**Try it on your own ride:** record the phone's accelerometer and gyroscope (any sensor-logger app that exports CSV), then run `python -m ridesaathi.crash.classify_csv your.csv --columns ax=accX,ay=accY,az=accZ,gx=gyroX,gy=gyroY,gz=gyroZ` with your column names. Acceleration must be in g and rotation in deg/s (see `ridesaathi/crash/load_csv.py`).
+The rider app also works without the server (any static host, or offline once installed). On a phone, motion sensors and GPS need HTTPS: `python -m ridesaathi.server --help` explains `--cert/--key` and a self-signed certificate. **Start ride** then uses the real sensors.
 
-## Layout
+Everything in the demo runs through the same engines as live mode, fed with simulated sensor data.
 
-| Path | What it is |
-|---|---|
-| `ridesaathi/crash/simulate.py` | Simulated 8 s, 100 Hz motion traces for 10 kinds of event, including hard cases |
-| `ridesaathi/crash/features.py` | Nine features: peak g, rotation, time above 2.5 g, tilt change, stillness after, speed before/after, jerk |
-| `ridesaathi/crash/model.py` | Random forest vs a simple rule baseline; held-out and stress tests |
-| `ridesaathi/crash/load_csv.py` | Loads a real recording (CSV) into the same format |
-| `ridesaathi/crash/classify_csv.py` | Runs the model over a whole recording, one result per hit above 2.5 g |
-| `ridesaathi/hazard/ttc.py` | Time-to-collision from how fast a vehicle's box grows; rate limits; pause in low confidence; detections CSV loader |
-| `ridesaathi/voice/prompts.py` | Hindi and English helmet prompts |
-| `ridesaathi/relay/packet.py` | 32-byte SOS packet for Bluetooth LE, SMS text, relay inbox (de-duplication, hop limit) |
-| `ridesaathi/relay/sim.py` | Monte Carlo of store-and-forward SOS in no-signal stretches |
-| `ridesaathi/routing/router.py` | Trauma-aware hospital choice on a SAMPLE list |
-| `ridesaathi/fusion.py` | The phone hub's state machine |
-| `demo.py` | Three end-to-end scenarios |
-| `data/sample/ride_SAMPLE.csv` | A 24 s simulated ride (pothole, speed breaker, fall) in the CSV format |
+## Tests and checks
 
-## Results (simulated)
+```bash
+python -m pytest -q
+```
+
+```bash
+node --test app/test/
+```
+
+```bash
+node e2e/rider_app.mjs
+```
+
+```bash
+node e2e/dashboards.mjs
+```
+
+| Suite | What it covers | Result |
+|---|---|---|
+| `pytest` | crash model, near-miss engine, server API, packet, relay, router, export | 65 passed |
+| `node --test app/test/` | browser engines match the Python byte for byte or to 1e-4 (features, forest, early check, TTC, router, packet, hard brakes, nudges) | 65 passed |
+| `e2e/rider_app.mjs` | demo ride end to end, cancel path, live mode via sensor hooks, offline SOS then send, dark theme | 6 of 6 |
+| `e2e/dashboards.mjs` | city map, table, chart, GeoJSON export, live SOS arrival, dark theme, no third-party requests | 31 of 31 |
+| `e2e/camera.mjs` | detector, tracker and TTC on a synthetic approach (needs `CAMERA_TEST_IMAGE`; no photo is kept in the repo) | see `docs/camera.md` |
+
+Rebuild the data and results:
+
+```bash
+python -m ridesaathi.crash.model
+```
+
+```bash
+python -m ridesaathi.nearmiss.evaluate
+```
+
+```bash
+python -m ridesaathi.export_app
+```
+
+```bash
+node docs/deck/export.mjs
+```
+
+## Results (all simulated)
+
+### Near-miss engine: found in days, not years
+
+Synthetic 10x10-block city with 10 planted unmarked-crossing points; 150 simulated fleet vehicles, 1 Hz GPS (about 9,000 km a week). The engine never sees where the points are.
+
+| Data collected | Planted spots found | Hotspots that are real |
+|---|---|---|
+| 3 days | 50% | 83% |
+| 7 days | **100%** | 100% |
+| 28 days | 100% | 91% |
+| Held-out cities (never used for any choice), 7 / 14 days | 70-100% / 90-100% | 91-100% |
+| Smaller fleet (50 vehicles), 28 days | 90% | 100% |
+
+The 3-year blackspot rule, with assumed crash rates at the same spots, identifies **42%** of them after 3 years, after about **34 serious crashes** there. Plot: `outputs/nearmiss_eval.png`. Method: hard braking per vehicle that passes, compared with what is normal for that kind of spot (mid-block, junction, or a place where vehicles stop anyway), with empirical-Bayes shrinkage so a spot with little data is not over-flagged. Details: `docs/architecture.md`.
 
 ### Crash detection
 
-Trained on simulated traces (400 per class), tested on 2,000 new ones. A crash alert starts the 20 s voice check, so a false alarm costs the rider a "cancel", not an ambulance.
+Random forest on 9 motion features, trained on simulated traces; threshold chosen on a validation set (99% recall target). 2,000 test traces per set.
 
-| Test set | Model: crashes caught | Model: false alarms | Rule baseline: caught | Rule: false alarms |
-|---|---|---|---|---|
-| Held-out, same road roughness | 99.8% | 0.1% | 53% | 0% |
-| Stress: rougher roads than in training | 100% | 7.5% | 55% | 0% |
+| Test set | Crashes caught | False alarms | Simple rule: caught |
+|---|---|---|---|
+| Same kinds of roads as training | 99.8% | 0.07% | 52% |
+| Rough roads | 99.8% | 0.9% | 55% |
+| Stress: very rough roads (harder than training) | 100% | 10.5% | 49% |
+| Stress: loose phone mount (not in training) | 99.8% | 18.6% | 54% |
 
-What this shows and what it does not:
+A loose mount is the worst case found: the phone slipping in its holder after a pothole looks like a fall. The answer is a locking mount and a warning when the phone's tilt shifts during a ride. Full write-up: `docs/crash_model.md`. Check on real recordings: `docs/real_data_check.md`.
 
-- The rule baseline (peak above 3 g, tilt above 35°, still afterwards, moving before) misses most crashes where the bike stays upright (it catches 16.5%). The model catches them.
-- On rougher roads than it was trained on, the model's false alarms rise sharply for **a pothole followed by a stop (23%)** and **a parked bike tipping over (25.5%)**. These look like crashes to the sensors. On real roads we expect this to be worse, not better.
-- The simulated traces are cleaner than real data. These figures are an upper bound on what the approach can do, not a claim about the field.
+### Speed
 
-### Dashcam hazard alert (synthetic boxes)
-
-| Scenario | Result |
+| Step | Time |
 |---|---|
-| Car ahead closing at about 29 km/h | One alert at TTC 1.9 s |
-| Car ahead at steady distance | No alert |
-| Car closing in the next lane | No alert (lateral offset is measured in metres, not pixels) |
-| Night: detector confidence low | No alert; "camera alerts paused" once |
+| "Are you okay?" starts after an impact | **about 2 s** (early check), confirmed by the full model at 4.6 s |
+| One crash decision on the phone (features + forest, JS) | 0.014 ms (Node 22 on this machine) |
+| Rider app first render / crash model ready | 140 ms / 194 ms (headless Chromium, localhost) |
+| SOS POST to the inbox page (server-sent event) | 1.6 ms median (localhost) |
+| Re-score the city near-miss map | about 20 ms |
 
-No object detector is bundled. `ttc.py` reads any detector's boxes from a CSV (`t,track_id,x1,y1,x2,y2,score`). It has not yet been run on a real clip.
+The early check is a second, faster model that decides 2.0 s after the impact; the SOS still needs the full model's confirmation, so it cannot send more false SOS than before. Study: `outputs/latency_study.png`.
 
-### Dead-zone relay (Monte Carlo, assumptions in `relay/sim.py`)
+### Dead-zone relay (Monte Carlo, assumptions in `ridesaathi/relay/sim.py`)
 
 Share of SOS messages delivered within 30 minutes:
 
@@ -102,42 +142,50 @@ Share of SOS messages delivered within 30 minutes:
 | 300 | 60% | 84% | 97% | 100% | 100% |
 | 1,000 (busy highway) | 95% | 100% | 100% | 100% | 100% |
 
-The relay helps most on busy roads, which are also where a passer-by is most likely to stop and call for help. On a quiet road with few app users, delivery can take over an hour. Plot: `outputs/relay_sweep.png`.
+On a quiet road with few app users, delivery can take over an hour.
 
 ### Hospital choice (SAMPLE data)
 
-For a high-severity crash at the sample point, the router picks a level-2 trauma centre with 24x7 CT at about 24 minutes, over the nearest health centre at about 13 minutes. It goes to a trauma centre only if the extra time is 20 minutes or less; otherwise it picks the nearest hospital and flags that a transfer is needed. The hospital list is made up.
+For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if that adds no more than 20 minutes over the nearest hospital; otherwise the nearest, flagged "transfer needed". The hospital list is made up.
 
-### Whole-ride check (simulated sample ride)
+## Layout
 
-`classify_csv` on `data/sample/ride_SAMPLE.csv` finds three hits above 2.5 g. The pothole (5.1 g) and the speed breaker (5.5 g) score 0.0 and 0.005; the fall (7.9 g) scores 1.0 and is the only one that starts the voice check.
-
-### SOS packet
-
-32 bytes: message id, time, location, severity, flags, suggested hospital, hop count, battery and a CRC. That fits a Bluetooth LE extended advertisement (255 bytes) but not a legacy one (31 bytes). Packets are **not signed**, so anyone could forge one; a real deployment needs per-install keys checked at the gateway. Layout: `docs/architecture.md`.
+| Path | What it is |
+|---|---|
+| `app/index.html`, `app/js/` | Rider web app (PWA): ride monitor, camera alert, rider check, offline relay, dispatch, near-miss map, settings; light and dark |
+| `app/js/engine/` | On-phone engines in plain JS, ports of the Python: crash features + forest + early check, TTC, router, SOS packet, hard brakes, nudges |
+| `app/js/camera.js`, `app/vendor/` | On-device vehicle detection (TensorFlow.js + COCO-SSD lite, Apache-2.0), tracker, TTC alerts |
+| `app/city.html`, `app/inbox.html` | City near-miss dashboard; SOS test inbox |
+| `ridesaathi/server.py` | Pilot server, Python standard library: static app, `/api/sos`, `/api/rides`, `/api/hotspots`, `/api/stream` |
+| `ridesaathi/nearmiss/` | Near-miss engine, fleet simulator, blackspot baseline, evaluation |
+| `ridesaathi/crash/` | Crash simulator, features, model, latency study, real-data check |
+| `ridesaathi/hazard/`, `relay/`, `routing/`, `voice/`, `fusion.py` | TTC, SOS packet + relay model, hospital router, voice prompts, state machine |
+| `ridesaathi/export_app.py` | Exports the models and demo data the app uses |
+| `docs/` | Write-up, architecture, crash model, camera, real-data check, pitch deck (`docs/deck/`), demo script, judge Q&A |
 
 ## Where it fails
 
 | Situation | What happens | What we do about it |
 |---|---|---|
 | Night, rain, glare, dirty lens | Camera detection becomes unreliable | Camera alerts pause and say so; crash detection does not use the camera |
-| Rough rural roads | More false crash alarms (see stress test) | The 20 s voice cancel; pilot measures alarms per 100 km |
-| Phone in a bag or pocket, not on the mount | Motion signals differ from training | Needs real data; app asks for mount use |
-| Rider unconscious and alone, no signal, quiet road | Relay may take over an hour | Shows the limit honestly; SOS still sends as soon as anyone passes |
+| Loose phone mount, very rough roads | More false crash alarms (18.6%, 10.5% in stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
+| Phone in a bag or pocket | Motion signals differ from training | Needs real data; app asks for mount use |
+| Rider alone, no signal, quiet road | Relay may take over an hour | Shown honestly; SOS sends as soon as anyone passes or signal returns |
+| Bluetooth relay in a browser | Browsers cannot advertise over BLE | Web app queues and sends when signal returns; the native wrap adds BLE relay |
 | Phone destroyed or thrown far away | No SOS | Optional helmet pod with its own sensor is a pilot item |
 | Forged SOS packets | A false dispatch | Not handled yet: packets need signing and a gateway check |
-| Wrong hospital data | Wrong suggestion | Hospital list must be checked with hospitals; it is only a suggestion to the dispatcher |
-| Battery | Camera + GPS drain the phone | Camera is optional; crash detection alone uses little power (to be measured) |
+| Near-miss map on a real city | Simulated city only so far; real streets and fleets differ | Engine runs on any telemetry CSV; pilot with one fleet |
+| Wrong hospital data | Wrong suggestion | List must be checked with hospitals; it is only a suggestion |
 
 ## Cost
 
-The base version costs a rider nothing beyond a phone mount (approximate, a few hundred rupees). A Bluetooth helmet headset (approximate, from ₹1,500) and a Wi-Fi dashcam are optional, and many riders already own them. The pilot helmet pod (ESP32 board, motion sensor, battery) is approximately under ₹1,000 in parts. All prices are estimates to be confirmed with shop quotes. Detection needs no server.
+The rider app costs a rider nothing beyond a phone mount (approximate, a few hundred rupees). A Bluetooth helmet headset (approximate, from ₹1,500) and a dashcam are optional. The near-miss engine runs on telemetry fleets already collect, on one small server. All prices are estimates to be confirmed.
 
 ## Pilot plan (four weeks after shortlisting)
 
-1. Week 1: map no-signal stretches on one rural corridor; confirm trauma capability with the hospitals on it.
-2. Weeks 2-3: 20 to 30 riders use the app; log false crash alarms per 100 km, cancels, and hazard alerts per hour.
-3. Week 3: staged SOS drops in no-signal stretches; measure time until a passing app phone carries the SOS to signal.
+1. Week 1: one fleet shares GPS logs for one ward; map no-signal stretches on one rural corridor; confirm trauma capability with the hospitals on it.
+2. Weeks 2-3: 20 to 30 riders use the app; log false crash alarms per 100 km, cancels and hazard alerts per hour; walk the top near-miss hotspots with the city's engineers.
+3. Week 3: staged SOS drops in no-signal stretches; measure delivery times.
 4. Week 4: report every figure, including failures.
 
 No real 108 call is placed in the pilot. SOS messages go to a test inbox the team controls.
@@ -146,13 +194,14 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 | Item | Source | Licence |
 |---|---|---|
-| Motion traces | Simulated in this repo | MIT (this repo) |
-| Hospital list | Made up for the demo (`data/sample/hospitals_SAMPLE.csv`) | MIT (this repo) |
-| Real motion data (next step) | JIIT New Delhi two-wheeler accelerometer traces, IEEE DataPort | CC BY 4.0; not downloaded (needs login) |
-| Voice prompts | Generated with espeak-ng | espeak-ng is GPL-3.0; it is a tool we run, not bundled code |
-| numpy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style permissive licences |
-| Hindi font in the mockups | Noto Sans Devanagari, Google Fonts | SIL Open Font License 1.1 |
-| Road statistics | IIT Madras hackathon page (MoRTH 2024 figures); Sangli study PMC11896012 | Cited, not redistributed |
+| Motion traces, fleet telemetry, city | Simulated in this repo | MIT (this repo) |
+| Hospital list | Made up (`data/sample/hospitals_SAMPLE.csv`) | MIT (this repo) |
+| Real motion recordings (check only) | See `docs/real_data_check.md` | Per dataset, listed there |
+| TensorFlow.js, COCO-SSD | npm / Google storage, vendored in `app/vendor/` | Apache-2.0 |
+| Fonts: Oswald, Inter, IBM Plex Mono, Noto Sans Devanagari | Google Fonts, bundled in `app/fonts/` | SIL Open Font License 1.1 |
+| numpy, scipy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style |
+| Voice prompt WAVs | Generated with espeak-ng (a tool we run) | espeak-ng GPL-3.0, not bundled |
+| Road statistics | IIT Madras hackathon page (MoRTH 2024); Sangli study PMC11896012 | Cited |
 
 ## Team
 
