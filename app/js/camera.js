@@ -565,8 +565,11 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
         return { t: f.t, trackId: d.trackId, x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, score: d.score, cls: d.cls, ttc_s: ttc === null ? null : Math.round(ttc * 100) / 100 };
       });
       for (const a of alerts) {
-        stats.alerts += 1;
         const d = out.find((x) => x.trackId === a.trackId);
+        // The alert says "vehicle closing ahead", so only vehicles raise it. Pedestrians are still
+        // detected and drawn. (Night footage: 3 of 6 alerts were on people, not vehicles.)
+        if (d && GROUP[d.cls] === "person") { stats.suppressed_person_alerts = (stats.suppressed_person_alerts || 0) + 1; continue; }
+        stats.alerts += 1;
         const rough = d ? roughRange(d, w, h, a.ttc_s) : { distance_m: null, closing_kmh: null };
         if (onAlert) {
           try {

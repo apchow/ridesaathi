@@ -26,6 +26,8 @@ It **assists** riders, responders and cities. It does not replace 108 or 112.
 - In a Sangli, Maharashtra study, only **20.6%** of crash victims reached hospital within the first hour. Delay came from transport (33%), money (30.5%) and not knowing where to go (14.6%) (PMC11896012).
 - A spot becomes an official blackspot only after serious crashes pile up over 3 years (MoRTH definition: about 500 m with 5 fatal or grievous crashes, or 10 deaths, in 3 calendar years). Meanwhile the GPS of buses, autos, cabs and delivery bikes already shows where vehicles brake hard for people crossing.
 
+**Pitch video (2 min):** [docs/deck/RideSaathi_pitch.mp4](docs/deck/RideSaathi_pitch.mp4) · **What we flag and what we fix:** [docs/evaluation_flags.md](docs/evaluation_flags.md)
+
 ## Run it
 
 Tested with Python 3.13 and Node 22 on Linux, CPU only.
