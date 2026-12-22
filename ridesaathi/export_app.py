@@ -120,23 +120,45 @@ def fast_threshold(path: Path = LATENCY_STUDY, delay_s: float = FAST_DELAY) -> f
     return DEFAULT_FAST_THRESHOLD
 
 
-def _fast_recipe(delay_s: float, n_per_class, seed: int) -> dict:
+def _fast_recipe(delay_s: float, n_per_class, seed: int, real_negatives: bool = True) -> dict:
     m = crash_model
+    n_real = len(m.load_real_negatives(prefix="fast_")[0]) if real_negatives else 0
     return {"delay_s": float(delay_s), "n_per_class": n_per_class or getattr(m, "N_PER_CLASS", None),
+            "real_no_crash_windows": n_real,
             "seed": seed, "forest": dict(getattr(m, "FOREST", {})),
             "roughness": list(getattr(m, "TRAIN_ROUGHNESS", ())),
             "hard_negative_factor": getattr(m, "HARD_NEGATIVE_FACTOR", None)}
 
 
-def train_fast(delay_s: float = FAST_DELAY, n_per_class: int | None = None, seed: int = 1):
-    """The fast-lane forest exactly as latency_study.run trains it: model.py's recipe (fit_forest,
-    seed 1) on make_training_set() traces featurised with extract_at(trace, delay_s)."""
-    traces = make_training_set() if n_per_class is None else make_training_set(n_per_class)
+def train_fast(delay_s: float = FAST_DELAY, n_per_class: int | None = None, seed: int = 1,
+               real_negatives: bool = True, exclude_sessions=(), traces=None):
+    """The fast-lane forest: model.py's recipe (fit_forest, seed 1) on make_training_set() traces featurised with
+    extract_at(trace, delay_s), plus (v3) the real no-crash windows as the fast lane sees them. With
+    real_negatives=False it is exactly the forest latency_study.run trains (simulated only)."""
+    if traces is None:
+        traces = make_training_set() if n_per_class is None else make_training_set(n_per_class)
     X = np.stack([extract_at(t, delay_s) for t in traces])
     y = np.isin(np.array([t["label"] for t in traces]), list(CRASH_CLASSES)).astype(int)
+    if real_negatives and float(delay_s) == float(FAST_DELAY):
+        Xr, _ = crash_model.load_real_negatives(exclude_sessions, prefix="fast_")
+        X, y = np.vstack([X, Xr]), np.concatenate([y, np.zeros(len(Xr), dtype=y.dtype)])
     clf = fit_forest(X, y, seed=seed)
-    clf.ridesaathi_recipe = _fast_recipe(delay_s, n_per_class, seed)
+    clf.ridesaathi_recipe = _fast_recipe(delay_s, n_per_class, seed, real_negatives and not exclude_sessions)
     return single_threaded(clf)
+
+
+def pick_fast_threshold(fast_clf, delay_s: float = FAST_DELAY, val_traces=None) -> float:
+    """latency_study's fast-lane rule on this forest: the lowest threshold (0.01 steps, from 0.50) at which at most
+    FAST_FALSE_START_BUDGET of the simulated validation non-crash events would start the check early."""
+    from .crash.latency_study import FAST_FALSE_START_BUDGET
+    val = val_traces if val_traces is not None else make_dataset(**crash_model.VALIDATION)
+    X = np.stack([extract_at(t, delay_s) for t in val])
+    nonc = ~np.isin(np.array([t["label"] for t in val]), list(CRASH_CLASSES))
+    trig = np.array([triggered(t) for t in val])
+    pv = fast_clf.predict_proba(X)[:, 1]
+    ok = [g for g in np.round(np.arange(0.50, 1.0001, 0.01), 2)
+          if ((pv >= g) & trig)[nonc].mean() <= FAST_FALSE_START_BUDGET]
+    return float(min(ok)) if ok else 1.0
 
 
 def load_fast_model(path: Path = FAST_MODEL_PATH, retrain: bool = False, main_model_path: Path = MODEL_PATH):
@@ -191,8 +213,9 @@ def forest_to_json(clf, threshold: float = THRESHOLD, extra: dict | None = None,
             "p": [_num(pv) if lf else 0 for lf, pv in zip(leaf, p)],
         })
     return {
-        "note": note or ("Random forest trained on SIMULATED motion traces only (ridesaathi.crash.simulate). "
-                         "Accuracy on real rides is not known."),
+        "note": note or ("Random forest (v3) trained on SIMULATED motion traces (ridesaathi.crash.simulate) plus real "
+                         "no-crash windows from Indonesian motorcycle rides (data/real/no_crash_windows_indonesia.csv). "
+                         "No real crash was in training; false alarms on real rides: outputs/real_data_check.json."),
         "format": ("Per tree: f feature index (-2 at a leaf), t threshold (go left if float32(value) <= t), "
                    "l/r child index (-1 at a leaf), p crash probability at a leaf (0 elsewhere). "
                    "Forest probability = sum of leaf p over trees in order / n_trees."),
@@ -737,17 +760,17 @@ def export_fixtures(clf, fast_clf, t_fast: float, path: Path = FIXTURES) -> dict
 
 # ---- main ------------------------------------------------------------------------------------
 
-FAST_NOTE = ("Fast-lane forest, trained on SIMULATED motion traces only, as ridesaathi/crash/latency_study.py: "
-             "it decides {d} s after the impact peak from the samples seen by then (post window {w0}-{w1} s). It only "
+FAST_NOTE = ("Fast-lane forest, trained on SIMULATED motion traces plus real no-crash windows from Indonesian "
+             "motorcycle rides (data/real/no_crash_windows_indonesia.csv): it decides {d} s after the impact peak from the samples seen by then (post window {w0}-{w1} s). It only "
              "starts the voice check early; the 4.5 s model (crash_model.json) still makes the SOS decision and "
-             "withdraws the check if it disagrees. Accuracy on real rides is not known.")
+             "withdraws the check if it disagrees. False early starts on real rides: outputs/real_data_check.json.")
 
 
 def export_all(out_dir: Path = APP_DATA, fixtures_path: Path | None = FIXTURES, clf=None, fast_clf=None,
                t_fast: float | None = None, verify_traces=None, retrain: bool = False) -> dict:
     clf = single_threaded(clf) if clf is not None else load_model(retrain=retrain)
     fast_clf = single_threaded(fast_clf) if fast_clf is not None else load_fast_model(retrain=retrain)
-    t_fast = fast_threshold() if t_fast is None else t_fast
+    t_fast = pick_fast_threshold(fast_clf) if t_fast is None else t_fast
     out_dir = Path(out_dir)
     w = post_window(FAST_DELAY)
     report = {"crash_model": export_model(clf, out_dir, verify_traces),
