@@ -2,7 +2,7 @@
 
 **IIT Madras Road Safety Hackathon 2027, Theme 3: Emergency care for crash victims**
 
-> All figures below come from simulated data or stated assumptions. None is field accuracy. Section 7 says how we would get real figures.
+> Most figures below come from simulated data or stated assumptions and are not field accuracy. Two checks use real public recordings: false crash checks on 4.8 hours of real two-wheeler riding, and the camera alert on real road video. Real crash recall is not measured. Section 7 says how we would get the rest.
 
 ## 1. Problem
 
@@ -27,18 +27,18 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 
 | Component | Code | Status |
 |---|---|---|
-| Crash classifier + rule baseline | `ridesaathi/crash/` | Working; simulated data |
-| Classify a real recording | `ridesaathi/crash/classify_csv.py` | Working on a simulated sample ride; ready for real CSVs |
-| Hazard time-to-collision | `ridesaathi/hazard/ttc.py` | Working on synthetic boxes; reads any detector's CSV |
+| Crash classifier + rule baseline | `ridesaathi/crash/` | Working; simulated crashes plus 376 real no-crash moments from public rides |
+| Classify a real recording | `ridesaathi/crash/classify_csv.py`, `real_check.py` | Run on 4.8 h of real two-wheeler riding and 1.9 h of car driving |
+| Hazard time-to-collision | `ridesaathi/hazard/ttc.py`, `app/js/camera.js` | Working; replayed on real road video; pauses when too dark |
 | Helmet prompts (Hindi, English) | `ridesaathi/voice/prompts.py` | Working (espeak-ng) |
 | SOS packet, SMS text, relay inbox | `ridesaathi/relay/packet.py` | Working; unsigned |
 | Dead-zone relay model | `ridesaathi/relay/sim.py` | Monte Carlo with guessed parameters |
 | Hospital choice | `ridesaathi/routing/router.py` | Working on a made-up list |
 | Phone hub state machine | `ridesaathi/fusion.py`, `demo.py` | Three end-to-end scenarios |
 
-130 automated tests (65 Python, 65 for the browser engines) run on every push, plus end-to-end browser checks of the rider app and dashboards. The rider app is a working mobile-first web app (`app/index.html`) that can be wrapped as a native app; see the README for how to run it.
+132 automated tests (67 Python, 65 for the browser engines) run on every push, plus end-to-end browser checks of the rider app and dashboards. The rider app is a working mobile-first web app (`app/index.html`) that can be wrapped as a native app; see the README for how to run it.
 
-## 4. Results (simulated)
+## 4. Results (simulated unless marked real)
 
 **Near-miss engine** (synthetic city, 10 planted unmarked-crossing points, 150 simulated fleet vehicles): all 10 found from 7 days of GPS with no false hotspots; held-out cities 70-100% in 7 days and 90-100% in 14. The 3-year blackspot rule, with assumed crash rates at the same spots, identifies 42% after 3 years, after about 34 serious crashes there.
 
@@ -47,11 +47,15 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 | Test set | Crashes caught | False alarms | Simple rule: caught |
 |---|---|---|---|
 | Same kinds of roads as training | 99.8% | 0.07% | 52% |
-| Rough roads | 99.8% | 0.9% | 55% |
-| Stress: very rough roads | 100% | 10.5% | 49% |
-| Stress: loose phone mount | 99.8% | 18.6% | 54% |
+| Rough roads | 99.8% | 1.1% | 55% |
+| Stress: very rough roads | 99.8% | 9.1% | 49% |
+| Stress: loose phone mount | 99.8% | 17.6% | 54% |
 
 The simple rule misses crashes where the bike stays upright. A loose mount is the worst case: the phone slipping in its holder looks like a fall. "Are you okay?" starts about 2 s after the impact (early model), and the SOS still needs the full model's confirmation. Real data will be harder than simulated data.
+
+**Crash checks on real riding** (public phone recordings with no crashes in them: 4.6 h of motorbike rides in Indonesia and 9 min in Poland; plus 1.9 h of car driving). We count every "Are you okay?" the rider would hear, including the early 2 s check. The previous model started 80 checks in 4.8 h of two-wheeler riding (16.8 an hour). Training on 376 real no-crash moments from the Indonesian rides cut that to 25 (5.2 an hour). On Indonesian rides the model never saw (each ride session held out in turn) it is 7 checks in 4.6 h (1.5 an hour). The weak spot is fast riding on cobblestones in Poland, never used in training: 18 checks in 9 minutes. Car driving: none. These recordings have no crashes, so they measure false checks only.
+
+**Camera alert on real video.** The app's own camera code was replayed over about 2 minutes of public daytime car dashcam video (four clips, MIT-licensed): vehicles were detected in 299 of 623 frames and no alert fired. On one real night ride (5.5 minutes) it raised 6 alerts and all were false (parked bikes, people at the roadside, a shadow), so the camera now also pauses when the picture is too dark; that pause works on a darkened clip but is not yet tuned on real night video.
 
 **Dead-zone relay**: share of SOS delivered within 30 minutes.
 
@@ -78,8 +82,8 @@ Phone crash detection exists (several phones and watches ship it), as do dashcam
 
 | Situation | Effect | Mitigation |
 |---|---|---|
-| Night, rain, glare | Camera unreliable | Camera alerts pause; crash detection does not use the camera |
-| Rough rural roads | More false crash alarms | 20 s voice cancel; pilot measures alarms per 100 km |
+| Night, rain, glare | Camera unreliable; on one real night clip, 6 alerts and all were false | Camera alerts pause when the picture is too dark or the detector is unsure; crash detection does not use the camera |
+| Rough rural roads | More false crash checks (5.2 an hour on real riding; far more on cobblestones) | 20 s voice cancel; pilot measures checks per 100 km on Indian roads |
 | Phone in a pocket or bag | Signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Stated plainly; SOS still goes when anyone passes |
 | Phone destroyed or thrown | No SOS | Optional helmet pod (pilot item) |

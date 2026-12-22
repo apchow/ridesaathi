@@ -8,17 +8,19 @@ RideSaathi is evaluated on the same things a judge will check: does it work, is 
 |---|---|---|---|
 | Alerts fire on parked or kerb-side vehicles | One real night recording (5 min 28 s): 6 alerts; by eye, 5 were parked bikes or people at the roadside, 1 a dark shadow | Partly fixed: alerts now come only from vehicles; people are still detected and drawn, but no longer trigger "Vehicle closing ahead" (3 of the 6 alerts were on people). The parked-bike alerts remain | Ground-truth labels on a clip set; tune lane width and ignore vehicles that do not move toward the rider |
 | Handheld or bicycle wobble moves the camera | Visible in the footage; the box jumps between frames | Not fixed | Stabilise boxes over a longer window before any closing-speed estimate |
-| Never paused in low light | Dark stretches raised no pause | Not fixed | Calibrate the low-confidence pause on dark footage; report pauses in the timeline |
+| Never paused in low light | Dark stretches raised no pause | **Partly fixed:** a "too dark" pause (frame brightness below 30 for 2 s) pauses alerts and says so; it works on a darkened clip and never fired on 2 min of real daytime video | Tune the brightness level on the real night clip and more night footage |
 | No auto-rickshaw class | Detector has no class for three-wheelers | Not fixed; stated in the README | Add a three-wheeler class or fine-tune on local traffic |
 | Alert count is not an accuracy figure | Six alerts in 5.5 min is a count, not a hit rate; the team reads it as a good rate, but we have no labels yet | Stated as a count only | Label every alert in a clip set and report precision and misses |
+| No real road video tested beyond one clip | Earlier: one daytime highway clip and one night clip | **Improved:** four more real daytime clips (2 min, MIT-licensed) replayed through the app's camera code: 0 alerts, 0 pauses (`outputs/camera_real_clips.json`) | Two-wheeler and Indian-traffic clips with labelled near-misses |
 
 ## 2. Crash detection
 
 | Flag | Evidence | Status | Next |
 |---|---|---|---|
-| False "Are you okay?" checks on real riding | About 6 per hour on 4.8 h of public recordings (no crashes), at the current threshold 0.31 | Kept at 0.31 by decision; stated in the README and deck | Pilot data decides the threshold; 0.40 gives about 0.6 per hour in our simulation |
+| False "Are you okay?" checks on real riding | 4.8 h of public recordings (no crashes). Counting the early check too, the previous model started 80 checks (16.8 per hour) | **Fixed in part (v3):** 376 real no-crash moments added to training. 25 checks (5.2 per hour); on Indonesian rides the model never saw, 7 in 4.6 h (1.5 per hour) | Fast riding on cobblestones (Poland, never trained on) still gives 18 checks in 9 min; real riding on more road types, ideally Indian, from the pilot |
 | No real crash recordings | None reachable from the build machine | Real crash recall is not measured | Staged-fall datasets, or the pilot |
-| Simulated training data | Model trained on simulated traces | Labelled as simulated everywhere | Train on real negatives from the pilot |
+| Simulated training data | Crashes are still simulated; non-crash examples are now partly real (Indonesian rides) | Labelled everywhere; Indonesia scored leave one session out so the check stays honest | Real crash data from staged falls; real negatives from the pilot |
+| Early check was not counted in false checks | The 2.0 s early check can start a voice check the full model later withdraws; earlier counts left these out | **Fixed:** the real-data check now counts every check the rider hears | - |
 
 ## 3. Near-miss engine (city)
 
