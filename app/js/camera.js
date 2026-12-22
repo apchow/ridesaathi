@@ -42,6 +42,12 @@ export const DEFAULTS = {
   trackIou: 0.3,
   trackMaxAgeS: 0.5,
   minAlertFps: 4, // the alerter needs 3 boxes inside 0.6 s; below this alerts cannot fire
+  // Too dark to see: the low-confidence pause needs boxes, and at night there are often none, so the
+  // app would stay silent without saying so. If the mean brightness of the detector's input (0-255)
+  // stays under darkLuma for darkHoldS, alerts pause with a notice; they resume above darkLuma + 10.
+  // Daytime road video measures about 90-130 here; 30 is close to black. Not yet tuned on real night video.
+  darkLuma: 30,
+  darkHoldS: 2.0,
   backend: "auto", // "auto" (webgl, else cpu) | "webgl" | "cpu"
   modelUrl: MODEL_URL,
   ttc: {}, // extra TTCAlerter config, e.g. {ttc_alert_s: 2.0}
@@ -172,6 +178,17 @@ class Detector {
       cand.push({ x1, y1, x2, y2, score: bv[i], cls });
     }
     return nms(cand, nmsIou, maxBoxes);
+  }
+
+  /** Mean brightness (0-255) of the last frame drawn into the detector's 300x300 input, sampled. */
+  meanLuma() {
+    const d = this.ctx.getImageData(0, 0, INPUT, INPUT).data;
+    let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4 * 7) {
+      sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      n++;
+    }
+    return n ? sum / n : 0;
   }
 
   checkOutputs(outs) {
@@ -417,13 +434,14 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
   const isPull = !!(source && typeof source.nextFrame === "function");
   const simulatedClock = isPull && !source.realtime; // frame times do not depend on our speed
   const stats = { frames: 0, alerts: 0, fps: 0, infer_ms: 0, backend: null, load: null };
-  let running = true, cam = null, src = null, lastState = null, lastMsg = null;
+  let running = true, cam = null, src = null, lastState = null, lastMsg = null, lastReason = null;
   let resolveDone;
   const done = new Promise((r) => { resolveDone = r; });
 
   const status = (state, message, extra = {}) => {
     lastState = state;
     lastMsg = message;
+    lastReason = extra.reason || null;
     if (onStatus) {
       try {
         onStatus({ state, fps: Math.round(stats.fps * 10) / 10, message, backend: stats.backend, infer_ms: Math.round(stats.infer_ms), ...extra });
@@ -465,6 +483,7 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
   src = isPull ? pullSource(source) : liveSource(source || cam.video);
 
   let alerter = null, tracker = null, frameW = 0, frameH = 0, eventsSeen = 0, lastT = null;
+  let dark = false, darkSince = null;
   const resetPipeline = (w, h) => {
     frameW = w;
     frameH = h;
@@ -542,22 +561,34 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
       });
       const alerts = alerter.update(forAlerter);
 
-      // Status: the alerter's own low-confidence pause, plus "too slow" (no TTC possible).
+      // Brightness of what the detector saw (the canvas still holds this frame).
+      const luma = det.meanLuma();
+      if (luma < opt.darkLuma) {
+        if (darkSince === null) darkSince = f.t;
+        if (!dark && f.t - darkSince >= opt.darkHoldS) dark = true;
+      } else {
+        darkSince = null;
+        if (dark && luma >= opt.darkLuma + 10) dark = false;
+      }
+
+      // Status: the alerter's own low-confidence pause, then "too dark", then "too slow" (no TTC possible).
       for (; eventsSeen < alerter.events.length; eventsSeen++) {
         const ev = alerter.events[eventsSeen];
         if (ev.event === "camera_alerts_paused") {
           status("paused", "Camera alerts paused: the camera cannot see well (dark, rain or glare).", { reason: "low_confidence" });
-        } else if (ev.event === "camera_alerts_resumed") status("running", watching);
+        }
       }
       const slow = !simulatedClock && stats.frames > 10 && stats.fps < opt.minAlertFps;
-      if (!alerter.paused) {
-        if (slow && lastState !== "paused") {
-          status("paused", `Camera alerts paused: this phone is too slow (${stats.fps.toFixed(1)} frames/s, alerts need ${opt.minAlertFps}).`, { reason: "slow" });
-        } else if (!slow && lastState === "paused") status("running", watching);
-      }
+      const pauseReason = alerter.paused ? "low_confidence" : dark ? "dark" : slow ? "slow" : null;
+      if (pauseReason === "dark" && !(lastState === "paused" && lastReason === "dark")) {
+        status("paused", "Camera alerts paused: it is too dark for the camera to see vehicles.", { reason: "dark" });
+      } else if (pauseReason === "slow" && !(lastState === "paused" && lastReason === "slow")) {
+        status("paused", `Camera alerts paused: this phone is too slow (${stats.fps.toFixed(1)} frames/s, alerts need ${opt.minAlertFps}).`, { reason: "slow" });
+      } else if (!pauseReason && lastState === "paused") status("running", watching);
+
       if (now - lastStatusWall > 1000 && lastState !== "error") {
         lastStatusWall = now;
-        status(lastState, lastMsg);
+        status(lastState, lastMsg, lastReason ? { reason: lastReason } : {});
       }
 
       const out = tracked.map((d) => {
@@ -569,6 +600,8 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
         // The alert says "vehicle closing ahead", so only vehicles raise it. Pedestrians are still
         // detected and drawn. (Night footage: 3 of 6 alerts were on people, not vehicles.)
         if (d && GROUP[d.cls] === "person") { stats.suppressed_person_alerts = (stats.suppressed_person_alerts || 0) + 1; continue; }
+        // Too dark: the detector's boxes are not trusted, so no alert (the rider has been told).
+        if (dark) { stats.suppressed_dark_alerts = (stats.suppressed_dark_alerts || 0) + 1; continue; }
         stats.alerts += 1;
         const rough = d ? roughRange(d, w, h, a.ttc_s) : { distance_m: null, closing_kmh: null };
         if (onAlert) {
@@ -579,7 +612,7 @@ export async function startCameraAlerts({ video, onAlert, onStatus, onDetections
       }
       if (onDetections) {
         try {
-          onDetections(out, { t: f.t, frameW: w, frameH: h, roi, infer_ms: inferMs, fps: stats.fps, paused: alerter.paused, frame: f.info || null });
+          onDetections(out, { t: f.t, frameW: w, frameH: h, roi, infer_ms: inferMs, fps: stats.fps, paused: alerter.paused || dark, dark, luma: Math.round(luma), frame: f.info || null });
         } catch (e) { console.error(e); }
       }
     }
