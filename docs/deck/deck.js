@@ -259,6 +259,10 @@
     put('cr.rule', pct(get(CS.held, 'rule_baseline.recall'), 0), crSrc);
     put('cr.veryRoughFa', pct(get(CS.rough, 'model.false_alarm_rate'), 1), crSrc);
     put('cr.looseFa', pct(get(CS.loose, 'model.false_alarm_rate'), 1), crSrc);
+    // real riding: "Are you okay?" checks per hour on all two-wheeler rides
+    var rdTw = DATA.realdata && Array.isArray(DATA.realdata.summary)
+      ? DATA.realdata.summary.filter(function (g) { return /^ALL TWO-WHEELER/i.test(g.group || ''); })[0] : null;
+    put('rd.checksPerHour', rdTw && num(rdTw.voice_checks_per_hour) ? fmtN(rdTw.voice_checks_per_hour, 1) : null, 'outputs/real_data_check.json');
 
     // near-miss
     var nm = DATA.nearmiss, nmSrc = 'app/data/nearmiss_eval.json';
@@ -594,8 +598,12 @@
       var tw = R.summary.filter(function (g) { return /^ALL TWO-WHEELER/i.test(g.group || ''); })[0];
       if (tw) {
         el('h4', null, host, 'Real two-wheeler riding');
-        [['Hours, no crashes in it', fmtN(tw.hours, 1)], ['False voice checks / hour', fmtN(tw.false_alarms_per_hour, 1)]
-        ].forEach(function (f) { var r = el('div', { class: 'rc-row' }, host); el('span', null, r, f[0]); el('b', null, r, f[1]); });
+        var rows = [['Hours, no crashes in it', fmtN(tw.hours, 1)]];
+        if (num(tw.voice_checks_per_hour)) {
+          rows.push(['"Are you okay?" checks / hour', fmtN(tw.voice_checks_per_hour, 1)]);
+          if (num(tw.voice_checks_per_hour_v2)) rows.push(['Same rides, previous model', fmtN(tw.voice_checks_per_hour_v2, 1)]);
+        } else rows.push(['False voice checks / hour', fmtN(tw.false_alarms_per_hour, 1)]);
+        rows.forEach(function (f) { var r = el('div', { class: 'rc-row' }, host); el('span', null, r, f[0]); el('b', null, r, f[1]); });
         var c2 = el('span', { class: 'chip real' }, host, 'real recordings');
         c2.style.alignSelf = 'flex-start';
         return;

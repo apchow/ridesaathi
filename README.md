@@ -10,7 +10,7 @@ RideSaathi is a phone web app for two-wheeler riders, built mobile-first so it c
 
 It **assists** riders, responders and cities. It does not replace 108 or 112.
 
-> **Read this first.** Every result number in this repository comes from **simulated** data or stated assumptions, and is labelled so. None of it is field accuracy. The pilot plan says how we would get real figures.
+> **Read this first.** Most result numbers here come from **simulated** data or stated assumptions, and are labelled so. The real-data numbers are: crash false alarms on 4.8 hours of public real two-wheeler riding (no crashes in it), and camera replays of real road video. None of it is field accuracy, and real crash recall is not measured. The pilot plan says how we would get real figures.
 
 | Rider app (day) | Rider app (night) |
 |---|---|
@@ -93,7 +93,7 @@ python -m ridesaathi.export_app
 node docs/deck/export.mjs
 ```
 
-## Results (all simulated)
+## Results (mostly simulated; real-data checks are marked)
 
 ### Near-miss engine: found in days, not years
 
@@ -111,31 +111,38 @@ The 3-year blackspot rule, with assumed crash rates at the same spots, identifie
 
 ### Crash detection
 
-Random forest on 9 motion features, trained on simulated traces; threshold chosen on a validation set (99% recall target). 2,000 test traces per set.
+Random forest on 9 motion features. It is trained on simulated crash and non-crash traces plus 376 real no-crash moments (hits above 2.5 g) from public Indonesian motorbike rides; the threshold (0.30) is chosen on a simulated validation set for 99% recall. 2,000 simulated test traces per set.
 
-| Test set | Crashes caught | False alarms | Simple rule: caught |
+| Simulated test set | Crashes caught | False alarms | Simple rule: caught |
 |---|---|---|---|
 | Same kinds of roads as training | 99.8% | 0.07% | 52% |
-| Rough roads | 99.8% | 0.9% | 55% |
-| Stress: very rough roads (harder than training) | 100% | 10.5% | 49% |
-| Stress: loose phone mount (not in training) | 99.8% | 18.6% | 54% |
+| Rough roads | 99.8% | 1.1% | 55% |
+| Stress: very rough roads (harder than training) | 99.8% | 9.1% | 49% |
+| Stress: loose phone mount (not in training) | 99.8% | 17.6% | 54% |
 
 A loose mount is the worst case found: the phone slipping in its holder after a pothole looks like a fall. The answer is a locking mount and a warning when the phone's tilt shifts during a ride. Full write-up: `docs/crash_model.md`. Check on real recordings: `docs/real_data_check.md`.
 
 ### Check on real riding (no crashes in it)
 
-The crash model was run, untuned, on about 4.8 hours (about 100 km) of public real two-wheeler recordings from Indonesia and Poland, plus 1.9 hours of car driving. Details and licences: `docs/real_data_check.md`.
+About 4.8 hours (100 km) of public real two-wheeler recordings from Indonesia and Poland, plus 1.9 hours of car driving. Every Indonesian ride is scored by a model trained **without that ride's session** (leave one session out); Poland and the cars are never used in training. A "voice check" is any "Are you okay?" the rider hears: from the early check at 2 s or the full model at 4.5 s. Details and licences: `docs/real_data_check.md`.
 
-| | Hits above 2.5 g | False "Are you okay?" checks | Per hour |
-|---|---|---|---|
-| Two-wheeler riding, all | 408 | 29 | **6.1** (95% CI 4.1-8.7) |
-| Cars | 1 | 0 | 0 |
+| Two-wheeler riding | Hours | Hits above 2.5 g | Voice checks (per hour) | Would reach the SOS countdown |
+|---|---|---|---|---|
+| Indonesia, handlebar / pocket / not stated | 4.6 | 362 | 7 (1.5) | 3 |
+| Poland, asphalt and cobblestones (unseen country) | 0.15 | 46 | 18 (120) | 9 |
+| **All two-wheeler** | **4.8** | **408** | **25 (5.2, 95% CI 3.4-7.7)** | **12** |
+| Same data, previous model (simulated training only) | 4.8 | 408 | 80 (16.8) | 31 |
+| Cars | 1.9 | 1 | 0 | 0 |
 
-So the current threshold (0.31, chosen on simulated data for 99% recall) is too eager on real roads: 28 of the 29 false checks scored 0.31-0.41. At 0.40 the same data gives 0.6 per hour, at a simulated recall of 99.2%. We have **not** changed the threshold on this data (it is our only real test set). Each false check costs the rider one "I'm okay", and no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
+So training on real no-crash riding cut the "Are you okay?" checks the rider hears from 80 to 25, and on Indonesian rides it never saw, from 60 to 7. Fast riding on cobblestones in Poland is still the weak spot: 18 checks in 9 minutes, and all 9 that would reach the SOS countdown were on the stone route. Real riding from more road types is the next fix. Each check costs the rider one "I'm okay"; no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
 
 ### Camera on real night footage (one clip, no accuracy claim)
 
-We ran the app's own camera code, with default settings, over one real handlebar-camera recording at night (5 min 28 s on a busy street). It raised 6 alerts; by eye, none is a clear closing hazard. Five were parked or kerb-side motorbikes or people at the roadside, and one was a shadow. The alerter never paused, even on the dark stretches, and auto-rickshaws are not detected. This is the most useful finding so far: parked vehicles and lane width need fixing before any pilot. Details, timestamps and the 10 demo moments: `docs/demo_clips.md`. Rebuild with `tools/`.
+We ran the app's own camera code, with default settings, over one real handlebar-camera recording at night (5 min 28 s on a busy street). It raised 6 alerts; by eye, none is a clear closing hazard. Five were parked or kerb-side motorbikes or people at the roadside, and one was a shadow. The alerter never paused, even on the dark stretches (this run predates the new "too dark" pause below), and auto-rickshaws are not detected. This is the most useful finding so far: parked vehicles and lane width need fixing before any pilot. Details, timestamps and the 10 demo moments: `docs/demo_clips.md`. Rebuild with `tools/`.
+
+### Camera on real daytime road video (4 clips, 2 minutes)
+
+The same camera code, replayed in Node over four public car dashcam clips (MIT, © Udacity; highway, country road, shade and glare): vehicles detected in 299 of 623 frames, **0 alerts, 0 pauses**. No near-miss happens in these clips, so this shows the alert stays quiet in normal traffic, not that it catches a hazard. The camera now also pauses when the picture is too dark (brightness below 30 for 2 s); it paused correctly on a darkened copy and never on the daytime clips, but it is not yet tuned on real night video. Details: `docs/camera.md`, `outputs/camera_real_clips.json`.
 
 ### Speed
 
@@ -148,7 +155,7 @@ We ran the app's own camera code, with default settings, over one real handlebar
 | Re-score the city near-miss map | about 20 ms |
 | Camera detector per frame | 611 ms median in headless Chromium with a software GPU (not a phone; phone speed to be measured on the demo phone) |
 
-The early check is a second, faster model that decides 2.0 s after the impact; the SOS still needs the full model's confirmation, so it cannot send more false SOS than before. Study: `outputs/latency_study.png`.
+The early check is a second, faster model that decides 2.0 s after the impact; the SOS still needs the full model's confirmation, so it cannot send more false SOS than before. It can start more voice checks, though, and the real-ride table above counts them. Study: `outputs/latency_study.png`.
 
 ### Dead-zone relay (Monte Carlo, assumptions in `ridesaathi/relay/sim.py`)
 
@@ -187,9 +194,9 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 
 | Situation | What happens | What we do about it |
 |---|---|---|
-| Night, rain, glare, dirty lens | Camera detection becomes unreliable | Camera alerts pause and say so; crash detection does not use the camera |
-| Loose phone mount, very rough roads | More false crash alarms (18.6%, 10.5% in stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
-| Real roads (untuned check) | About 6 false voice checks per hour of riding at today's threshold | Choose the threshold with pilot data; add a speed gate for phone handling; 20 s cancel means no false SOS |
+| Night, rain, glare, dirty lens | Camera detection becomes unreliable; on our one real night clip, 6 alerts and all were false | Camera alerts pause when the picture is too dark or the detector is unsure, and say so; crash detection does not use the camera. The dark pause is checked on a darkened clip, not yet tuned on real night video |
+| Loose phone mount, very rough roads | More false crash alarms (17.6%, 9.1% in simulated stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
+| Real roads | 5.2 "Are you okay?" checks per hour on 4.8 h of real riding (1.5 on held-out Indonesian rides; far more on fast cobblestone riding) | Trained on real no-crash rides (down from 16.8 an hour); more road types from the pilot; 20 s cancel means no false SOS |
 | Phone in a bag or pocket | Motion signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Shown honestly; SOS sends as soon as anyone passes or signal returns |
 | Bluetooth relay in a browser | Browsers cannot advertise over BLE | Web app queues and sends when signal returns; the native wrap adds BLE relay |
@@ -217,7 +224,7 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 |---|---|---|
 | Motion traces, fleet telemetry, city | Simulated in this repo | MIT (this repo) |
 | Hospital list | Made up (`data/sample/hospitals_SAMPLE.csv`) | MIT (this repo) |
-| Real motion recordings (check only) | See `docs/real_data_check.md` | Per dataset, listed there |
+| Real motion recordings (Indonesian rides: 376 derived no-crash rows used in training; the rest check only) | See `data/real/README.md` | Per dataset, listed there; the Indonesian set has no licence file |
 | TensorFlow.js, COCO-SSD | npm / Google storage, vendored in `app/vendor/` | Apache-2.0 |
 | Fonts: Oswald, Inter, IBM Plex Mono, Noto Sans Devanagari | Google Fonts, bundled in `app/fonts/` | SIL Open Font License 1.1 |
 | numpy, scipy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style |

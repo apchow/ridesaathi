@@ -85,7 +85,7 @@ def test_stress_sets_are_outside_training_and_harder():
 def test_wider_training_cuts_hard_negative_false_alarms_on_rough_roads():
     rough = make_dataset(40, seed=11, roughness_range=(0.3, 0.45))
     v1 = evaluate(train_v1(seed=1, n_per_class=120), rough, "v1", threshold=0.5)
-    v2 = evaluate(train(seed=1, n_per_class=120), rough, "v2")
+    v2 = evaluate(train(seed=1, n_per_class=120, real_negatives=False), rough, "v2")  # the v2 recipe (simulated only)
     # small models and 40 traces per class: the overall rate is the stable measure (ratio 0.24-0.40 over 3 seeds)
     assert v2["model"]["false_alarm_rate"] <= 0.5 * v1["model"]["false_alarm_rate"]
     hard = lambda r: np.mean([r["per_class"][c]["model_false_alarm_rate"] for c in HARD_NEGATIVES])
@@ -110,7 +110,7 @@ def test_shipped_threshold_matches_report_and_keeps_recall():
     if not (report.exists() and model.exists()):
         pytest.skip("run python -m ridesaathi.crash.model first")
     rep = json.loads(report.read_text())
-    if rep.get("version") != 2:
+    if rep.get("version") != 3:
         pytest.skip("crash_report.json is from an older model")
     assert rep["threshold"] == THRESHOLD == rep["threshold_choice"]["validation"]["picked_threshold"]
     import joblib
@@ -138,3 +138,29 @@ def test_latency_features_match_the_app_at_4p5s_and_never_look_ahead():
         future["gyro"][cut:] = 250.0
         future["speed"][cut:] = 99.0
         assert np.array_equal(extract_at(future, 2.0), extract_at(tr, 2.0)), c
+
+
+def test_real_no_crash_windows_load_and_can_be_held_out_by_session():
+    from ridesaathi.crash.model import load_real_negatives
+    X, sess = load_real_negatives()
+    Xf, sess_f = load_real_negatives(prefix="fast_")
+    assert X.shape[1] == Xf.shape[1] == 9 and len(X) == len(Xf) == len(sess) >= 300
+    assert sess == sess_f and np.isfinite(X).all() and np.isfinite(Xf).all()
+    assert (X[:, 0] > 2.5).all()  # every window is a hit above the 2.5 g trigger
+    one = sorted(set(sess))[0]
+    X_wo, sess_wo = load_real_negatives(exclude_sessions={one})
+    assert one not in sess_wo and len(X_wo) == len(X) - sess.count(one)
+
+
+def test_real_rides_report_counts_held_out_scores_only():
+    rep_path = OUT / "real_data_check.json"
+    if not rep_path.exists():
+        pytest.skip("run python -m ridesaathi.crash.real_check first")
+    rep = json.loads(rep_path.read_text())
+    ho = rep.get("held_out_indonesia")
+    if not ho:
+        pytest.skip("real_data_check.json is from an older model")
+    moto = [h for h in rep["false_alarms"] if h["dataset"] == "budidarma_moto"]
+    assert all(h["scored_by"].startswith("v3 recipe without session") for h in moto)
+    assert ho["total_hits"] == sum(r["hits"] for r in ho["by_session"])
+    assert ho["total_voice_checks_v3_held_out"] < ho["total_voice_checks_v2"]
