@@ -17,7 +17,7 @@ On new simulated rides like the training data: 0.1% of non-crash events (95% int
 It is on simulated traces, which are cleaner than real roads (95% interval 99.1 to 100% on 600 simulated crashes). We say so on the slide. It is an upper bound on what the approach can do, not a field claim. The useful part is the comparison on the same rides: a simple threshold rule (peak g, tilt, stillness) catches 52% overall and only 16% of crashes where the bike stays upright; the model catches those. The alert threshold (0.31) was chosen on a separate validation set, not on the test sets.
 
 **What if the phone is in a pocket or a bag, not on the mount?**
-The motion looks different from the mounted phone we trained on, so we do not claim it works there yet. Even a loose mount raises simulated false alarms to 17.6%. The app asks riders to use the mount. Real pocket and bag data is a pilot item; the optional helmet pod (its own motion sensor, under about ₹1,000 in parts, estimate) covers riders who will not mount the phone.
+The motion looks different from the mounted phone we trained on, so we do not claim it works there yet. Even a loose mount raises simulated false alarms to 18.6%. The app asks riders to use the mount. Real pocket and bag data is a pilot item; the optional helmet pod (its own motion sensor, under about ₹1,000 in parts, estimate) covers riders who will not mount the phone.
 
 **What if the phone is destroyed or thrown away?**
 No SOS. We list it as a failure. The helmet pod is the answer we would test.
