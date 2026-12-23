@@ -1,21 +1,18 @@
 """Check the crash model on REAL phone motion recordings (riding and driving), not simulated ones.
 
-The model (v3) is trained on simulated traces plus the real no-crash windows of the Indonesian motorcycle set.
+The model (v4) is trained on simulated traces only; no real recording is in its training.
 This script asks the question a judge will ask:
 "does it false-alarm on real roads?" It downloads openly published phone recordings, converts them to
 our CSV format (see load_csv.py), runs the same whole-ride pipeline the phone uses (classify_csv.events),
 and counts how often the 2.5 g trigger fires and how often the model would start the "Are you okay?" check.
 
-None of these recordings contains a crash, so every hit the model flags is a FALSE ALARM. Because v3 trained
-on the Indonesian windows, each Indonesian session is scored by a model trained without it (leave one session
-out); the Polish motorbike and the car drives are not in training at all. --write-negatives rewrites the
-training file data/real/no_crash_windows_indonesia.csv from the downloaded recordings.
+None of these recordings contains a crash, so every hit the model flags is a FALSE ALARM. None of them is in
+training, so every ride here is unseen test data for the shipped model.
 
 Run:
   python -m ridesaathi.crash.real_check                  # download (first run only), convert, run, report
   python -m ridesaathi.crash.real_check --offline        # use files already downloaded
   python -m ridesaathi.crash.real_check --licensed-only  # skip the sources that have no licence file
-  python -m ridesaathi.crash.real_check --write-negatives  # rebuild the real no-crash training windows
 
 Writes outputs/real_data_check.json and prints a table. Downloads go to data/real/raw/ (git-ignored);
 converted CSVs in our format go to data/real/raw/converted/ and can be fed to classify_csv directly.
@@ -46,9 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "real" / "raw"
 CONVERTED = RAW / "converted"
 OUT_JSON = crash_model.OUT / "real_data_check.json"
-NEG_REL = "data/real/no_crash_windows_indonesia.csv"
-MAIN = "v3"  # the shipped model (model.py); "v2" is the same recipe without real data, for comparison
-HELD_OUT_DATASET = "budidarma_moto"  # in v3's training set, so scored leave-one-session-out
+MAIN = "v4"  # the shipped model (model.py)
 
 G = 9.80665              # m/s^2 per g
 RAD2DEG = 180.0 / math.pi
@@ -613,92 +608,6 @@ def current_model(retrain: bool = False):
 
 
 # ----------------------------------------------------------------------------------------------------
-# Optional what-if: add real negatives to training (NOT used by the shipped model)
-# ----------------------------------------------------------------------------------------------------
-def write_negatives(hits: list[dict], recs: list[dict], path: Path = ROOT / NEG_REL) -> Path:
-    """Features of every hit above 2.5 g in the Indonesian motorcycle set (no crash in any of them).
-
-    Only the model features of each 8 s window are written (as the full model and the fast lane see them),
-    never the raw recordings. model.py and export_app.train_fast add these rows to training as 'no crash';
-    real_check scores them leave-one-session-out."""
-    sess = {(r["dataset"], r["recording"]): r["session"] for r in recs}
-    rows = [h for h in hits if h["dataset"] == HELD_OUT_DATASET]
-    if not rows:
-        raise SystemExit("no budidarma_moto hits: run without --only, or include budidarma_moto")
-    cols = ["session", "recording", "t_s", "road_label"] + FEATURE_NAMES + [f"fast_{k}" for k in FEATURE_NAMES]
-    lines = ["# Features of real motorcycle hits above 2.5 g, none of them a crash (label 0 for training).",
-             "# Source: Setiawan et al. 2022 recordings, github.com/budidarma/motorcycle-road-anomaly "
-             "(pinned commit in real_check.py SOURCES; no licence file there, cite the paper).",
-             "# Written by: python -m ridesaathi.crash.real_check --write-negatives. Raw recordings not included.",
-             f"# fast_* columns: the same features as the fast lane sees them, {FAST_DELAY} s after the peak.",
-             ",".join(cols)]
-    for h in sorted(rows, key=lambda h: (h["recording"], h["t_s"])):
-        lab = str(h.get("label", "")).replace(",", ";")
-        vals = [sess[(h["dataset"], h["recording"])], h["recording"].replace(",", ";"), f"{h['t_s']:.2f}", lab]
-        lines.append(",".join(vals + [repr(v) for v in h["_x"] + h["_xf"]]))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n")
-    print(f"  wrote {len(rows)} no-crash windows to {path.relative_to(ROOT)}")
-    return path
-
-
-def score_held_out(hits: list[dict], recs: list[dict], threshold: float, compare, fast_threshold: float,
-                   sim_traces) -> dict:
-    """v3 trains on the Indonesian hits, so scoring them with the shipped model would be marking its own homework.
-    Each Indonesian session (all four phones together) is scored instead by a model trained with the v3 recipe
-    minus that session's windows. Writes crash_prob / false_alarm on those hits in place (the shipped model's own
-    score is kept as crash_prob_in_training) and returns the per-session table."""
-    from .simulate import make_dataset
-
-    sess = {(r["dataset"], r["recording"]): r["session"] for r in recs if r["dataset"] == HELD_OUT_DATASET}
-    moto = [h for h in hits if h["dataset"] == HELD_OUT_DATASET]
-    if not moto:
-        return {}
-    from .. import export_app
-    Xs, ys, _ = crash_model.to_xy(sim_traces)
-    val = make_dataset(**crash_model.VALIDATION)
-    Xv, yv, _ = crash_model.to_xy(val)
-    trig_v = np.array([np.linalg.norm(t["acc"], axis=1).max() > TRIGGER_G for t in val])
-    rows = []
-    for s in sorted({sess[(h["dataset"], h["recording"])] for h in moto}):
-        Xr, _ = crash_model.load_real_negatives(exclude_sessions={s})
-        clf = crash_model.fit_forest(np.vstack([Xs, Xr]), np.concatenate([ys, np.zeros(len(Xr), dtype=ys.dtype)]))
-        fclf = export_app.train_fast(exclude_sessions={s}, traces=sim_traces)
-        mine = [h for h in moto if sess[(h["dataset"], h["recording"])] == s]
-        p = clf.predict_proba(np.array([h["_x"] for h in mine]))[:, 1]
-        pf = fclf.predict_proba(np.array([h["_xf"] for h in mine], dtype=np.float32))[:, 1]
-        for h, v, vf in zip(mine, p, pf):
-            h["crash_prob_in_training"], h["crash_prob"] = h["crash_prob"], round(float(v), 4)
-            h["false_alarm"] = bool(v >= threshold)
-            h["fast_prob_in_training"], h["fast_prob"] = h["fast_prob"], round(float(vf), 4)
-            h["early_start"] = bool(vf >= fast_threshold)
-            h["scored_by"] = f"v3 recipe without session {s}"
-        pv = clf.predict_proba(Xv)[:, 1]
-        row = dict(held_out_session=s, hits=len(mine), real_windows_in_training=int(len(Xr)),
-                   false_alarms_v3_held_out=int((p >= threshold).sum()),
-                   early_starts_v3_held_out=int((pf >= fast_threshold).sum()),
-                   voice_checks_v3_held_out=int(((p >= threshold) | (pf >= fast_threshold)).sum()),
-                   simulated_validation_crash_recall=round(float((((pv >= threshold) & trig_v)[yv == 1]).mean()), 4))
-        for name in compare:
-            row[f"false_alarms_{name}"] = sum(h[f"false_alarm_{name}"] for h in mine)
-            row[f"voice_checks_{name}"] = sum(h[f"false_alarm_{name}"] or h.get(f"early_start_{name}", False)
-                                              for h in mine)
-        rows.append(row)
-    for r in recs:
-        if r["dataset"] == HELD_OUT_DATASET:
-            r["n_false_alarms"] = sum(h["false_alarm"] for h in moto if h["recording"] == r["recording"])
-    return dict(
-        what="Indonesian rides scored by a model that never saw that session (leave one session out; a session's "
-             "four phones are held out together). Poland and the car drives are not in v3's training at all.",
-        threshold=threshold, fast_threshold=fast_threshold, by_session=rows,
-        total_hits=sum(r["hits"] for r in rows),
-        **{f"total_{k}": sum(r[k] for r in rows) for k in rows[0] if k.startswith(("false_alarms_", "early_starts_",
-                                                                                   "voice_checks_"))},
-        caveat="One rider, one city, one bike. Recall is measured on SIMULATED crashes only: no real two-wheeler "
-               "crash recording was available.")
-
-
-# ----------------------------------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------------------------------
 GROUPS = [  # (name, filter on a recording summary) - headline groups
@@ -730,10 +639,6 @@ def main(argv=None) -> dict:
     ap.add_argument("--licensed-only", action="store_true", help="skip sources that have no licence file")
     ap.add_argument("--only", default="", help="comma-separated source ids to run (default: all)")
     ap.add_argument("--retrain", action="store_true", help="train the model now even if the saved one matches")
-    ap.add_argument("--no-compare", "--no-v1", action="store_true",
-                    help="skip the comparison with the previous model (v2: simulated training only)")
-    ap.add_argument("--write-negatives", action="store_true",
-                    help=f"write the Indonesian no-crash hit windows' features to {NEG_REL} (model.py trains on them)")
     ap.add_argument("--out", default=str(OUT_JSON))
     a = ap.parse_args(argv)
     t_start = time.time()
@@ -743,13 +648,8 @@ def main(argv=None) -> dict:
             and not (a.licensed_only and s["tier"] == "no-licence-file")]
     clf, model_info = current_model(a.retrain)
     models, threshold = {MAIN: clf}, {MAIN: crash_model.THRESHOLD}
-    if not a.no_compare:
-        models["v2"], threshold["v2"] = crash_model.train_v2(), crash_model.THRESHOLD
     from .. import export_app
-    sim_traces = crash_model.make_training_set()
     fast = {MAIN: export_app.load_fast_model()}
-    if not a.no_compare:
-        fast["v2"] = export_app.train_fast(real_negatives=False, traces=sim_traces)
     fast_thr = {k: export_app.pick_fast_threshold(m) for k, m in fast.items()}
 
     rec_summaries, all_hits, src_info = [], [], []
@@ -770,18 +670,12 @@ def main(argv=None) -> dict:
               f"{sum(1 for h in all_hits if h['dataset'] == s['id']):5d} hits above {TRIGGER_G} g  "
               f"({time.time() - t0:.0f} s)")
 
-    if a.write_negatives:
-        write_negatives(all_hits, rec_summaries)
-        fast[MAIN] = export_app.load_fast_model(retrain=True)
-        fast_thr[MAIN] = export_app.pick_fast_threshold(fast[MAIN])
     for h in all_hits:  # fast lane: an early "Are you okay?" 2 s after the hit, withdrawn if the full model disagrees
         for k, m in fast.items():
             pf = float(m.predict_proba(np.asarray(h["_xf"], dtype=np.float32)[None])[0, 1])
             sfx = "" if k == MAIN else f"_{k}"
             h[f"fast_prob{sfx}"] = round(pf, 4)
             h[f"early_start{sfx}"] = bool(pf >= fast_thr[k])
-    held_out = score_held_out(all_hits, rec_summaries, threshold[MAIN], [m for m in models if m != MAIN],
-                              fast_thr[MAIN], sim_traces)
     for h in all_hits:
         for sfx in [""] + [f"_{k}" for k in models if k != MAIN]:
             h[f"voice_check{sfx}"] = bool(h[f"false_alarm{sfx}"] or h.get(f"early_start{sfx}", False))
@@ -828,10 +722,8 @@ def main(argv=None) -> dict:
         counting="false_alarms: the full model (4.5 s after the hit) would go on to the SOS countdown. early_starts: "
                  "the fast lane (2.0 s) would start the voice check early; the full model withdraws it if it "
                  "disagrees, but the rider still hears it. voice_checks_started: either of the two.",
-        models_compared={MAIN: "current model (model.py v3: simulated + real Indonesian no-crash windows); "
-                               "Indonesian hits scored leave-one-session-out",
-                         **({"v2": "previous model: same recipe, simulated training only"} if "v2" in models else {})},
-        held_out_indonesia=held_out,
+        models_compared={MAIN: "current model (model.py v4: simulated training only; none of these rides is in "
+                               "training)"},
         pipeline="our CSV format -> load_csv.load (100 Hz) -> classify_csv.events (8 s window per hit above "
                  "2.5 g, hits within 5 s merged) -> model probability; rule baseline from model.rule_baseline",
         licensed_only=a.licensed_only,
@@ -844,7 +736,7 @@ def main(argv=None) -> dict:
         false_alarms=flagged,
         all_hits_compact=[[h["dataset"], h["recording"], h["t_s"], h["peak_g"], h["crash_prob"],
                            h.get("label")] for h in all_hits],
-        all_hits_compact_columns=["dataset", "recording", "t_s", "peak_g", "crash_prob_v3", "label"],
+        all_hits_compact_columns=["dataset", "recording", "t_s", "peak_g", "crash_prob_v4", "label"],
         speed_note="Speed matters to the model (speed before/after the hit). Indonesian motorcycle rides and "
                    "comma2k19 have real GPS/CAN speed. Witulska motorbike speeds are approximate (documented "
                    "cruise speeds, 15 km/h assumed in the car park and U-turn). Car sets without speed use 0, "
@@ -889,14 +781,7 @@ def _print(rep: dict) -> None:
     for r in rep["threshold_sweep_info_only"]["rows"]:
         print(f"  threshold {r['threshold']:.2f}: real {r['real_two_wheeler_false_alarms_per_hour']:>5}/h "
               f"({r['real_two_wheeler_false_alarms']:>3})   simulated recall {r['simulated_validation_crash_recall']:.3f}")
-    ho = rep.get("held_out_indonesia")
-    if ho:
-        cmp = "".join(f", {n} (simulated training only) {ho[f'total_false_alarms_{n}']}" for n in th if n != MAIN)
-        print(f"\nIndonesia scored leave-one-session-out: {ho['total_hits']} hits, v3 false alarms "
-              f"{ho['total_false_alarms_v3_held_out']}{cmp}; voice checks started v3 {ho['total_voice_checks_v3_held_out']}"
-              + "".join(f", {n} {ho[f'total_voice_checks_{n}']}" for n in th if n != MAIN)
-              + f"; simulated crash recall of the fold models "
-              f"{min(r['simulated_validation_crash_recall'] for r in ho['by_session']):.3f} (worst fold)")
+
 
 if __name__ == "__main__":
     main()

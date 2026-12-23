@@ -17,9 +17,9 @@ RideSaathi is evaluated on the same things a judge will check: does it work, is 
 
 | Flag | Evidence | Status | Next |
 |---|---|---|---|
-| False "Are you okay?" checks on real riding | 4.8 h of public recordings (no crashes). Counting the early check too, the previous model started 80 checks (16.8 per hour) | **Fixed in part (v3):** 376 real no-crash moments added to training. 25 checks (5.2 per hour); on Indonesian rides the model never saw, 7 in 4.6 h (1.5 per hour) | Fast riding on cobblestones (Poland, never trained on) still gives 18 checks in 9 min; real riding on more road types, ideally Indian, from the pilot |
+| False "Are you okay?" checks on real riding | 4.8 h of public recordings (no crashes, none in training). Counting the early check too, the model starts 80 checks (16.8 per hour) | **Tried, then withdrawn:** v3 trained on 376 real no-crash moments from Indonesian rides and cut this to 25 (5.2 per hour). That dataset has no licence file, so v4 is back on simulated training only | Train on licensed real riding, ideally Indian, from the pilot; fast riding on cobblestones (Poland) is the worst case at 20 checks in 9 min |
 | No real crash recordings | None reachable from the build machine | Real crash recall is not measured | Staged-fall datasets, or the pilot |
-| Simulated training data | Crashes are still simulated; non-crash examples are now partly real (Indonesian rides) | Labelled everywhere; Indonesia scored leave one session out so the check stays honest | Real crash data from staged falls; real negatives from the pilot |
+| Simulated training data | Crashes and non-crash events are both simulated; every real ride is test data | Labelled everywhere | Real crash data from staged falls; licensed real negatives from the pilot |
 | Early check was not counted in false checks | The 2.0 s early check can start a voice check the full model later withdraws; earlier counts left these out | **Fixed:** the real-data check now counts every check the rider hears | - |
 
 ## 3. Near-miss engine (city)

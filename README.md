@@ -111,30 +111,29 @@ The 3-year blackspot rule, with assumed crash rates at the same spots, identifie
 
 ### Crash detection
 
-Random forest on 9 motion features. It is trained on simulated crash and non-crash traces plus 376 real no-crash moments (hits above 2.5 g) from public Indonesian motorbike rides; the threshold (0.30) is chosen on a simulated validation set for 99% recall. 2,000 simulated test traces per set.
+Random forest on 9 motion features. It is trained on simulated crash and non-crash traces only. No real recording is in training, so every real ride below is unseen test data. The threshold (0.31) is chosen on a simulated validation set for 99% recall. 2,000 simulated test traces per set.
 
 | Simulated test set | Crashes caught | False alarms | Simple rule: caught |
 |---|---|---|---|
 | Same kinds of roads as training | 99.8% | 0.07% | 52% |
-| Rough roads | 99.8% | 1.1% | 55% |
-| Stress: very rough roads (harder than training) | 99.8% | 9.1% | 49% |
-| Stress: loose phone mount (not in training) | 99.8% | 17.6% | 54% |
+| Rough roads | 99.8% | 0.9% | 55% |
+| Stress: very rough roads (harder than training) | 100% | 10.5% | 49% |
+| Stress: loose phone mount (not in training) | 99.8% | 18.6% | 54% |
 
 A loose mount is the worst case found: the phone slipping in its holder after a pothole looks like a fall. The answer is a locking mount and a warning when the phone's tilt shifts during a ride. Full write-up: `docs/crash_model.md`. Check on real recordings: `docs/real_data_check.md`.
 
 ### Check on real riding (no crashes in it)
 
-About 4.8 hours (100 km) of public real two-wheeler recordings from Indonesia and Poland, plus 1.9 hours of car driving. Every Indonesian ride is scored by a model trained **without that ride's session** (leave one session out); Poland and the cars are never used in training. A "voice check" is any "Are you okay?" the rider hears: from the early check at 2 s or the full model at 4.5 s. Details and licences: `docs/real_data_check.md`.
+About 4.8 hours (100 km) of public real two-wheeler recordings from Indonesia and Poland, plus 1.9 hours of car driving. None of it is used in training. A "voice check" is any "Are you okay?" the rider hears: from the early check at 2 s or the full model at 4.5 s. Details and licences: `docs/real_data_check.md`.
 
 | Two-wheeler riding | Hours | Hits above 2.5 g | Voice checks (per hour) | Would reach the SOS countdown |
 |---|---|---|---|---|
-| Indonesia, handlebar / pocket / not stated | 4.6 | 362 | 7 (1.5) | 3 |
-| Poland, asphalt and cobblestones (unseen country) | 0.15 | 46 | 18 (120) | 9 |
-| **All two-wheeler** | **4.8** | **408** | **25 (5.2, 95% CI 3.4-7.7)** | **12** |
-| Same data, previous model (simulated training only) | 4.8 | 408 | 80 (16.8) | 31 |
+| Indonesia, handlebar / pocket / not stated | 4.6 | 362 | 60 (13.0) | 17 |
+| Poland, asphalt and cobblestones | 0.15 | 46 | 20 (133) | 12 |
+| **All two-wheeler** | **4.8** | **408** | **80 (16.8, 95% CI 13.3-20.8)** | **29** |
 | Cars | 1.9 | 1 | 0 | 0 |
 
-So training on real no-crash riding cut the "Are you okay?" checks the rider hears from 80 to 25, and on Indonesian rides it never saw, from 60 to 7. Fast riding on cobblestones in Poland is still the weak spot: 18 checks in 9 minutes, and all 9 that would reach the SOS countdown were on the stone route. Real riding from more road types is the next fix. Each check costs the rider one "I'm okay"; no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
+About 17 "Are you okay?" checks an hour is the honest figure for a model that has never seen real riding. An earlier version that also trained on the Indonesian rides got this down to about 5 an hour, but that dataset has no licence file, so we took it out. Licensed real no-crash riding (for example from a pilot fleet) is the next fix. Fast riding on cobblestones in Poland is the worst case: 20 checks in 9 minutes. Each check costs the rider one "I'm okay"; no SOS goes out unless the rider stays silent for 20 s. No real crash recordings were reachable, so real crash recall is not measured yet.
 
 ### Camera on real night footage (one clip, no accuracy claim)
 
@@ -196,7 +195,7 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 |---|---|---|
 | Night, rain, glare, dirty lens | Camera detection becomes unreliable; on our one real night clip, 6 alerts and all were false | Camera alerts pause when the picture is too dark or the detector is unsure, and say so; crash detection does not use the camera. The dark pause is checked on a darkened clip, not yet tuned on real night video |
 | Loose phone mount, very rough roads | More false crash alarms (17.6%, 9.1% in simulated stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
-| Real roads | 5.2 "Are you okay?" checks per hour on 4.8 h of real riding (1.5 on held-out Indonesian rides; far more on fast cobblestone riding) | Trained on real no-crash rides (down from 16.8 an hour); more road types from the pilot; 20 s cancel means no false SOS |
+| Real roads | 16.8 "Are you okay?" checks per hour on 4.8 h of real riding the model never saw (13 on Indonesian rides; far more on fast cobblestone riding) | Train on licensed real no-crash riding from the pilot; 20 s cancel means no false SOS |
 | Phone in a bag or pocket | Motion signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Shown honestly; SOS sends as soon as anyone passes or signal returns |
 | Bluetooth relay in a browser | Browsers cannot advertise over BLE | Web app queues and sends when signal returns; the native wrap adds BLE relay |
@@ -224,7 +223,7 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 |---|---|---|
 | Motion traces, fleet telemetry, city | Simulated in this repo | MIT (this repo) |
 | Hospital list | Made up (`data/sample/hospitals_SAMPLE.csv`) | MIT (this repo) |
-| Real motion recordings (Indonesian rides: 376 derived no-crash rows used in training; the rest check only) | See `data/real/README.md` | Per dataset, listed there; the Indonesian set has no licence file |
+| Real motion recordings (test only; none used in training) | See `data/real/README.md` | Per dataset, listed there; the Indonesian set has no licence file |
 | TensorFlow.js, COCO-SSD | npm / Google storage, vendored in `app/vendor/` | Apache-2.0 |
 | Fonts: Oswald, Inter, IBM Plex Mono, Noto Sans Devanagari | Google Fonts, bundled in `app/fonts/` | SIL Open Font License 1.1 |
 | numpy, scipy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style |
