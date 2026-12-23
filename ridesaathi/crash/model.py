@@ -9,11 +9,10 @@ Version 2. The nine features in features.py are unchanged; what changed (details
 - 100 trees, depth up to 12, at least 3 training traces per leaf (v1: 200 trees of depth 8).
 - The alarm threshold is picked on a separate validation set (v1: fixed at 0.5).
 - Two stress sets unlike anything in training: very rough roads (0.45-0.60) and a loose phone mount.
-Version 3 (this file). Same features, forest and threshold rule as v2, plus 376 REAL no-crash windows in
-training: every hit above 2.5 g in the Indonesian motorcycle recordings (data/real/no_crash_windows_indonesia.csv,
-written by real_check.py --write-negatives). Crashes are still only simulated, so the threshold is still picked
-on simulated validation crashes. real_check.py tests v3 on the Indonesian rides leave-one-session-out (a model
-that never saw that session) and on Poland and the car drives, which v3 never saw at all.
+Version 3 added 376 real no-crash windows from Indonesian motorcycle rides to training. That dataset has no
+licence file, so they were taken out again.
+Version 4 (this file). The v2 recipe: simulated traces only, same features, forest and threshold rule. No real
+recording is in training. real_check.py runs it over every real ride (Indonesia, Poland, car drives) as test data.
 Simulated test-set numbers below are SIMULATED. None of them is field accuracy.
 """
 from __future__ import annotations
@@ -32,8 +31,7 @@ from .simulate import CLASSES, CRASH_CLASSES, LOOSE_MOUNT_EFFECTS, make_dataset,
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs"
-VERSION = 3
-REAL_NEGATIVES = ROOT / "data" / "real" / "no_crash_windows_indonesia.csv"
+VERSION = 4
 
 # Training recipe (v2)
 TRAIN_ROUGHNESS = (0.05, 0.45)
@@ -48,7 +46,7 @@ MAX_NODES = 25_000  # the forest is exported to JSON for the phone's browser
 RECALL_TARGET = 0.99
 CONFIDENCE_Z = 1.645
 VALIDATION = dict(n_per_class=500, seed=5, roughness_range=TRAIN_ROUGHNESS)
-THRESHOLD = 0.30  # probability of crash needed to start the "Are you okay?" check
+THRESHOLD = 0.31  # probability of crash needed to start the "Are you okay?" check
 
 # Previous model (v1), kept only for the before/after comparison
 V1_THRESHOLD = 0.5
@@ -105,41 +103,11 @@ def fit_forest(X: np.ndarray, y: np.ndarray, seed: int = 1) -> RandomForestClass
     return clf.set_params(n_jobs=None)  # single-trace predictions on the phone path stay single-threaded
 
 
-def load_real_negatives(exclude_sessions=(), path: Path = REAL_NEGATIVES, prefix: str = "") -> tuple[np.ndarray, list[str]]:
-    """Feature rows of the real no-crash windows and the session of each row (sessions in exclude_sessions left out).
-    prefix="fast_" gives the same windows as the fast lane sees them (2.0 s after the peak)."""
-    if not Path(path).exists():
-        return np.zeros((0, len(FEATURE_NAMES))), []
-    lines = [ln for ln in Path(path).read_text().splitlines() if ln and not ln.startswith("#")]
-    head = lines[0].split(",")
-    if any(prefix + k not in head for k in FEATURE_NAMES):  # an older file without these columns
-        return np.zeros((0, len(FEATURE_NAMES))), []
-    cols = [head.index(prefix + k) for k in FEATURE_NAMES]
-    rows, sess = [], []
-    for ln in lines[1:]:
-        v = ln.split(",")
-        if v[0] in exclude_sessions:
-            continue
-        rows.append([float(v[c]) for c in cols])
-        sess.append(v[0])
-    return np.array(rows, dtype=float).reshape(-1, len(FEATURE_NAMES)), sess
-
-
 def train(seed: int = 1, n_per_class: int = N_PER_CLASS, roughness_range=TRAIN_ROUGHNESS,
-          hard_negative_factor: float = HARD_NEGATIVE_FACTOR, real_negatives: bool = True,
-          exclude_sessions=()) -> RandomForestClassifier:
-    """The shipped recipe (v3): simulated traces plus the real no-crash windows (label 0).
-    real_negatives=False gives the v2 recipe; exclude_sessions leaves real sessions out (for held-out tests)."""
+          hard_negative_factor: float = HARD_NEGATIVE_FACTOR) -> RandomForestClassifier:
+    """The shipped recipe (v4, the same as v2): simulated traces only."""
     X, y, _ = to_xy(make_training_set(n_per_class, seed, roughness_range, hard_negative_factor))
-    if real_negatives:
-        Xr, _ = load_real_negatives(exclude_sessions)
-        X, y = np.vstack([X, Xr]), np.concatenate([y, np.zeros(len(Xr), dtype=y.dtype)])
     return fit_forest(X, y, seed)
-
-
-def train_v2(seed: int = 1) -> RandomForestClassifier:
-    """The previous model (v2): the same recipe on simulated traces only."""
-    return train(seed=seed, real_negatives=False)
 
 
 def train_v1(seed: int = 1, n_per_class: int = 400) -> RandomForestClassifier:
@@ -265,22 +233,20 @@ def _summary(r: dict) -> dict:
 def main(out: Path = OUT) -> dict:
     out = Path(out)
     out.mkdir(exist_ok=True)
-    clf, v2, v1 = train(), train_v2(), train_v1()
-    n_real = len(load_real_negatives()[0])
+    clf, v1 = train(), train_v1()
     check = validation_check(clf)
     results, before_after = [], []
     for key, desc, kw in TEST_SETS:
         traces = make_dataset(**kw)
         xy = to_xy(traces)
-        r3 = evaluate(clf, traces, desc, THRESHOLD, xy)
-        r2 = evaluate(v2, traces, desc, THRESHOLD, xy)
+        r4 = evaluate(clf, traces, desc, THRESHOLD, xy)
         r1 = evaluate(v1, traces, desc, V1_THRESHOLD, xy)
-        results.append(r3)
-        before_after.append({"key": key, "set": desc, "n": r3["n"], "v1": _summary(r1), "v2": _summary(r2),
-                             "v3": _summary(r3), "rule_baseline": r3["rule_baseline"]})
+        results.append(r4)
+        before_after.append({"key": key, "set": desc, "n": r4["n"], "v1": _summary(r1), "v4": _summary(r4),
+                             "rule_baseline": r4["rule_baseline"]})
     report = {
-        "warning": "Test sets are SIMULATED traces only. These are not field accuracy figures. Training also has "
-                   f"{n_real} real no-crash windows; real_check.py measures the model on real rides.",
+        "warning": "Test sets are SIMULATED traces only. These are not field accuracy figures. No real recording is "
+                   "in training; real_check.py measures the model on real rides.",
         "version": VERSION,
         "threshold": THRESHOLD,
         "features": FEATURE_NAMES,
@@ -290,7 +256,7 @@ def main(out: Path = OUT) -> dict:
                   "max_depth_reached": int(max(e.tree_.max_depth for e in clf.estimators_)),
                   "node_budget": MAX_NODES},
         "training": {"seed": 1, "n_per_class": N_PER_CLASS,
-                     "real_no_crash_windows": n_real, "real_no_crash_source": str(REAL_NEGATIVES.relative_to(ROOT)), "roughness_range": list(TRAIN_ROUGHNESS),
+                     "real_no_crash_windows": 0, "roughness_range": list(TRAIN_ROUGHNESS),
                      "hard_negatives": list(HARD_NEGATIVES), "hard_negative_factor": HARD_NEGATIVE_FACTOR,
                      "n_traces": int(sum(round(N_PER_CLASS * (HARD_NEGATIVE_FACTOR if c in HARD_NEGATIVES else 1))
                                          for c in CLASSES))},
@@ -299,8 +265,8 @@ def main(out: Path = OUT) -> dict:
                              "recall_target": RECALL_TARGET, "confidence_z": CONFIDENCE_Z, "validation": check},
         "before_after": before_after,
         "loose_mount_ablation": loose_mount_ablation(clf),
-        "v2": {"description": "previous model: the same recipe on simulated traces only", "threshold": THRESHOLD,
-               "node_count": node_count(v2)},
+        "history": {"v2": "the same recipe as v4", "v3": "v2 plus 376 real no-crash windows from Indonesian "
+                    "motorcycle rides; removed in v4 because that dataset has no licence file"},
         "v1": {"description": "first model: roughness 0.05-0.25, 400 per class, 200 trees of depth 8",
                "threshold": V1_THRESHOLD, "node_count": node_count(v1)},
         "test_sets": [{"key": k, "set": d, **{a: (list(b) if isinstance(b, tuple) else b) for a, b in kw.items()}}
@@ -322,16 +288,16 @@ def _print(report: dict) -> None:
           f"validation recall {ch['recall_at_threshold']:.2%}, false alarms {ch['false_alarm_rate_at_threshold']:.2%}")
     if ch["picked_threshold"] != report["threshold"]:
         print("  NOTE: the validation re-pick differs from THRESHOLD in model.py; check the library versions")
-    print(f"  {'test set':<72} {'v3 caught':>9} {'v3 false':>9} {'v2 caught':>9} {'v2 false':>9} {'rule':>6}")
+    print(f"  {'test set':<72} {'v4 caught':>9} {'v4 false':>9} {'v1 caught':>9} {'v1 false':>9} {'rule':>6}")
     for b in report["before_after"]:
-        print(f"  {b['set']:<72} {b['v3']['recall']:>9.1%} {b['v3']['false_alarm_rate']:>9.1%} "
-              f"{b['v2']['recall']:>9.1%} {b['v2']['false_alarm_rate']:>9.1%} {b['rule_baseline']['recall']:>6.1%}")
+        print(f"  {b['set']:<72} {b['v4']['recall']:>9.1%} {b['v4']['false_alarm_rate']:>9.1%} "
+              f"{b['v1']['recall']:>9.1%} {b['v1']['false_alarm_rate']:>9.1%} {b['rule_baseline']['recall']:>6.1%}")
     ab = report["loose_mount_ablation"]["rows"]
     print("  loose mount, false alarms with one effect left out: " + ", ".join(
         f"{'none left out' if a['left_out'] is None else 'no ' + a['left_out']} {a['false_alarm_rate']:.1%}" for a in ab))
-    print("  false alarms on the hard non-crash events, v3 (v2):")
+    print("  false alarms on the hard non-crash events, v4 (v1):")
     for c in HARD_NEGATIVES:
-        cells = [f"{b['key']} {b['v3']['per_class'][c]:.1%} ({b['v2']['per_class'][c]:.1%})" for b in report["before_after"]]
+        cells = [f"{b['key']} {b['v4']['per_class'][c]:.1%} ({b['v1']['per_class'][c]:.1%})" for b in report["before_after"]]
         print(f"    {c:<19} " + ", ".join(cells))
 
 

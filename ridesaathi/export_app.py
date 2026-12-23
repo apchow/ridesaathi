@@ -120,30 +120,24 @@ def fast_threshold(path: Path = LATENCY_STUDY, delay_s: float = FAST_DELAY) -> f
     return DEFAULT_FAST_THRESHOLD
 
 
-def _fast_recipe(delay_s: float, n_per_class, seed: int, real_negatives: bool = True) -> dict:
+def _fast_recipe(delay_s: float, n_per_class, seed: int) -> dict:
     m = crash_model
-    n_real = len(m.load_real_negatives(prefix="fast_")[0]) if real_negatives else 0
     return {"delay_s": float(delay_s), "n_per_class": n_per_class or getattr(m, "N_PER_CLASS", None),
-            "real_no_crash_windows": n_real,
+            "real_no_crash_windows": 0,
             "seed": seed, "forest": dict(getattr(m, "FOREST", {})),
             "roughness": list(getattr(m, "TRAIN_ROUGHNESS", ())),
             "hard_negative_factor": getattr(m, "HARD_NEGATIVE_FACTOR", None)}
 
 
-def train_fast(delay_s: float = FAST_DELAY, n_per_class: int | None = None, seed: int = 1,
-               real_negatives: bool = True, exclude_sessions=(), traces=None):
+def train_fast(delay_s: float = FAST_DELAY, n_per_class: int | None = None, seed: int = 1, traces=None):
     """The fast-lane forest: model.py's recipe (fit_forest, seed 1) on make_training_set() traces featurised with
-    extract_at(trace, delay_s), plus (v3) the real no-crash windows as the fast lane sees them. With
-    real_negatives=False it is exactly the forest latency_study.run trains (simulated only)."""
+    extract_at(trace, delay_s), simulated only. It is exactly the forest latency_study.run trains."""
     if traces is None:
         traces = make_training_set() if n_per_class is None else make_training_set(n_per_class)
     X = np.stack([extract_at(t, delay_s) for t in traces])
     y = np.isin(np.array([t["label"] for t in traces]), list(CRASH_CLASSES)).astype(int)
-    if real_negatives and float(delay_s) == float(FAST_DELAY):
-        Xr, _ = crash_model.load_real_negatives(exclude_sessions, prefix="fast_")
-        X, y = np.vstack([X, Xr]), np.concatenate([y, np.zeros(len(Xr), dtype=y.dtype)])
     clf = fit_forest(X, y, seed=seed)
-    clf.ridesaathi_recipe = _fast_recipe(delay_s, n_per_class, seed, real_negatives and not exclude_sessions)
+    clf.ridesaathi_recipe = _fast_recipe(delay_s, n_per_class, seed)
     return single_threaded(clf)
 
 
@@ -213,9 +207,9 @@ def forest_to_json(clf, threshold: float = THRESHOLD, extra: dict | None = None,
             "p": [_num(pv) if lf else 0 for lf, pv in zip(leaf, p)],
         })
     return {
-        "note": note or ("Random forest (v3) trained on SIMULATED motion traces (ridesaathi.crash.simulate) plus real "
-                         "no-crash windows from Indonesian motorcycle rides (data/real/no_crash_windows_indonesia.csv). "
-                         "No real crash was in training; false alarms on real rides: outputs/real_data_check.json."),
+        "note": note or ("Random forest (v4) trained on SIMULATED motion traces only (ridesaathi.crash.simulate). "
+                         "No real recording was in training; false alarms on real rides: "
+                         "outputs/real_data_check.json."),
         "format": ("Per tree: f feature index (-2 at a leaf), t threshold (go left if float32(value) <= t), "
                    "l/r child index (-1 at a leaf), p crash probability at a leaf (0 elsewhere). "
                    "Forest probability = sum of leaf p over trees in order / n_trees."),
@@ -760,8 +754,7 @@ def export_fixtures(clf, fast_clf, t_fast: float, path: Path = FIXTURES) -> dict
 
 # ---- main ------------------------------------------------------------------------------------
 
-FAST_NOTE = ("Fast-lane forest, trained on SIMULATED motion traces plus real no-crash windows from Indonesian "
-             "motorcycle rides (data/real/no_crash_windows_indonesia.csv): it decides {d} s after the impact peak from the samples seen by then (post window {w0}-{w1} s). It only "
+FAST_NOTE = ("Fast-lane forest, trained on SIMULATED motion traces only: it decides {d} s after the impact peak from the samples seen by then (post window {w0}-{w1} s). It only "
              "starts the voice check early; the 4.5 s model (crash_model.json) still makes the SOS decision and "
              "withdraws the check if it disagrees. False early starts on real rides: outputs/real_data_check.json.")
 

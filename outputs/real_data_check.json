@@ -3,113 +3,19 @@
  "warning": "Real data, but small and not from India: one rider/bike in Malang (Indonesia), one motorbike in Poland, and car drives. No real two-wheeler crash was available, so crash recall on real data is NOT measured here.",
  "trigger_g": 2.5,
  "threshold": {
-  "v3": 0.3,
-  "v2": 0.3
+  "v4": 0.31
  },
  "fast_lane_threshold": {
-  "v3": 0.51,
-  "v2": 0.55
+  "v4": 0.55
  },
  "model": {
   "source": "outputs/crash_model.joblib",
-  "file_modified": "2026-12-22 21:16",
+  "file_modified": "2026-12-23 15:59",
   "matches_recipe_in_model_py": true
  },
  "counting": "false_alarms: the full model (4.5 s after the hit) would go on to the SOS countdown. early_starts: the fast lane (2.0 s) would start the voice check early; the full model withdraws it if it disagrees, but the rider still hears it. voice_checks_started: either of the two.",
  "models_compared": {
-  "v3": "current model (model.py v3: simulated + real Indonesian no-crash windows); Indonesian hits scored leave-one-session-out",
-  "v2": "previous model: same recipe, simulated training only"
- },
- "held_out_indonesia": {
-  "what": "Indonesian rides scored by a model that never saw that session (leave one session out; a session's four phones are held out together). Poland and the car drives are not in v3's training at all.",
-  "threshold": 0.3,
-  "fast_threshold": 0.51,
-  "by_session": [
-   {
-    "held_out_session": "12M0-1",
-    "hits": 72,
-    "real_windows_in_training": 304,
-    "false_alarms_v3_held_out": 1,
-    "early_starts_v3_held_out": 3,
-    "voice_checks_v3_held_out": 3,
-    "simulated_validation_crash_recall": 0.9953,
-    "false_alarms_v2": 6,
-    "voice_checks_v2": 12
-   },
-   {
-    "held_out_session": "12M0-2",
-    "hits": 119,
-    "real_windows_in_training": 257,
-    "false_alarms_v3_held_out": 2,
-    "early_starts_v3_held_out": 0,
-    "voice_checks_v3_held_out": 2,
-    "simulated_validation_crash_recall": 0.9947,
-    "false_alarms_v2": 6,
-    "voice_checks_v2": 15
-   },
-   {
-    "held_out_session": "12M5-1",
-    "hits": 90,
-    "real_windows_in_training": 286,
-    "false_alarms_v3_held_out": 0,
-    "early_starts_v3_held_out": 1,
-    "voice_checks_v3_held_out": 1,
-    "simulated_validation_crash_recall": 0.994,
-    "false_alarms_v2": 2,
-    "voice_checks_v2": 18
-   },
-   {
-    "held_out_session": "13M0-1",
-    "hits": 36,
-    "real_windows_in_training": 340,
-    "false_alarms_v3_held_out": 0,
-    "early_starts_v3_held_out": 0,
-    "voice_checks_v3_held_out": 0,
-    "simulated_validation_crash_recall": 0.9947,
-    "false_alarms_v2": 0,
-    "voice_checks_v2": 4
-   },
-   {
-    "held_out_session": "M5-3",
-    "hits": 27,
-    "real_windows_in_training": 349,
-    "false_alarms_v3_held_out": 0,
-    "early_starts_v3_held_out": 1,
-    "voice_checks_v3_held_out": 1,
-    "simulated_validation_crash_recall": 0.9947,
-    "false_alarms_v2": 2,
-    "voice_checks_v2": 6
-   },
-   {
-    "held_out_session": "M5-4",
-    "hits": 18,
-    "real_windows_in_training": 358,
-    "false_alarms_v3_held_out": 0,
-    "early_starts_v3_held_out": 0,
-    "voice_checks_v3_held_out": 0,
-    "simulated_validation_crash_recall": 0.9947,
-    "false_alarms_v2": 3,
-    "voice_checks_v2": 5
-   },
-   {
-    "held_out_session": "human",
-    "hits": 14,
-    "real_windows_in_training": 362,
-    "false_alarms_v3_held_out": 0,
-    "early_starts_v3_held_out": 0,
-    "voice_checks_v3_held_out": 0,
-    "simulated_validation_crash_recall": 0.994,
-    "false_alarms_v2": 2,
-    "voice_checks_v2": 9
-   }
-  ],
-  "total_hits": 376,
-  "total_false_alarms_v3_held_out": 3,
-  "total_early_starts_v3_held_out": 5,
-  "total_voice_checks_v3_held_out": 7,
-  "total_false_alarms_v2": 21,
-  "total_voice_checks_v2": 69,
-  "caveat": "One rider, one city, one bike. Recall is measured on SIMULATED crashes only: no real two-wheeler crash recording was available."
+  "v4": "current model (model.py v4: simulated training only; none of these rides is in training)"
  },
  "pipeline": "our CSV format -> load_csv.load (100 Hz) -> classify_csv.events (8 s window per hit above 2.5 g, hits within 5 s merged) -> model probability; rule baseline from model.rule_baseline",
  "licensed_only": false,
@@ -127,7 +33,7 @@
    "commit": "137ba278752ceec6948d90de3e710343aa21e028",
    "files": 39,
    "bytes_downloaded_this_run": 0,
-   "seconds": 17.8
+   "seconds": 12.2
   },
   {
    "id": "witulska",
@@ -142,7 +48,7 @@
    "commit": "26ffb0ab0f146ce2b7f303e29f094830853574f6",
    "files": 6,
    "bytes_downloaded_this_run": 0,
-   "seconds": 3.2
+   "seconds": 2.7
   },
   {
    "id": "warstad11",
@@ -157,7 +63,7 @@
    "commit": "4e6c793c9c724affb879e5fca63373a4579ba76f",
    "files": 7,
    "bytes_downloaded_this_run": 0,
-   "seconds": 2.5
+   "seconds": 1.8
   },
   {
    "id": "comma2k19",
@@ -172,7 +78,7 @@
    "commit": "4c7f1a6e1957745beadc1def0e7225f559b09a2a",
    "files": 6,
    "bytes_downloaded_this_run": 0,
-   "seconds": 0.1
+   "seconds": 0.0
   },
   {
    "id": "jair_jr",
@@ -251,36 +157,32 @@
    "km_note": null,
    "hits_above_2p5g": 119,
    "hits_per_hour": 107.99,
-   "false_alarms": 1,
-   "false_alarms_per_hour": 0.907,
+   "false_alarms": 4,
+   "false_alarms_per_hour": 3.63,
    "false_alarms_per_hour_ci95": [
-    0.023,
-    5.056
-   ],
-   "false_alarms_per_100km": 4.19,
-   "false_alarms_per_100km_ci95": [
-    0.106,
-    23.361
-   ],
-   "share_of_hits_flagged": 0.0084,
-   "share_of_hits_flagged_ci95": [
-    0.001,
-    0.046
-   ],
-   "max_crash_prob": 0.3536,
-   "false_alarms_while_phone_handled": 0,
-   "rule_baseline_alarms": 0,
-   "early_starts": 3,
-   "voice_checks_started": 4,
-   "voice_checks_per_hour": 3.63,
-   "voice_checks_per_hour_ci95": [
     0.989,
     9.294
    ],
-   "false_alarms_v2": 4,
-   "false_alarms_per_hour_v2": 3.63,
-   "voice_checks_started_v2": 14,
-   "voice_checks_per_hour_v2": 12.704
+   "false_alarms_per_100km": 16.77,
+   "false_alarms_per_100km_ci95": [
+    4.57,
+    42.942
+   ],
+   "share_of_hits_flagged": 0.0336,
+   "share_of_hits_flagged_ci95": [
+    0.013,
+    0.083
+   ],
+   "max_crash_prob": 0.387,
+   "false_alarms_while_phone_handled": 0,
+   "rule_baseline_alarms": 0,
+   "early_starts": 13,
+   "voice_checks_started": 14,
+   "voice_checks_per_hour": 12.704,
+   "voice_checks_per_hour_ci95": [
+    6.945,
+    21.315
+   ]
   },
   {
    "group": "Two-wheeler, phone in the rider's shirt pocket (Indonesia)",
@@ -290,36 +192,32 @@
    "km_note": null,
    "hits_above_2p5g": 51,
    "hits_per_hour": 42.75,
-   "false_alarms": 0,
-   "false_alarms_per_hour": 0.0,
+   "false_alarms": 3,
+   "false_alarms_per_hour": 2.515,
    "false_alarms_per_hour_ci95": [
-    0.0,
-    3.092
+    0.519,
+    7.35
    ],
-   "false_alarms_per_100km": 0.0,
+   "false_alarms_per_100km": 13.9,
    "false_alarms_per_100km_ci95": [
-    0.0,
-    17.086
+    2.866,
+    40.608
    ],
-   "share_of_hits_flagged": 0.0,
+   "share_of_hits_flagged": 0.0588,
    "share_of_hits_flagged_ci95": [
-    0.0,
-    0.07
+    0.02,
+    0.159
    ],
-   "max_crash_prob": 0.2771,
-   "false_alarms_while_phone_handled": 0,
+   "max_crash_prob": 0.399,
+   "false_alarms_while_phone_handled": 3,
    "rule_baseline_alarms": 0,
-   "early_starts": 0,
-   "voice_checks_started": 0,
-   "voice_checks_per_hour": 0.0,
+   "early_starts": 7,
+   "voice_checks_started": 8,
+   "voice_checks_per_hour": 6.706,
    "voice_checks_per_hour_ci95": [
-    0.0,
-    3.092
-   ],
-   "false_alarms_v2": 4,
-   "false_alarms_per_hour_v2": 3.353,
-   "voice_checks_started_v2": 8,
-   "voice_checks_per_hour_v2": 6.706
+    2.895,
+    13.214
+   ]
   },
   {
    "group": "Two-wheeler, phone placement not stated (Indonesia)",
@@ -329,36 +227,32 @@
    "km_note": null,
    "hits_above_2p5g": 192,
    "hits_per_hour": 82.37,
-   "false_alarms": 2,
-   "false_alarms_per_hour": 0.858,
+   "false_alarms": 10,
+   "false_alarms_per_hour": 4.29,
    "false_alarms_per_hour_ci95": [
-    0.104,
-    3.099
+    2.057,
+    7.889
    ],
-   "false_alarms_per_100km": 4.15,
+   "false_alarms_per_100km": 20.77,
    "false_alarms_per_100km_ci95": [
-    0.503,
-    15.005
+    9.959,
+    38.194
    ],
-   "share_of_hits_flagged": 0.0104,
+   "share_of_hits_flagged": 0.0521,
    "share_of_hits_flagged_ci95": [
-    0.003,
-    0.037
+    0.029,
+    0.093
    ],
-   "max_crash_prob": 0.6228,
-   "false_alarms_while_phone_handled": 0,
+   "max_crash_prob": 0.618,
+   "false_alarms_while_phone_handled": 1,
    "rule_baseline_alarms": 0,
-   "early_starts": 2,
-   "voice_checks_started": 3,
-   "voice_checks_per_hour": 1.287,
+   "early_starts": 38,
+   "voice_checks_started": 38,
+   "voice_checks_per_hour": 16.302,
    "voice_checks_per_hour_ci95": [
-    0.265,
-    3.761
-   ],
-   "false_alarms_v2": 11,
-   "false_alarms_per_hour_v2": 4.719,
-   "voice_checks_started_v2": 38,
-   "voice_checks_per_hour_v2": 16.302
+    11.536,
+    22.376
+   ]
   },
   {
    "group": "Two-wheeler, motorbike on asphalt and cobblestone (Poland)",
@@ -368,36 +262,32 @@
    "km_note": null,
    "hits_above_2p5g": 46,
    "hits_per_hour": 306.67,
-   "false_alarms": 9,
-   "false_alarms_per_hour": 60.0,
+   "false_alarms": 12,
+   "false_alarms_per_hour": 80.0,
    "false_alarms_per_hour_ci95": [
-    27.436,
-    113.899
+    41.337,
+    139.744
    ],
-   "false_alarms_per_100km": 128.02,
+   "false_alarms_per_100km": 170.7,
    "false_alarms_per_100km_ci95": [
-    58.54,
-    243.027
+    88.202,
+    298.173
    ],
-   "share_of_hits_flagged": 0.1957,
+   "share_of_hits_flagged": 0.2609,
    "share_of_hits_flagged_ci95": [
-    0.107,
-    0.332
+    0.156,
+    0.403
    ],
-   "max_crash_prob": 0.362,
+   "max_crash_prob": 0.409,
    "false_alarms_while_phone_handled": 0,
    "rule_baseline_alarms": 0,
    "early_starts": 18,
-   "voice_checks_started": 18,
-   "voice_checks_per_hour": 120.0,
+   "voice_checks_started": 20,
+   "voice_checks_per_hour": 133.333,
    "voice_checks_per_hour_ci95": [
-    71.12,
-    189.652
-   ],
-   "false_alarms_v2": 12,
-   "false_alarms_per_hour_v2": 80.0,
-   "voice_checks_started_v2": 20,
-   "voice_checks_per_hour_v2": 133.333
+    81.443,
+    205.923
+   ]
   },
   {
    "group": "Car, phone on the windshield (USA, Brazil, Poland)",
@@ -420,7 +310,7 @@
     0.0,
     0.793
    ],
-   "max_crash_prob": 0.025,
+   "max_crash_prob": 0.031,
    "false_alarms_while_phone_handled": 0,
    "rule_baseline_alarms": 0,
    "early_starts": 0,
@@ -429,11 +319,7 @@
    "voice_checks_per_hour_ci95": [
     0.0,
     1.983
-   ],
-   "false_alarms_v2": 0,
-   "false_alarms_per_hour_v2": 0.0,
-   "voice_checks_started_v2": 0,
-   "voice_checks_per_hour_v2": 0.0
+   ]
   },
   {
    "group": "ALL REAL RIDING AND DRIVING (above, with gyroscope)",
@@ -443,36 +329,32 @@
    "km_note": "distance known for 4.79 of 6.64 h",
    "hits_above_2p5g": 409,
    "hits_per_hour": 61.63,
-   "false_alarms": 12,
-   "false_alarms_per_hour": 1.808,
+   "false_alarms": 29,
+   "false_alarms_per_hour": 4.37,
    "false_alarms_per_hour_ci95": [
-    0.934,
-    3.158
+    2.926,
+    6.276
    ],
-   "false_alarms_per_100km": 11.81,
+   "false_alarms_per_100km": 28.54,
    "false_alarms_per_100km_ci95": [
-    6.102,
-    20.627
+    19.112,
+    40.985
    ],
-   "share_of_hits_flagged": 0.0293,
+   "share_of_hits_flagged": 0.0709,
    "share_of_hits_flagged_ci95": [
-    0.017,
-    0.051
+    0.05,
+    0.1
    ],
-   "max_crash_prob": 0.6228,
-   "false_alarms_while_phone_handled": 0,
+   "max_crash_prob": 0.618,
+   "false_alarms_while_phone_handled": 4,
    "rule_baseline_alarms": 0,
-   "early_starts": 23,
-   "voice_checks_started": 25,
-   "voice_checks_per_hour": 3.767,
+   "early_starts": 76,
+   "voice_checks_started": 80,
+   "voice_checks_per_hour": 12.054,
    "voice_checks_per_hour_ci95": [
-    2.438,
-    5.561
-   ],
-   "false_alarms_v2": 31,
-   "false_alarms_per_hour_v2": 4.671,
-   "voice_checks_started_v2": 80,
-   "voice_checks_per_hour_v2": 12.054
+    9.558,
+    15.003
+   ]
   },
   {
    "group": "ALL TWO-WHEELER RIDING (with gyroscope)",
@@ -482,36 +364,32 @@
    "km_note": null,
    "hits_above_2p5g": 408,
    "hits_per_hour": 85.43,
-   "false_alarms": 12,
-   "false_alarms_per_hour": 2.513,
+   "false_alarms": 29,
+   "false_alarms_per_hour": 6.072,
    "false_alarms_per_hour_ci95": [
-    1.298,
-    4.389
+    4.067,
+    8.721
    ],
-   "false_alarms_per_100km": 11.93,
+   "false_alarms_per_100km": 28.82,
    "false_alarms_per_100km_ci95": [
-    6.162,
-    20.832
+    19.302,
+    41.392
    ],
-   "share_of_hits_flagged": 0.0294,
+   "share_of_hits_flagged": 0.0711,
    "share_of_hits_flagged_ci95": [
-    0.017,
-    0.051
+    0.05,
+    0.1
    ],
-   "max_crash_prob": 0.6228,
-   "false_alarms_while_phone_handled": 0,
+   "max_crash_prob": 0.618,
+   "false_alarms_while_phone_handled": 4,
    "rule_baseline_alarms": 0,
-   "early_starts": 23,
-   "voice_checks_started": 25,
-   "voice_checks_per_hour": 5.235,
+   "early_starts": 76,
+   "voice_checks_started": 80,
+   "voice_checks_per_hour": 16.751,
    "voice_checks_per_hour_ci95": [
-    3.388,
-    7.727
-   ],
-   "false_alarms_v2": 31,
-   "false_alarms_per_hour_v2": 6.491,
-   "voice_checks_started_v2": 80,
-   "voice_checks_per_hour_v2": 16.751
+    13.282,
+    20.848
+   ]
   },
   {
    "group": "Not riding: walking with the phone (Indonesia)",
@@ -521,33 +399,29 @@
    "km_note": null,
    "hits_above_2p5g": 14,
    "hits_per_hour": 101.08,
-   "false_alarms": 0,
-   "false_alarms_per_hour": 0.0,
+   "false_alarms": 2,
+   "false_alarms_per_hour": 14.44,
    "false_alarms_per_hour_ci95": [
-    0.0,
-    26.635
+    1.749,
+    52.164
    ],
    "false_alarms_per_100km": null,
    "false_alarms_per_100km_ci95": null,
-   "share_of_hits_flagged": 0.0,
+   "share_of_hits_flagged": 0.1429,
    "share_of_hits_flagged_ci95": [
-    0.0,
-    0.215
+    0.04,
+    0.399
    ],
-   "max_crash_prob": 0.1246,
-   "false_alarms_while_phone_handled": 0,
+   "max_crash_prob": 0.328,
+   "false_alarms_while_phone_handled": 2,
    "rule_baseline_alarms": 0,
-   "early_starts": 0,
-   "voice_checks_started": 0,
-   "voice_checks_per_hour": 0.0,
+   "early_starts": 9,
+   "voice_checks_started": 9,
+   "voice_checks_per_hour": 64.982,
    "voice_checks_per_hour_ci95": [
-    0.0,
-    26.635
-   ],
-   "false_alarms_v2": 2,
-   "false_alarms_per_hour_v2": 14.44,
-   "voice_checks_started_v2": 9,
-   "voice_checks_per_hour_v2": 64.982
+    29.714,
+    123.356
+   ]
   },
   {
    "group": "Recordings without a gyroscope (gyro set to 0; not counted above)",
@@ -570,20 +444,16 @@
     0.024,
     0.268
    ],
-   "max_crash_prob": 0.389,
+   "max_crash_prob": 0.357,
    "false_alarms_while_phone_handled": 0,
    "rule_baseline_alarms": 3,
-   "early_starts": 9,
-   "voice_checks_started": 10,
-   "voice_checks_per_hour": 62.228,
+   "early_starts": 10,
+   "voice_checks_started": 11,
+   "voice_checks_per_hour": 68.451,
    "voice_checks_per_hour_ci95": [
-    29.841,
-    114.439
-   ],
-   "false_alarms_v2": 3,
-   "false_alarms_per_hour_v2": 18.668,
-   "voice_checks_started_v2": 11,
-   "voice_checks_per_hour_v2": 68.451
+    34.17,
+    122.477
+   ]
   }
  ],
  "threshold_sweep_info_only": {
@@ -591,58 +461,65 @@
   "rows": [
    {
     "threshold": 0.2,
-    "real_two_wheeler_false_alarms": 33,
-    "real_two_wheeler_false_alarms_per_hour": 6.91,
-    "simulated_validation_crash_recall": 0.9967,
-    "simulated_validation_false_alarm_rate": 0.0097
+    "real_two_wheeler_false_alarms": 92,
+    "real_two_wheeler_false_alarms_per_hour": 19.26,
+    "simulated_validation_crash_recall": 0.9973,
+    "simulated_validation_false_alarm_rate": 0.0103
    },
    {
     "threshold": 0.25,
-    "real_two_wheeler_false_alarms": 22,
-    "real_two_wheeler_false_alarms_per_hour": 4.61,
-    "simulated_validation_crash_recall": 0.9953,
-    "simulated_validation_false_alarm_rate": 0.0069
+    "real_two_wheeler_false_alarms": 62,
+    "real_two_wheeler_false_alarms_per_hour": 12.98,
+    "simulated_validation_crash_recall": 0.9947,
+    "simulated_validation_false_alarm_rate": 0.0063
    },
    {
     "threshold": 0.3,
-    "real_two_wheeler_false_alarms": 12,
-    "real_two_wheeler_false_alarms_per_hour": 2.51,
+    "real_two_wheeler_false_alarms": 31,
+    "real_two_wheeler_false_alarms_per_hour": 6.49,
     "simulated_validation_crash_recall": 0.9947,
-    "simulated_validation_false_alarm_rate": 0.0034
+    "simulated_validation_false_alarm_rate": 0.0037
+   },
+   {
+    "threshold": 0.31,
+    "real_two_wheeler_false_alarms": 29,
+    "real_two_wheeler_false_alarms_per_hour": 6.07,
+    "simulated_validation_crash_recall": 0.9947,
+    "simulated_validation_false_alarm_rate": 0.0031
    },
    {
     "threshold": 0.35,
-    "real_two_wheeler_false_alarms": 3,
-    "real_two_wheeler_false_alarms_per_hour": 0.63,
-    "simulated_validation_crash_recall": 0.9933,
-    "simulated_validation_false_alarm_rate": 0.0023
+    "real_two_wheeler_false_alarms": 14,
+    "real_two_wheeler_false_alarms_per_hour": 2.93,
+    "simulated_validation_crash_recall": 0.994,
+    "simulated_validation_false_alarm_rate": 0.0029
    },
    {
     "threshold": 0.4,
-    "real_two_wheeler_false_alarms": 1,
-    "real_two_wheeler_false_alarms_per_hour": 0.21,
+    "real_two_wheeler_false_alarms": 3,
+    "real_two_wheeler_false_alarms_per_hour": 0.63,
     "simulated_validation_crash_recall": 0.992,
-    "simulated_validation_false_alarm_rate": 0.0011
+    "simulated_validation_false_alarm_rate": 0.0009
    },
    {
     "threshold": 0.45,
     "real_two_wheeler_false_alarms": 1,
     "real_two_wheeler_false_alarms_per_hour": 0.21,
-    "simulated_validation_crash_recall": 0.9913,
+    "simulated_validation_crash_recall": 0.99,
     "simulated_validation_false_alarm_rate": 0.0009
    },
    {
     "threshold": 0.5,
     "real_two_wheeler_false_alarms": 1,
     "real_two_wheeler_false_alarms_per_hour": 0.21,
-    "simulated_validation_crash_recall": 0.9893,
+    "simulated_validation_crash_recall": 0.9887,
     "simulated_validation_false_alarm_rate": 0.0006
    },
    {
     "threshold": 0.6,
     "real_two_wheeler_false_alarms": 1,
     "real_two_wheeler_false_alarms_per_hour": 0.21,
-    "simulated_validation_crash_recall": 0.9847,
+    "simulated_validation_crash_recall": 0.984,
     "simulated_validation_false_alarm_rate": 0.0003
    },
    {
@@ -658,25 +535,25 @@
   {
    "label": "rough surface",
    "hits": 141,
-   "false_alarms": 0,
+   "false_alarms": 2,
    "rule_baseline_alarms": 0
   },
   {
    "label": "pothole",
    "hits": 107,
-   "false_alarms": 2,
+   "false_alarms": 9,
    "rule_baseline_alarms": 0
   },
   {
    "label": "speed bump",
    "hits": 83,
-   "false_alarms": 0,
+   "false_alarms": 1,
    "rule_baseline_alarms": 0
   },
   {
    "label": "human movement",
    "hits": 32,
-   "false_alarms": 0,
+   "false_alarms": 6,
    "rule_baseline_alarms": 0
   },
   {
@@ -720,7 +597,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 6.2
   },
   {
@@ -750,7 +626,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.52
   },
   {
@@ -778,7 +653,6 @@
    "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 4.69
   },
   {
@@ -806,7 +680,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 1.15
   },
   {
@@ -834,7 +707,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 5.65
   },
   {
@@ -862,7 +734,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.54
   },
   {
@@ -887,10 +758,9 @@
    "n_segments": 3,
    "max_acc_g": 3.02,
    "n_hits": 3,
-   "n_false_alarms": 1,
+   "n_false_alarms": 2,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 2,
    "gps_track_km": 8.77
   },
   {
@@ -918,7 +788,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.3
   },
   {
@@ -943,12 +812,11 @@
    "n_segments": 1,
    "max_acc_g": 3.51,
    "n_hits": 36,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 2.86
   },
   {
@@ -973,10 +841,9 @@
    "n_segments": 1,
    "max_acc_g": 5.16,
    "n_hits": 30,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 2.91
   },
   {
@@ -1004,7 +871,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.89
   },
   {
@@ -1032,7 +898,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.91
   },
   {
@@ -1062,7 +927,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 3.51
   },
   {
@@ -1092,7 +956,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 1.81
   },
   {
@@ -1120,7 +983,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 4.07
   },
   {
@@ -1148,7 +1010,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 1.27
   },
   {
@@ -1176,7 +1037,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 3.36
   },
   {
@@ -1204,7 +1064,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 1.95
   },
   {
@@ -1232,7 +1091,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 5.34
   },
   {
@@ -1257,12 +1115,11 @@
    "n_segments": 1,
    "max_acc_g": 3.51,
    "n_hits": 8,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 0.56
   },
   {
@@ -1287,10 +1144,9 @@
    "n_segments": 1,
    "max_acc_g": 5.66,
    "n_hits": 9,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 0.55
   },
   {
@@ -1318,7 +1174,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 0.56
   },
   {
@@ -1343,12 +1198,11 @@
    "n_segments": 1,
    "max_acc_g": 3.46,
    "n_hits": 7,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 2,
    "gps_track_km": 0.54
   },
   {
@@ -1376,7 +1230,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 0.55
   },
   {
@@ -1401,10 +1254,9 @@
    "n_segments": 1,
    "max_acc_g": 3.89,
    "n_hits": 7,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 0.51
   },
   {
@@ -1434,7 +1286,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 0.01
   },
   {
@@ -1459,10 +1310,9 @@
    "n_segments": 1,
    "max_acc_g": 3.51,
    "n_hits": 7,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 0.03
   },
   {
@@ -1487,10 +1337,9 @@
    "n_segments": 1,
    "max_acc_g": 4.68,
    "n_hits": 6,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 0.02
   },
   {
@@ -1515,12 +1364,11 @@
    "n_segments": 1,
    "max_acc_g": 3.51,
    "n_hits": 46,
-   "n_false_alarms": 1,
+   "n_false_alarms": 3,
    "n_rule_alarms": 0,
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 3,
    "gps_track_km": 3.3
   },
   {
@@ -1548,7 +1396,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 4.45
   },
   {
@@ -1573,10 +1420,9 @@
    "n_segments": 1,
    "max_acc_g": 5.5,
    "n_hits": 5,
-   "n_false_alarms": 0,
+   "n_false_alarms": 2,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 3,
    "gps_track_km": 2.95
   },
   {
@@ -1604,7 +1450,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 3.31
   },
   {
@@ -1629,12 +1474,11 @@
    "n_segments": 1,
    "max_acc_g": 3.47,
    "n_hits": 14,
-   "n_false_alarms": 0,
+   "n_false_alarms": 2,
    "n_rule_alarms": 0,
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 2,
    "gps_track_km": 4.49
   },
   {
@@ -1664,7 +1508,6 @@
    "notes": [
     "this phone's accelerometer clips at +-2 g per axis (|acc| never above 3.46 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 3.15
   },
   {
@@ -1689,10 +1532,9 @@
    "n_segments": 7,
    "max_acc_g": 4.35,
    "n_hits": 10,
-   "n_false_alarms": 0,
+   "n_false_alarms": 1,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 1,
    "gps_track_km": 4.65
   },
   {
@@ -1720,7 +1562,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 2.13
   },
   {
@@ -1748,7 +1589,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 4.62
   },
   {
@@ -1776,7 +1616,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 3.31
   },
   {
@@ -1804,7 +1643,6 @@
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
    "notes": [],
-   "n_false_alarms_v2": 0,
    "gps_track_km": 5.33
   },
   {
@@ -1829,10 +1667,9 @@
    "n_segments": 1,
    "max_acc_g": 5.4,
    "n_hits": 24,
-   "n_false_alarms": 2,
+   "n_false_alarms": 4,
    "n_rule_alarms": 0,
-   "notes": [],
-   "n_false_alarms_v2": 4
+   "notes": []
   },
   {
    "dataset": "witulska",
@@ -1860,8 +1697,7 @@
    "n_rule_alarms": 3,
    "notes": [
     "no gyroscope in this recording: gyro set to 0 (not like a real phone); kept out of the headline totals"
-   ],
-   "n_false_alarms_v2": 3
+   ]
   },
   {
    "dataset": "witulska",
@@ -1885,10 +1721,9 @@
    "n_segments": 1,
    "max_acc_g": 5.4,
    "n_hits": 22,
-   "n_false_alarms": 7,
+   "n_false_alarms": 8,
    "n_rule_alarms": 0,
-   "notes": [],
-   "n_false_alarms_v2": 8
+   "notes": []
   },
   {
    "dataset": "witulska",
@@ -1916,8 +1751,7 @@
    "n_rule_alarms": 0,
    "notes": [
     "no gyroscope in this recording: gyro set to 0 (not like a real phone); kept out of the headline totals"
-   ],
-   "n_false_alarms_v2": 0
+   ]
   },
   {
    "dataset": "witulska",
@@ -1943,8 +1777,7 @@
    "n_hits": 0,
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
-   "notes": [],
-   "n_false_alarms_v2": 0
+   "notes": []
   },
   {
    "dataset": "warstad11",
@@ -1973,7 +1806,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (0.992 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.98,
    "max_user_acc_g": 0.99,
    "peak_with_gravity_g": [
@@ -2008,7 +1840,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (0.892 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.96,
    "max_user_acc_g": 0.89,
    "peak_with_gravity_g": [
@@ -2043,7 +1874,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (0.746 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.95,
    "max_user_acc_g": 0.75,
    "peak_with_gravity_g": [
@@ -2078,7 +1908,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (0.505 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.95,
    "max_user_acc_g": 0.51,
    "peak_with_gravity_g": [
@@ -2113,7 +1942,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (0.594 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.98,
    "max_user_acc_g": 0.59,
    "peak_with_gravity_g": [
@@ -2148,7 +1976,6 @@
    "notes": [
     "gravity added back along the gyro turn axis, worst-case sign; |acc| <= 1 g + max user acceleration (2.141 g)"
    ],
-   "n_false_alarms_v2": 0,
    "gravity_axis_variance_share": 0.94,
    "max_user_acc_g": 2.14,
    "peak_with_gravity_g": [
@@ -2180,8 +2007,7 @@
    "n_hits": 0,
    "n_false_alarms": 0,
    "n_rule_alarms": 0,
-   "notes": [],
-   "n_false_alarms_v2": 0
+   "notes": []
   },
   {
    "dataset": "jair_jr",
@@ -2209,8 +2035,7 @@
    "n_rule_alarms": 0,
    "notes": [
     "earth-frame data: the tilt-change feature is ~0 by construction"
-   ],
-   "n_false_alarms_v2": 0
+   ]
   },
   {
    "dataset": "jair_jr",
@@ -2238,8 +2063,7 @@
    "n_rule_alarms": 0,
    "notes": [
     "earth-frame data: the tilt-change feature is ~0 by construction"
-   ],
-   "n_false_alarms_v2": 0
+   ]
   },
   {
    "dataset": "jair_jr",
@@ -2267,8 +2091,7 @@
    "n_rule_alarms": 0,
    "notes": [
     "earth-frame data: the tilt-change feature is ~0 by construction"
-   ],
-   "n_false_alarms_v2": 0
+   ]
   },
   {
    "dataset": "jair_jr",
@@ -2296,8 +2119,7 @@
    "n_rule_alarms": 0,
    "notes": [
     "earth-frame data: the tilt-change feature is ~0 by construction"
-   ],
-   "n_false_alarms_v2": 0
+   ]
   }
  ],
  "false_alarms": [
@@ -2307,7 +2129,7 @@
    "segment": 2,
    "t_s": 187.99,
    "peak_g": 3.76,
-   "crash_prob": 0.3536,
+   "crash_prob": 0.374,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2322,23 +2144,15 @@
     "max_jerk_g_per_s": 198.211
    },
    "max_sample_gap_in_window_s": 0.421,
-   "crash_prob_v2": 0.374,
-   "false_alarm_v2": true,
    "label": "pothole",
    "labels_within_1s": [
     "flat road",
     "pothole",
     "rough surface"
    ],
-   "fast_prob": 0.2203,
-   "early_start": false,
-   "fast_prob_v2": 0.5664,
-   "early_start_v2": true,
-   "crash_prob_in_training": 0.207,
-   "fast_prob_in_training": 0.1346,
-   "scored_by": "v3 recipe without session 12M0-2",
-   "voice_check": true,
-   "voice_check_v2": true
+   "fast_prob": 0.5664,
+   "early_start": true,
+   "voice_check": true
   },
   {
    "dataset": "budidarma_moto",
@@ -2346,7 +2160,7 @@
    "segment": 0,
    "t_s": 6.75,
    "peak_g": 2.78,
-   "crash_prob": 0.6228,
+   "crash_prob": 0.618,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2361,22 +2175,347 @@
     "max_jerk_g_per_s": 91.05
    },
    "max_sample_gap_in_window_s": 0.88,
-   "crash_prob_v2": 0.618,
-   "false_alarm_v2": true,
    "label": "flat road",
    "labels_within_1s": [
     "flat road",
     "human movement"
    ],
-   "fast_prob": 0.5044,
+   "fast_prob": 0.6986,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-2 e motorola part1",
+   "segment": 1,
+   "t_s": 492.02,
+   "peak_g": 2.93,
+   "crash_prob": 0.315,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 2.928,
+    "peak_gyro_dps": 316.428,
+    "time_above_2p5g_s": 0.03,
+    "orientation_change_deg": 41.662,
+    "post_acc_std_g": 0.043,
+    "post_gyro_mean_dps": 9.992,
+    "speed_before_kmh": 10.353,
+    "speed_after_kmh": 9.131,
+    "max_jerk_g_per_s": 60.2
+   },
+   "max_sample_gap_in_window_s": 0.871,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.6109,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M5-1 a zen2",
+   "segment": 0,
+   "t_s": 187.49,
+   "peak_g": 2.61,
+   "crash_prob": 0.327,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.392,
+    "peak_gyro_dps": 286.011,
+    "time_above_2p5g_s": 0.05,
+    "orientation_change_deg": 22.849,
+    "post_acc_std_g": 0.225,
+    "post_gyro_mean_dps": 18.503,
+    "speed_before_kmh": 15.853,
+    "speed_after_kmh": 17.709,
+    "max_jerk_g_per_s": 183.669
+   },
+   "max_sample_gap_in_window_s": 0.031,
+   "label": "rough surface",
+   "labels_within_1s": [
+    "flat road",
+    "rough surface"
+   ],
+   "fast_prob": 0.7094,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M5-1 b samsung a30",
+   "segment": 0,
+   "t_s": 100.76,
+   "peak_g": 3.33,
+   "crash_prob": 0.387,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.073,
+    "peak_gyro_dps": 335.961,
+    "time_above_2p5g_s": 0.06,
+    "orientation_change_deg": 18.177,
+    "post_acc_std_g": 0.135,
+    "post_gyro_mean_dps": 15.469,
+    "speed_before_kmh": 15.473,
+    "speed_after_kmh": 10.385,
+    "max_jerk_g_per_s": 150.038
+   },
+   "max_sample_gap_in_window_s": 0.051,
+   "label": "pothole",
+   "labels_within_1s": [
+    "flat road",
+    "pothole"
+   ],
+   "fast_prob": 0.6921,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "M5-3 a pelan gak ngerem zen2",
+   "segment": 0,
+   "t_s": 70.72,
+   "peak_g": 3.26,
+   "crash_prob": 0.347,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.257,
+    "peak_gyro_dps": 542.307,
+    "time_above_2p5g_s": 0.14,
+    "orientation_change_deg": 0.871,
+    "post_acc_std_g": 0.41,
+    "post_gyro_mean_dps": 21.006,
+    "speed_before_kmh": 10.622,
+    "speed_after_kmh": 13.842,
+    "max_jerk_g_per_s": 288.825
+   },
+   "max_sample_gap_in_window_s": 0.035,
+   "label": "pothole",
+   "labels_within_1s": [
+    "flat road",
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.8445,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "M5-3 b pelan gak ngerem samsung",
+   "segment": 0,
+   "t_s": 94.45,
+   "peak_g": 3.2,
+   "crash_prob": 0.333,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.003,
+    "peak_gyro_dps": 197.445,
+    "time_above_2p5g_s": 0.14,
+    "orientation_change_deg": 30.653,
+    "post_acc_std_g": 0.546,
+    "post_gyro_mean_dps": 49.955,
+    "speed_before_kmh": 22.963,
+    "speed_after_kmh": 24.023,
+    "max_jerk_g_per_s": 191.914
+   },
+   "max_sample_gap_in_window_s": 0.711,
+   "label": "speed bump",
+   "labels_within_1s": [
+    "flat road",
+    "speed bump"
+   ],
+   "fast_prob": 0.3179,
    "early_start": false,
-   "fast_prob_v2": 0.6986,
-   "early_start_v2": true,
-   "crash_prob_in_training": 0.442,
-   "fast_prob_in_training": 0.4301,
-   "scored_by": "v3 recipe without session 12M0-2",
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "M5-4 a ngebut gak ngerem zen2",
+   "segment": 0,
+   "t_s": 30.35,
+   "peak_g": 3.23,
+   "crash_prob": 0.319,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.235,
+    "peak_gyro_dps": 321.376,
+    "time_above_2p5g_s": 0.12,
+    "orientation_change_deg": 3.499,
+    "post_acc_std_g": 0.444,
+    "post_gyro_mean_dps": 31.712,
+    "speed_before_kmh": 28.934,
+    "speed_after_kmh": 23.725,
+    "max_jerk_g_per_s": 219.468
+   },
+   "max_sample_gap_in_window_s": 0.045,
+   "label": "pothole",
+   "labels_within_1s": [
+    "flat road",
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.6808,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "M5-4 d ngebut gak ngerem motorolla",
+   "segment": 0,
+   "t_s": 3.46,
+   "peak_g": 2.91,
+   "crash_prob": 0.311,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 2.908,
+    "peak_gyro_dps": 344.003,
+    "time_above_2p5g_s": 0.01,
+    "orientation_change_deg": 70.133,
+    "post_acc_std_g": 0.106,
+    "post_gyro_mean_dps": 18.018,
+    "speed_before_kmh": 0.738,
+    "speed_after_kmh": 1.266,
+    "max_jerk_g_per_s": 84.247
+   },
+   "max_sample_gap_in_window_s": 0.057,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.523,
+   "early_start": false,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "human movement_motorola",
+   "segment": 0,
+   "t_s": 49.63,
+   "peak_g": 2.75,
+   "crash_prob": 0.328,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 2.752,
+    "peak_gyro_dps": 540.953,
+    "time_above_2p5g_s": 0.04,
+    "orientation_change_deg": 35.119,
+    "post_acc_std_g": 0.383,
+    "post_gyro_mean_dps": 122.619,
+    "speed_before_kmh": 0.382,
+    "speed_after_kmh": 0.197,
+    "max_jerk_g_per_s": 190.649
+   },
+   "max_sample_gap_in_window_s": 0.026,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.6305,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "human movement_samsung",
+   "segment": 0,
+   "t_s": 61.08,
+   "peak_g": 4.57,
+   "crash_prob": 0.316,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.567,
+    "peak_gyro_dps": 324.248,
+    "time_above_2p5g_s": 0.02,
+    "orientation_change_deg": 44.491,
+    "post_acc_std_g": 0.308,
+    "post_gyro_mean_dps": 117.197,
+    "speed_before_kmh": 0.033,
+    "speed_after_kmh": 0.441,
+    "max_jerk_g_per_s": 219.32
+   },
+   "max_sample_gap_in_window_s": 0.035,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.7021,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-1 a zen2",
+   "segment": 0,
+   "t_s": 235.46,
+   "peak_g": 3.34,
+   "crash_prob": 0.35,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.343,
+    "peak_gyro_dps": 455.785,
+    "time_above_2p5g_s": 0.14,
+    "orientation_change_deg": 4.134,
+    "post_acc_std_g": 0.581,
+    "post_gyro_mean_dps": 51.884,
+    "speed_before_kmh": 40.225,
+    "speed_after_kmh": 35.777,
+    "max_jerk_g_per_s": 218.268
+   },
+   "max_sample_gap_in_window_s": 0.03,
+   "label": "pothole",
+   "labels_within_1s": [
+    "flat road",
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.8144,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-1 a zen2",
+   "segment": 0,
+   "t_s": 261.67,
+   "peak_g": 3.17,
+   "crash_prob": 0.334,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.178,
+    "peak_gyro_dps": 564.381,
+    "time_above_2p5g_s": 0.11,
+    "orientation_change_deg": 11.215,
+    "post_acc_std_g": 0.469,
+    "post_gyro_mean_dps": 34.697,
+    "speed_before_kmh": 28.304,
+    "speed_after_kmh": 25.206,
+    "max_jerk_g_per_s": 226.509
+   },
+   "max_sample_gap_in_window_s": 0.034,
+   "label": "pothole",
+   "labels_within_1s": [
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.611,
+   "early_start": true,
+   "voice_check": true
   },
   {
    "dataset": "budidarma_moto",
@@ -2384,7 +2523,7 @@
    "segment": 0,
    "t_s": 278.99,
    "peak_g": 3.46,
-   "crash_prob": 0.3123,
+   "crash_prob": 0.341,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2399,22 +2538,191 @@
     "max_jerk_g_per_s": 206.252
    },
    "max_sample_gap_in_window_s": 0.025,
-   "crash_prob_v2": 0.341,
-   "false_alarm_v2": true,
    "label": "pothole",
    "labels_within_1s": [
     "pothole",
     "rough surface"
    ],
-   "fast_prob": 0.6419,
+   "fast_prob": 0.6496,
    "early_start": true,
-   "fast_prob_v2": 0.6496,
-   "early_start_v2": true,
-   "crash_prob_in_training": 0.187,
-   "fast_prob_in_training": 0.4637,
-   "scored_by": "v3 recipe without session 12M0-1",
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-1 d zen max",
+   "segment": 0,
+   "t_s": 7.36,
+   "peak_g": 4.66,
+   "crash_prob": 0.349,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.657,
+    "peak_gyro_dps": 382.051,
+    "time_above_2p5g_s": 0.03,
+    "orientation_change_deg": 52.206,
+    "post_acc_std_g": 0.086,
+    "post_gyro_mean_dps": 26.667,
+    "speed_before_kmh": 0.0,
+    "speed_after_kmh": 0.0,
+    "max_jerk_g_per_s": 239.851
+   },
+   "max_sample_gap_in_window_s": 0.062,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.6305,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-1 d zen max",
+   "segment": 0,
+   "t_s": 13.15,
+   "peak_g": 3.77,
+   "crash_prob": 0.399,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.774,
+    "peak_gyro_dps": 401.031,
+    "time_above_2p5g_s": 0.02,
+    "orientation_change_deg": 69.958,
+    "post_acc_std_g": 0.021,
+    "post_gyro_mean_dps": 4.6,
+    "speed_before_kmh": 0.0,
+    "speed_after_kmh": 0.0,
+    "max_jerk_g_per_s": 183.522
+   },
+   "max_sample_gap_in_window_s": 0.055,
+   "label": "human movement",
+   "labels_within_1s": [
+    "flat road",
+    "human movement"
+   ],
+   "fast_prob": 0.7371,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-2 a zen2 part2",
+   "segment": 0,
+   "t_s": 804.86,
+   "peak_g": 2.86,
+   "crash_prob": 0.39,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 2.919,
+    "peak_gyro_dps": 346.002,
+    "time_above_2p5g_s": 0.06,
+    "orientation_change_deg": 15.145,
+    "post_acc_std_g": 0.194,
+    "post_gyro_mean_dps": 24.883,
+    "speed_before_kmh": 40.972,
+    "speed_after_kmh": 42.507,
+    "max_jerk_g_per_s": 194.639
+   },
+   "max_sample_gap_in_window_s": 0.036,
+   "label": "rough surface",
+   "labels_within_1s": [
+    "flat road",
+    "rough surface"
+   ],
+   "fast_prob": 0.6986,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-2 a zen2 part2",
+   "segment": 0,
+   "t_s": 931.09,
+   "peak_g": 3.46,
+   "crash_prob": 0.318,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.46,
+    "peak_gyro_dps": 584.38,
+    "time_above_2p5g_s": 0.13,
+    "orientation_change_deg": 4.116,
+    "post_acc_std_g": 0.314,
+    "post_gyro_mean_dps": 18.86,
+    "speed_before_kmh": 29.731,
+    "speed_after_kmh": 26.478,
+    "max_jerk_g_per_s": 293.596
+   },
+   "max_sample_gap_in_window_s": 0.032,
+   "label": "pothole",
+   "labels_within_1s": [
+    "flat road",
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.6203,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "budidarma_moto",
+   "recording": "12M0-2 b samsung a30 part2",
+   "segment": 2,
+   "t_s": 930.95,
+   "peak_g": 4.32,
+   "crash_prob": 0.31,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.324,
+    "peak_gyro_dps": 294.419,
+    "time_above_2p5g_s": 0.12,
+    "orientation_change_deg": 1.967,
+    "post_acc_std_g": 0.215,
+    "post_gyro_mean_dps": 12.701,
+    "speed_before_kmh": 29.893,
+    "speed_after_kmh": 29.022,
+    "max_jerk_g_per_s": 223.391
+   },
+   "max_sample_gap_in_window_s": 0.433,
+   "label": "pothole",
+   "labels_within_1s": [
+    "pothole",
+    "rough surface"
+   ],
+   "fast_prob": 0.6567,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_05",
+   "segment": 0,
+   "t_s": 44.11,
+   "peak_g": 3.33,
+   "crash_prob": 0.409,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.249,
+    "peak_gyro_dps": 127.474,
+    "time_above_2p5g_s": 0.23,
+    "orientation_change_deg": 40.992,
+    "post_acc_std_g": 0.969,
+    "post_gyro_mean_dps": 65.064,
+    "speed_before_kmh": 50.0,
+    "speed_after_kmh": 50.0,
+    "max_jerk_g_per_s": 342.634
+   },
+   "max_sample_gap_in_window_s": 0.031,
+   "label": "driving along a stone route",
+   "fast_prob": 0.3522,
+   "early_start": false,
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2422,7 +2730,7 @@
    "segment": 0,
    "t_s": 229.02,
    "peak_g": 4.4,
-   "crash_prob": 0.307,
+   "crash_prob": 0.374,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2437,15 +2745,10 @@
     "max_jerk_g_per_s": 333.798
    },
    "max_sample_gap_in_window_s": 0.037,
-   "crash_prob_v2": 0.374,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.9686,
+   "fast_prob": 0.9769,
    "early_start": true,
-   "fast_prob_v2": 0.9769,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2453,7 +2756,7 @@
    "segment": 0,
    "t_s": 239.73,
    "peak_g": 4.85,
-   "crash_prob": 0.301,
+   "crash_prob": 0.388,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2468,15 +2771,62 @@
     "max_jerk_g_per_s": 324.849
    },
    "max_sample_gap_in_window_s": 0.045,
-   "crash_prob_v2": 0.388,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.7543,
+   "fast_prob": 0.7699,
    "early_start": true,
-   "fast_prob_v2": 0.7699,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_05",
+   "segment": 0,
+   "t_s": 245.79,
+   "peak_g": 3.18,
+   "crash_prob": 0.326,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 3.797,
+    "peak_gyro_dps": 73.477,
+    "time_above_2p5g_s": 0.15,
+    "orientation_change_deg": 19.21,
+    "post_acc_std_g": 0.268,
+    "post_gyro_mean_dps": 50.384,
+    "speed_before_kmh": 80.0,
+    "speed_after_kmh": 15.0,
+    "max_jerk_g_per_s": 310.626
+   },
+   "max_sample_gap_in_window_s": 0.037,
+   "label": "return to the car park",
+   "fast_prob": 0.7147,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_06",
+   "segment": 0,
+   "t_s": 23.05,
+   "peak_g": 4.06,
+   "crash_prob": 0.348,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.712,
+    "peak_gyro_dps": 0.0,
+    "time_above_2p5g_s": 0.28,
+    "orientation_change_deg": 16.202,
+    "post_acc_std_g": 0.821,
+    "post_gyro_mean_dps": 0.0,
+    "speed_before_kmh": 60.0,
+    "speed_after_kmh": 60.0,
+    "max_jerk_g_per_s": 373.203
+   },
+   "max_sample_gap_in_window_s": 0.052,
+   "label": "driving along a stone route",
+   "fast_prob": 0.955,
+   "early_start": true,
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2484,7 +2834,7 @@
    "segment": 0,
    "t_s": 187.17,
    "peak_g": 3.7,
-   "crash_prob": 0.389,
+   "crash_prob": 0.357,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2499,77 +2849,10 @@
     "max_jerk_g_per_s": 304.378
    },
    "max_sample_gap_in_window_s": 0.045,
-   "crash_prob_v2": 0.357,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.2425,
+   "fast_prob": 0.3078,
    "early_start": false,
-   "fast_prob_v2": 0.3078,
-   "early_start_v2": false,
-   "voice_check": true,
-   "voice_check_v2": true
-  },
-  {
-   "dataset": "witulska",
-   "recording": "measurement_06",
-   "segment": 0,
-   "t_s": 203.85,
-   "peak_g": 4.51,
-   "crash_prob": 0.317,
-   "false_alarm": true,
-   "rule_baseline_alarm": true,
-   "features": {
-    "peak_acc_g": 5.01,
-    "peak_gyro_dps": 0.0,
-    "time_above_2p5g_s": 0.1,
-    "orientation_change_deg": 36.385,
-    "post_acc_std_g": 0.779,
-    "post_gyro_mean_dps": 0.0,
-    "speed_before_kmh": 60.0,
-    "speed_after_kmh": 60.0,
-    "max_jerk_g_per_s": 446.258
-   },
-   "max_sample_gap_in_window_s": 0.052,
-   "crash_prob_v2": 0.301,
-   "false_alarm_v2": true,
-   "label": "driving along a stone route",
-   "fast_prob": 0.7829,
-   "early_start": true,
-   "fast_prob_v2": 0.7867,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
-  },
-  {
-   "dataset": "witulska",
-   "recording": "measurement_07",
-   "segment": 0,
-   "t_s": 13.64,
-   "peak_g": 3.84,
-   "crash_prob": 0.333,
-   "false_alarm": true,
-   "rule_baseline_alarm": false,
-   "features": {
-    "peak_acc_g": 3.895,
-    "peak_gyro_dps": 98.795,
-    "time_above_2p5g_s": 0.1,
-    "orientation_change_deg": 18.785,
-    "post_acc_std_g": 0.231,
-    "post_gyro_mean_dps": 7.767,
-    "speed_before_kmh": 50.0,
-    "speed_after_kmh": 50.0,
-    "max_jerk_g_per_s": 311.1
-   },
-   "max_sample_gap_in_window_s": 0.032,
-   "crash_prob_v2": 0.289,
-   "false_alarm_v2": false,
-   "label": "driving along a stone route",
-   "fast_prob": 0.8296,
-   "early_start": true,
-   "fast_prob_v2": 0.7996,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2577,7 +2860,7 @@
    "segment": 0,
    "t_s": 19.55,
    "peak_g": 3.39,
-   "crash_prob": 0.334,
+   "crash_prob": 0.356,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2592,77 +2875,10 @@
     "max_jerk_g_per_s": 374.325
    },
    "max_sample_gap_in_window_s": 0.035,
-   "crash_prob_v2": 0.356,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.9938,
+   "fast_prob": 0.9988,
    "early_start": true,
-   "fast_prob_v2": 0.9988,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
-  },
-  {
-   "dataset": "witulska",
-   "recording": "measurement_07",
-   "segment": 0,
-   "t_s": 25.38,
-   "peak_g": 3.26,
-   "crash_prob": 0.304,
-   "false_alarm": true,
-   "rule_baseline_alarm": false,
-   "features": {
-    "peak_acc_g": 5.123,
-    "peak_gyro_dps": 167.588,
-    "time_above_2p5g_s": 0.28,
-    "orientation_change_deg": 6.674,
-    "post_acc_std_g": 0.821,
-    "post_gyro_mean_dps": 35.076,
-    "speed_before_kmh": 50.0,
-    "speed_after_kmh": 50.0,
-    "max_jerk_g_per_s": 374.325
-   },
-   "max_sample_gap_in_window_s": 0.035,
-   "crash_prob_v2": 0.248,
-   "false_alarm_v2": false,
-   "label": "driving along a stone route",
-   "fast_prob": 0.6445,
-   "early_start": true,
-   "fast_prob_v2": 0.6234,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
-  },
-  {
-   "dataset": "witulska",
-   "recording": "measurement_07",
-   "segment": 0,
-   "t_s": 31.35,
-   "peak_g": 4.61,
-   "crash_prob": 0.332,
-   "false_alarm": true,
-   "rule_baseline_alarm": false,
-   "features": {
-    "peak_acc_g": 5.399,
-    "peak_gyro_dps": 150.182,
-    "time_above_2p5g_s": 0.38,
-    "orientation_change_deg": 10.102,
-    "post_acc_std_g": 0.826,
-    "post_gyro_mean_dps": 32.223,
-    "speed_before_kmh": 50.0,
-    "speed_after_kmh": 50.0,
-    "max_jerk_g_per_s": 489.663
-   },
-   "max_sample_gap_in_window_s": 0.04,
-   "crash_prob_v2": 0.273,
-   "false_alarm_v2": false,
-   "label": "driving along a stone route",
-   "fast_prob": 0.5909,
-   "early_start": true,
-   "fast_prob_v2": 0.6619,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2670,7 +2886,7 @@
    "segment": 0,
    "t_s": 41.97,
    "peak_g": 3.65,
-   "crash_prob": 0.34,
+   "crash_prob": 0.401,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2685,15 +2901,10 @@
     "max_jerk_g_per_s": 401.802
    },
    "max_sample_gap_in_window_s": 0.05,
-   "crash_prob_v2": 0.401,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.9647,
+   "fast_prob": 0.9675,
    "early_start": true,
-   "fast_prob_v2": 0.9675,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2701,7 +2912,7 @@
    "segment": 0,
    "t_s": 52.5,
    "peak_g": 3.66,
-   "crash_prob": 0.312,
+   "crash_prob": 0.383,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2716,15 +2927,62 @@
     "max_jerk_g_per_s": 319.991
    },
    "max_sample_gap_in_window_s": 0.04,
-   "crash_prob_v2": 0.383,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.9441,
+   "fast_prob": 0.8999,
    "early_start": true,
-   "fast_prob_v2": 0.8999,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_07",
+   "segment": 0,
+   "t_s": 212.04,
+   "peak_g": 4.05,
+   "crash_prob": 0.344,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.285,
+    "peak_gyro_dps": 98.624,
+    "time_above_2p5g_s": 0.2,
+    "orientation_change_deg": 16.175,
+    "post_acc_std_g": 0.678,
+    "post_gyro_mean_dps": 36.114,
+    "speed_before_kmh": 50.0,
+    "speed_after_kmh": 50.0,
+    "max_jerk_g_per_s": 299.754
+   },
+   "max_sample_gap_in_window_s": 0.032,
+   "label": "driving along a stone route",
+   "fast_prob": 0.8651,
+   "early_start": true,
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_07",
+   "segment": 0,
+   "t_s": 223.06,
+   "peak_g": 3.98,
+   "crash_prob": 0.349,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.218,
+    "peak_gyro_dps": 84.976,
+    "time_above_2p5g_s": 0.2,
+    "orientation_change_deg": 14.18,
+    "post_acc_std_g": 0.272,
+    "post_gyro_mean_dps": 19.509,
+    "speed_before_kmh": 50.0,
+    "speed_after_kmh": 50.0,
+    "max_jerk_g_per_s": 328.738
+   },
+   "max_sample_gap_in_window_s": 0.031,
+   "label": "driving along a stone route",
+   "fast_prob": 0.7549,
+   "early_start": true,
+   "voice_check": true
   },
   {
    "dataset": "witulska",
@@ -2732,7 +2990,7 @@
    "segment": 0,
    "t_s": 233.54,
    "peak_g": 4.42,
-   "crash_prob": 0.362,
+   "crash_prob": 0.328,
    "false_alarm": true,
    "rule_baseline_alarm": false,
    "features": {
@@ -2747,15 +3005,62 @@
     "max_jerk_g_per_s": 380.617
    },
    "max_sample_gap_in_window_s": 0.041,
-   "crash_prob_v2": 0.328,
-   "false_alarm_v2": true,
    "label": "driving along a stone route",
-   "fast_prob": 0.8682,
+   "fast_prob": 0.8106,
    "early_start": true,
-   "fast_prob_v2": 0.8106,
-   "early_start_v2": true,
-   "voice_check": true,
-   "voice_check_v2": true
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_07",
+   "segment": 0,
+   "t_s": 244.42,
+   "peak_g": 2.62,
+   "crash_prob": 0.387,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.276,
+    "peak_gyro_dps": 106.75,
+    "time_above_2p5g_s": 0.17,
+    "orientation_change_deg": 24.319,
+    "post_acc_std_g": 1.194,
+    "post_gyro_mean_dps": 27.646,
+    "speed_before_kmh": 50.0,
+    "speed_after_kmh": 50.0,
+    "max_jerk_g_per_s": 352.46
+   },
+   "max_sample_gap_in_window_s": 0.041,
+   "label": "driving along a stone route",
+   "fast_prob": 0.4043,
+   "early_start": false,
+   "voice_check": true
+  },
+  {
+   "dataset": "witulska",
+   "recording": "measurement_07",
+   "segment": 0,
+   "t_s": 250.34,
+   "peak_g": 3.71,
+   "crash_prob": 0.375,
+   "false_alarm": true,
+   "rule_baseline_alarm": false,
+   "features": {
+    "peak_acc_g": 4.276,
+    "peak_gyro_dps": 106.75,
+    "time_above_2p5g_s": 0.17,
+    "orientation_change_deg": 19.941,
+    "post_acc_std_g": 0.75,
+    "post_gyro_mean_dps": 28.547,
+    "speed_before_kmh": 50.0,
+    "speed_after_kmh": 50.0,
+    "max_jerk_g_per_s": 352.46
+   },
+   "max_sample_gap_in_window_s": 0.077,
+   "label": "driving along a stone route",
+   "fast_prob": 0.6064,
+   "early_start": true,
+   "voice_check": true
   }
  ],
  "all_hits_compact": [
@@ -2804,7 +3109,7 @@
    "12M0-2 a zen2 part1",
    174.76,
    2.77,
-   0.0,
+   0.003,
    "rough surface"
   ],
   [
@@ -2812,7 +3117,7 @@
    "12M0-2 a zen2 part1",
    188.01,
    3.19,
-   0.0377,
+   0.154,
    "pothole"
   ],
   [
@@ -2828,7 +3133,7 @@
    "12M0-2 a zen2 part1",
    219.31,
    3.08,
-   0.0192,
+   0.112,
    "speed bump"
   ],
   [
@@ -2836,7 +3141,7 @@
    "12M0-2 a zen2 part1",
    224.84,
    3.17,
-   0.0,
+   0.013,
    "rough surface"
   ],
   [
@@ -2844,7 +3149,7 @@
    "12M0-2 a zen2 part1",
    230.86,
    2.6,
-   0.1235,
+   0.221,
    "rough surface"
   ],
   [
@@ -2852,7 +3157,7 @@
    "12M0-2 a zen2 part1",
    235.91,
    2.62,
-   0.0167,
+   0.035,
    "speed bump"
   ],
   [
@@ -2860,7 +3165,7 @@
    "12M0-2 a zen2 part1",
    241.58,
    2.73,
-   0.0,
+   0.195,
    "rough surface"
   ],
   [
@@ -2876,7 +3181,7 @@
    "12M0-2 a zen2 part1",
    378.04,
    2.8,
-   0.0086,
+   0.019,
    "rough surface"
   ],
   [
@@ -2884,7 +3189,7 @@
    "12M0-2 a zen2 part4_partial",
    1755.9,
    3.04,
-   0.0112,
+   0.03,
    "flat road"
   ],
   [
@@ -2908,7 +3213,7 @@
    "12M0-2 a zen2 part4_partial",
    1858.85,
    2.77,
-   0.0,
+   0.011,
    "rough surface"
   ],
   [
@@ -2916,7 +3221,7 @@
    "12M0-2 a zen2 part4_partial",
    1868.95,
    2.79,
-   0.0258,
+   0.044,
    "pothole"
   ],
   [
@@ -2924,7 +3229,7 @@
    "12M0-2 a zen2 part4_partial",
    1876.02,
    3.21,
-   0.0,
+   0.016,
    "speed bump"
   ],
   [
@@ -2932,7 +3237,7 @@
    "12M0-2 a zen2 part4_partial",
    1919.27,
    2.69,
-   0.0,
+   0.007,
    "rough surface"
   ],
   [
@@ -2948,7 +3253,7 @@
    "12M0-2 a zen2 part4_partial",
    1940.95,
    2.6,
-   0.0033,
+   0.003,
    "rough surface"
   ],
   [
@@ -2964,7 +3269,7 @@
    "12M0-2 a zen2 part4_partial",
    2002.21,
    2.75,
-   0.0,
+   0.003,
    "rough surface"
   ],
   [
@@ -2972,7 +3277,7 @@
    "12M0-2 a zen2 part4_partial",
    2020.75,
    2.83,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -2980,7 +3285,7 @@
    "12M0-2 a zen2 part4_partial",
    2031.87,
    2.72,
-   0.0,
+   0.009,
    "rough surface"
   ],
   [
@@ -2988,7 +3293,7 @@
    "12M0-2 a zen2 part4_partial",
    2039.85,
    3.17,
-   0.015,
+   0.185,
    "rough surface"
   ],
   [
@@ -2996,7 +3301,7 @@
    "12M0-2 a zen2 part4_partial",
    2044.95,
    2.56,
-   0.0017,
+   0.009,
    "engine vibration"
   ],
   [
@@ -3004,7 +3309,7 @@
    "12M0-2 a zen2 part4_partial",
    2050.13,
    2.94,
-   0.0962,
+   0.295,
    "pothole"
   ],
   [
@@ -3012,7 +3317,7 @@
    "12M0-2 a zen2 part4_partial",
    2057.11,
    3.46,
-   0.0502,
+   0.221,
    "pothole"
   ],
   [
@@ -3020,7 +3325,7 @@
    "12M0-2 a zen2 part4_partial",
    2064.61,
    2.56,
-   0.0,
+   0.023,
    "rough surface"
   ],
   [
@@ -3036,7 +3341,7 @@
    "12M0-2 a zen2 part4_partial",
    2077.54,
    2.98,
-   0.0092,
+   0.057,
    "rough surface"
   ],
   [
@@ -3044,7 +3349,7 @@
    "12M0-2 a zen2 part4_partial",
    2086.2,
    2.96,
-   0.0582,
+   0.274,
    "pothole"
   ],
   [
@@ -3052,7 +3357,7 @@
    "12M0-2 a zen2 part4_partial",
    2092.02,
    2.81,
-   0.0851,
+   0.231,
    "rough surface"
   ],
   [
@@ -3068,7 +3373,7 @@
    "12M0-2 b samsung a30 part1",
    129.85,
    3.56,
-   0.01,
+   0.064,
    "rough surface"
   ],
   [
@@ -3076,7 +3381,7 @@
    "12M0-2 b samsung a30 part1",
    187.99,
    3.76,
-   0.3536,
+   0.374,
    "pothole"
   ],
   [
@@ -3084,7 +3389,7 @@
    "12M0-2 b samsung a30 part1",
    197.35,
    3.88,
-   0.0075,
+   0.007,
    "pothole"
   ],
   [
@@ -3100,7 +3405,7 @@
    "12M0-2 b samsung a30 part1",
    229.19,
    2.78,
-   0.0,
+   0.012,
    "pothole"
   ],
   [
@@ -3108,7 +3413,7 @@
    "12M0-2 b samsung a30 part1",
    234.94,
    3.86,
-   0.0,
+   0.007,
    "speed bump"
   ],
   [
@@ -3116,7 +3421,7 @@
    "12M0-2 b samsung a30 part1",
    240.3,
    3.15,
-   0.004,
+   0.006,
    "rough surface"
   ],
   [
@@ -3132,7 +3437,7 @@
    "12M0-2 b samsung a30 part3_partial",
    1850.49,
    3.44,
-   0.0,
+   0.006,
    "pothole"
   ],
   [
@@ -3148,7 +3453,7 @@
    "12M0-2 b samsung a30 part3_partial",
    1869.28,
    3.91,
-   0.0,
+   0.007,
    "pothole"
   ],
   [
@@ -3156,7 +3461,7 @@
    "12M0-2 b samsung a30 part3_partial",
    1876.02,
    2.95,
-   0.0,
+   0.006,
    "speed bump"
   ],
   [
@@ -3172,7 +3477,7 @@
    "12M0-2 b samsung a30 part3_partial",
    1927.51,
    3.11,
-   0.0,
+   0.016,
    "rough surface"
   ],
   [
@@ -3188,7 +3493,7 @@
    "12M0-2 d zen max part1",
    8.51,
    4.37,
-   0.2054,
+   0.29,
    "human movement"
   ],
   [
@@ -3204,7 +3509,7 @@
    "12M0-2 d zen max part1",
    207.39,
    3.15,
-   0.0083,
+   0.016,
    "pothole"
   ],
   [
@@ -3212,7 +3517,7 @@
    "12M0-2 d zen max part4_partial",
    1777.04,
    2.62,
-   0.0,
+   0.012,
    "speed bump"
   ],
   [
@@ -3220,7 +3525,7 @@
    "12M0-2 d zen max part4_partial",
    1784.31,
    2.84,
-   0.0073,
+   0.009,
    "speed bump"
   ],
   [
@@ -3228,7 +3533,7 @@
    "12M0-2 d zen max part4_partial",
    1871.4,
    2.76,
-   0.0,
+   0.147,
    "rough surface"
   ],
   [
@@ -3236,7 +3541,7 @@
    "12M0-2 d zen max part4_partial",
    1892.01,
    3.02,
-   0.0,
+   0.065,
    "speed bump"
   ],
   [
@@ -3244,7 +3549,7 @@
    "12M0-2 d zen max part4_partial",
    2076.46,
    2.79,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -3252,7 +3557,7 @@
    "12M0-2 e motorola part1",
    6.75,
    2.78,
-   0.6228,
+   0.618,
    "flat road"
   ],
   [
@@ -3260,7 +3565,7 @@
    "12M0-2 e motorola part1",
    123.08,
    2.54,
-   0.0,
+   0.025,
    "speed bump"
   ],
   [
@@ -3268,7 +3573,7 @@
    "12M0-2 e motorola part1",
    492.02,
    2.93,
-   0.0392,
+   0.315,
    "human movement"
   ],
   [
@@ -3276,7 +3581,7 @@
    "12M0-2 e motorola part3_partial",
    2084.11,
    2.92,
-   0.0,
+   0.023,
    "pothole"
   ],
   [
@@ -3284,7 +3589,7 @@
    "12M5-1 a zen2",
    31.59,
    2.78,
-   0.005,
+   0.081,
    "pothole"
   ],
   [
@@ -3292,7 +3597,7 @@
    "12M5-1 a zen2",
    41.6,
    3.04,
-   0.0083,
+   0.177,
    "pothole"
   ],
   [
@@ -3300,7 +3605,7 @@
    "12M5-1 a zen2",
    50.89,
    3.3,
-   0.0,
+   0.035,
    "rough surface"
   ],
   [
@@ -3308,7 +3613,7 @@
    "12M5-1 a zen2",
    64.56,
    3.25,
-   0.036,
+   0.247,
    "pothole"
   ],
   [
@@ -3316,7 +3621,7 @@
    "12M5-1 a zen2",
    75.42,
    2.58,
-   0.0075,
+   0.19,
    "rough surface"
   ],
   [
@@ -3340,7 +3645,7 @@
    "12M5-1 a zen2",
    100.47,
    2.93,
-   0.0,
+   0.051,
    "pothole"
   ],
   [
@@ -3364,7 +3669,7 @@
    "12M5-1 a zen2",
    177.99,
    2.74,
-   0.0,
+   0.011,
    "rough surface"
   ],
   [
@@ -3372,7 +3677,7 @@
    "12M5-1 a zen2",
    187.49,
    2.61,
-   0.0566,
+   0.327,
    "rough surface"
   ],
   [
@@ -3396,7 +3701,7 @@
    "12M5-1 a zen2",
    220.01,
    2.79,
-   0.009,
+   0.276,
    "pothole"
   ],
   [
@@ -3412,7 +3717,7 @@
    "12M5-1 a zen2",
    258.48,
    2.6,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -3420,7 +3725,7 @@
    "12M5-1 a zen2",
    264.67,
    2.77,
-   0.0969,
+   0.288,
    "pothole"
   ],
   [
@@ -3428,7 +3733,7 @@
    "12M5-1 a zen2",
    286.43,
    3.18,
-   0.0442,
+   0.099,
    "pothole"
   ],
   [
@@ -3436,7 +3741,7 @@
    "12M5-1 a zen2",
    294.25,
    2.92,
-   0.0129,
+   0.158,
    "pothole"
   ],
   [
@@ -3444,7 +3749,7 @@
    "12M5-1 a zen2",
    300.23,
    2.96,
-   0.0,
+   0.18,
    "pothole"
   ],
   [
@@ -3452,7 +3757,7 @@
    "12M5-1 a zen2",
    316.75,
    3.35,
-   0.1253,
+   0.251,
    "pothole"
   ],
   [
@@ -3460,7 +3765,7 @@
    "12M5-1 a zen2",
    327.38,
    3.29,
-   0.0,
+   0.018,
    "pothole"
   ],
   [
@@ -3468,7 +3773,7 @@
    "12M5-1 a zen2",
    333.13,
    3.04,
-   0.0841,
+   0.282,
    "rough surface"
   ],
   [
@@ -3476,7 +3781,7 @@
    "12M5-1 a zen2",
    339.86,
    3.08,
-   0.0094,
+   0.265,
    "pothole"
   ],
   [
@@ -3492,7 +3797,7 @@
    "12M5-1 a zen2",
    354.56,
    3.15,
-   0.0,
+   0.155,
    "pothole"
   ],
   [
@@ -3500,7 +3805,7 @@
    "12M5-1 a zen2",
    361.14,
    2.68,
-   0.0,
+   0.006,
    "pothole"
   ],
   [
@@ -3508,7 +3813,7 @@
    "12M5-1 a zen2",
    395.4,
    3.36,
-   0.008,
+   0.003,
    "speed bump"
   ],
   [
@@ -3516,7 +3821,7 @@
    "12M5-1 a zen2",
    400.55,
    3.46,
-   0.0662,
+   0.26,
    "pothole"
   ],
   [
@@ -3532,7 +3837,7 @@
    "12M5-1 a zen2",
    425.22,
    3.18,
-   0.0137,
+   0.261,
    "pothole"
   ],
   [
@@ -3548,7 +3853,7 @@
    "12M5-1 a zen2",
    445.27,
    2.93,
-   0.0033,
+   0.154,
    "speed bump"
   ],
   [
@@ -3556,7 +3861,7 @@
    "12M5-1 a zen2",
    450.56,
    3.04,
-   0.0,
+   0.005,
    "speed bump"
   ],
   [
@@ -3564,7 +3869,7 @@
    "12M5-1 a zen2",
    457.63,
    2.98,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -3580,7 +3885,7 @@
    "12M5-1 b samsung a30",
    41.66,
    2.89,
-   0.0,
+   0.006,
    "pothole"
   ],
   [
@@ -3612,7 +3917,7 @@
    "12M5-1 b samsung a30",
    88.23,
    3.03,
-   0.0,
+   0.016,
    "pothole"
   ],
   [
@@ -3620,7 +3925,7 @@
    "12M5-1 b samsung a30",
    100.76,
    3.33,
-   0.0997,
+   0.387,
    "pothole"
   ],
   [
@@ -3628,7 +3933,7 @@
    "12M5-1 b samsung a30",
    164.25,
    3.74,
-   0.0132,
+   0.012,
    "speed bump"
   ],
   [
@@ -3636,7 +3941,7 @@
    "12M5-1 b samsung a30",
    170.3,
    3.27,
-   0.0,
+   0.007,
    "rough surface"
   ],
   [
@@ -3644,7 +3949,7 @@
    "12M5-1 b samsung a30",
    191.3,
    3.22,
-   0.0,
+   0.006,
    "pothole"
   ],
   [
@@ -3668,7 +3973,7 @@
    "12M5-1 b samsung a30",
    264.6,
    2.96,
-   0.0025,
+   0.071,
    "pothole"
   ],
   [
@@ -3676,7 +3981,7 @@
    "12M5-1 b samsung a30",
    286.69,
    3.55,
-   0.0,
+   0.006,
    "pothole"
   ],
   [
@@ -3684,7 +3989,7 @@
    "12M5-1 b samsung a30",
    294.62,
    3.56,
-   0.006,
+   0.016,
    "pothole"
   ],
   [
@@ -3692,7 +3997,7 @@
    "12M5-1 b samsung a30",
    300.93,
    4.55,
-   0.0125,
+   0.109,
    "pothole"
   ],
   [
@@ -3700,7 +4005,7 @@
    "12M5-1 b samsung a30",
    316.78,
    3.8,
-   0.016,
+   0.017,
    "pothole"
   ],
   [
@@ -3732,7 +4037,7 @@
    "12M5-1 b samsung a30",
    354.95,
    3.78,
-   0.0345,
+   0.256,
    "pothole"
   ],
   [
@@ -3748,7 +4053,7 @@
    "12M5-1 b samsung a30",
    395.75,
    2.65,
-   0.0,
+   0.003,
    "speed bump"
   ],
   [
@@ -3756,7 +4061,7 @@
    "12M5-1 b samsung a30",
    400.84,
    3.29,
-   0.0349,
+   0.242,
    "pothole"
   ],
   [
@@ -3772,7 +4077,7 @@
    "12M5-1 b samsung a30",
    425.39,
    3.24,
-   0.0,
+   0.007,
    "pothole"
   ],
   [
@@ -3788,7 +4093,7 @@
    "12M5-1 b samsung a30",
    445.62,
    3.2,
-   0.0,
+   0.023,
    "speed bump"
   ],
   [
@@ -3796,7 +4101,7 @@
    "12M5-1 b samsung a30",
    450.89,
    3.63,
-   0.0086,
+   0.041,
    "speed bump"
   ],
   [
@@ -3804,7 +4109,7 @@
    "12M5-1 b samsung a30",
    457.88,
    3.41,
-   0.0087,
+   0.189,
    "pothole"
   ],
   [
@@ -3812,7 +4117,7 @@
    "12M5-1 d zen max",
    8.94,
    4.23,
-   0.019,
+   0.036,
    "human movement"
   ],
   [
@@ -3820,7 +4125,7 @@
    "12M5-1 d zen max",
    85.31,
    3.06,
-   0.0,
+   0.061,
    "speed bump"
   ],
   [
@@ -3828,7 +4133,7 @@
    "12M5-1 d zen max",
    91.66,
    3.98,
-   0.0125,
+   0.21,
    "pothole"
   ],
   [
@@ -3844,7 +4149,7 @@
    "12M5-1 d zen max",
    178.89,
    2.68,
-   0.0,
+   0.026,
    "pothole"
   ],
   [
@@ -3852,7 +4157,7 @@
    "12M5-1 d zen max",
    274.0,
    3.08,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -3860,7 +4165,7 @@
    "12M5-1 d zen max",
    288.47,
    3.09,
-   0.008,
+   0.088,
    "pothole"
   ],
   [
@@ -3868,7 +4173,7 @@
    "12M5-1 d zen max",
    304.67,
    3.22,
-   0.003,
+   0.216,
    "pothole"
   ],
   [
@@ -3884,7 +4189,7 @@
    "12M5-1 d zen max",
    336.79,
    3.33,
-   0.0,
+   0.068,
    "speed bump"
   ],
   [
@@ -3892,7 +4197,7 @@
    "12M5-1 d zen max",
    342.5,
    2.9,
-   0.0,
+   0.152,
    "pothole"
   ],
   [
@@ -3900,7 +4205,7 @@
    "12M5-1 d zen max",
    349.06,
    2.6,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -3908,7 +4213,7 @@
    "12M5-1 d zen max",
    359.47,
    2.52,
-   0.0107,
+   0.081,
    "speed bump"
   ],
   [
@@ -3916,7 +4221,7 @@
    "12M5-1 d zen max",
    383.5,
    3.66,
-   0.0203,
+   0.185,
    "speed bump"
   ],
   [
@@ -3924,7 +4229,7 @@
    "12M5-1 d zen max",
    412.98,
    2.94,
-   0.005,
+   0.091,
    "pothole"
   ],
   [
@@ -3932,7 +4237,7 @@
    "12M5-1 d zen max",
    433.25,
    3.59,
-   0.0153,
+   0.202,
    "speed bump"
   ],
   [
@@ -3940,7 +4245,7 @@
    "12M5-1 d zen max",
    438.51,
    2.93,
-   0.0,
+   0.013,
    "speed bump"
   ],
   [
@@ -3948,7 +4253,7 @@
    "12M5-1 d zen max",
    445.5,
    3.51,
-   0.005,
+   0.14,
    "pothole"
   ],
   [
@@ -3956,7 +4261,7 @@
    "12M5-1 e motorola",
    7.27,
    3.21,
-   0.0148,
+   0.23,
    "human movement"
   ],
   [
@@ -3972,7 +4277,7 @@
    "12M5-1 e motorola",
    282.15,
    3.68,
-   0.0,
+   0.016,
    "pothole"
   ],
   [
@@ -4004,7 +4309,7 @@
    "13M0-1 a zen2 part1",
    13.54,
    2.67,
-   0.0,
+   0.01,
    "pothole"
   ],
   [
@@ -4012,7 +4317,7 @@
    "13M0-1 a zen2 part1",
    91.92,
    2.6,
-   0.0,
+   0.003,
    "speed bump"
   ],
   [
@@ -4036,7 +4341,7 @@
    "13M0-1 a zen2 part1",
    210.7,
    3.18,
-   0.0358,
+   0.206,
    "pothole"
   ],
   [
@@ -4060,7 +4365,7 @@
    "13M0-1 a zen2 part1",
    268.62,
    3.09,
-   0.0231,
+   0.209,
    "pothole"
   ],
   [
@@ -4084,7 +4389,7 @@
    "13M0-1 a zen2 part1",
    316.25,
    2.93,
-   0.0025,
+   0.016,
    "speed bump"
   ],
   [
@@ -4092,7 +4397,7 @@
    "13M0-1 a zen2 part1",
    372.98,
    2.55,
-   0.0033,
+   0.003,
    "speed bump"
   ],
   [
@@ -4100,7 +4405,7 @@
    "13M0-1 a zen2 part1",
    448.47,
    2.56,
-   0.034,
+   0.112,
    "rough surface"
   ],
   [
@@ -4124,7 +4429,7 @@
    "13M0-1 a zen2 part2",
    820.13,
    3.12,
-   0.04,
+   0.272,
    "pothole"
   ],
   [
@@ -4132,7 +4437,7 @@
    "13M0-1 b samsung part1",
    211.23,
    3.11,
-   0.0,
+   0.017,
    "pothole"
   ],
   [
@@ -4156,7 +4461,7 @@
    "13M0-1 b samsung part1",
    268.55,
    3.18,
-   0.0,
+   0.017,
    "pothole"
   ],
   [
@@ -4172,7 +4477,7 @@
    "13M0-1 b samsung part1",
    365.39,
    2.65,
-   0.0308,
+   0.033,
    "rough surface"
   ],
   [
@@ -4180,7 +4485,7 @@
    "13M0-1 b samsung part1",
    377.36,
    2.71,
-   0.0,
+   0.007,
    "rough surface"
   ],
   [
@@ -4228,7 +4533,7 @@
    "13M0-1 b samsung part2",
    808.62,
    3.45,
-   0.0,
+   0.007,
    "rough surface"
   ],
   [
@@ -4236,7 +4541,7 @@
    "13M0-1 b samsung part2",
    817.06,
    3.14,
-   0.0033,
+   0.018,
    "rough surface"
   ],
   [
@@ -4244,7 +4549,7 @@
    "13M0-1 d zen max part1",
    24.36,
    3.93,
-   0.0578,
+   0.157,
    "human movement"
   ],
   [
@@ -4252,7 +4557,7 @@
    "13M0-1 e motorola",
    7.05,
    3.13,
-   0.0551,
+   0.175,
    "human movement"
   ],
   [
@@ -4260,7 +4565,7 @@
    "13M0-1 e motorola",
    43.12,
    2.51,
-   0.0362,
+   0.297,
    "human movement"
   ],
   [
@@ -4268,7 +4573,7 @@
    "13M0-1 e motorola",
    48.83,
    2.89,
-   0.0033,
+   0.236,
    "human movement"
   ],
   [
@@ -4276,7 +4581,7 @@
    "13M0-1 e motorola",
    441.71,
    2.54,
-   0.0033,
+   0.04,
    "human movement"
   ],
   [
@@ -4284,7 +4589,7 @@
    "13M0-1 e motorola",
    682.38,
    2.77,
-   0.0375,
+   0.079,
    "human movement"
   ],
   [
@@ -4292,7 +4597,7 @@
    "M5-3 a pelan gak ngerem zen2",
    15.98,
    2.92,
-   0.0,
+   0.018,
    "speed bump"
   ],
   [
@@ -4300,7 +4605,7 @@
    "M5-3 a pelan gak ngerem zen2",
    33.24,
    3.42,
-   0.0475,
+   0.282,
    "pothole"
   ],
   [
@@ -4324,7 +4629,7 @@
    "M5-3 a pelan gak ngerem zen2",
    70.72,
    3.26,
-   0.1247,
+   0.347,
    "pothole"
   ],
   [
@@ -4332,7 +4637,7 @@
    "M5-3 a pelan gak ngerem zen2",
    81.11,
    3.09,
-   0.0727,
+   0.252,
    "pothole"
   ],
   [
@@ -4340,7 +4645,7 @@
    "M5-3 a pelan gak ngerem zen2",
    93.97,
    2.96,
-   0.0,
+   0.003,
    "speed bump"
   ],
   [
@@ -4348,7 +4653,7 @@
    "M5-3 a pelan gak ngerem zen2",
    98.99,
    3.33,
-   0.0083,
+   0.029,
    "speed bump"
   ],
   [
@@ -4356,7 +4661,7 @@
    "M5-3 b pelan gak ngerem samsung",
    15.88,
    2.89,
-   0.0,
+   0.003,
    "speed bump"
   ],
   [
@@ -4364,7 +4669,7 @@
    "M5-3 b pelan gak ngerem samsung",
    32.96,
    3.9,
-   0.0,
+   0.021,
    "pothole"
   ],
   [
@@ -4380,7 +4685,7 @@
    "M5-3 b pelan gak ngerem samsung",
    49.17,
    2.79,
-   0.0,
+   0.028,
    "speed bump"
   ],
   [
@@ -4396,7 +4701,7 @@
    "M5-3 b pelan gak ngerem samsung",
    71.44,
    4.57,
-   0.0497,
+   0.142,
    "pothole"
   ],
   [
@@ -4404,7 +4709,7 @@
    "M5-3 b pelan gak ngerem samsung",
    82.07,
    4.88,
-   0.2388,
+   0.279,
    "pothole"
   ],
   [
@@ -4412,7 +4717,7 @@
    "M5-3 b pelan gak ngerem samsung",
    94.45,
    3.2,
-   0.2612,
+   0.333,
    "speed bump"
   ],
   [
@@ -4420,7 +4725,7 @@
    "M5-3 b pelan gak ngerem samsung",
    99.46,
    2.87,
-   0.0183,
+   0.094,
    "speed bump"
   ],
   [
@@ -4428,7 +4733,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    24.28,
    2.71,
-   0.0209,
+   0.261,
    "speed bump"
   ],
   [
@@ -4436,7 +4741,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    31.04,
    2.64,
-   0.0104,
+   0.266,
    "speed bump"
   ],
   [
@@ -4444,7 +4749,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    41.47,
    3.51,
-   0.0249,
+   0.244,
    "pothole"
   ],
   [
@@ -4452,7 +4757,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    57.06,
    3.02,
-   0.0117,
+   0.104,
    "speed bump"
   ],
   [
@@ -4460,7 +4765,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    63.09,
    2.79,
-   0.0029,
+   0.266,
    "speed bump"
   ],
   [
@@ -4468,7 +4773,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    68.7,
    2.63,
-   0.0054,
+   0.208,
    "rough surface"
   ],
   [
@@ -4476,7 +4781,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    78.86,
    3.37,
-   0.0152,
+   0.167,
    "pothole"
   ],
   [
@@ -4484,7 +4789,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    89.55,
    2.57,
-   0.0335,
+   0.251,
    "pothole"
   ],
   [
@@ -4492,7 +4797,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    102.25,
    2.64,
-   0.0104,
+   0.261,
    "speed bump"
   ],
   [
@@ -4500,7 +4805,7 @@
    "M5-3 d pelan gak ngerem motorolla",
    130.96,
    2.5,
-   0.0439,
+   0.298,
    "human movement"
   ],
   [
@@ -4508,7 +4813,7 @@
    "M5-4 a ngebut gak ngerem zen2",
    18.51,
    2.99,
-   0.008,
+   0.249,
    "speed bump"
   ],
   [
@@ -4516,7 +4821,7 @@
    "M5-4 a ngebut gak ngerem zen2",
    30.35,
    3.23,
-   0.0567,
+   0.319,
    "pothole"
   ],
   [
@@ -4524,7 +4829,7 @@
    "M5-4 a ngebut gak ngerem zen2",
    35.99,
    2.51,
-   0.0558,
+   0.218,
    "speed bump"
   ],
   [
@@ -4540,7 +4845,7 @@
    "M5-4 a ngebut gak ngerem zen2",
    59.91,
    2.95,
-   0.0938,
+   0.308,
    "pothole"
   ],
   [
@@ -4564,7 +4869,7 @@
    "M5-4 b ngebut gak ngerem samsung",
    18.47,
    4.46,
-   0.1537,
+   0.225,
    "speed bump"
   ],
   [
@@ -4572,7 +4877,7 @@
    "M5-4 b ngebut gak ngerem samsung",
    30.56,
    4.31,
-   0.062,
+   0.16,
    "pothole"
   ],
   [
@@ -4580,7 +4885,7 @@
    "M5-4 b ngebut gak ngerem samsung",
    36.35,
    4.58,
-   0.0075,
+   0.033,
    "speed bump"
   ],
   [
@@ -4588,7 +4893,7 @@
    "M5-4 b ngebut gak ngerem samsung",
    59.9,
    4.72,
-   0.0108,
+   0.029,
    "pothole"
   ],
   [
@@ -4596,7 +4901,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    3.46,
    2.91,
-   0.0236,
+   0.311,
    "human movement"
   ],
   [
@@ -4604,7 +4909,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    13.56,
    3.03,
-   0.0338,
+   0.24,
    "speed bump"
   ],
   [
@@ -4612,7 +4917,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    28.41,
    2.77,
-   0.0413,
+   0.251,
    "speed bump"
   ],
   [
@@ -4620,7 +4925,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    37.92,
    2.86,
-   0.0153,
+   0.188,
    "speed bump"
   ],
   [
@@ -4628,7 +4933,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    45.72,
    3.12,
-   0.0,
+   0.181,
    "speed bump"
   ],
   [
@@ -4636,7 +4941,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    54.79,
    3.05,
-   0.0427,
+   0.131,
    "pothole"
   ],
   [
@@ -4644,7 +4949,7 @@
    "M5-4 d ngebut gak ngerem motorolla",
    83.96,
    2.67,
-   0.0,
+   0.261,
    "speed bump"
   ],
   [
@@ -4652,7 +4957,7 @@
    "human movement_asus_Zen2",
    23.1,
    2.52,
-   0.0711,
+   0.297,
    "human movement"
   ],
   [
@@ -4660,7 +4965,7 @@
    "human movement_motorola",
    16.37,
    2.61,
-   0.0083,
+   0.215,
    "human movement"
   ],
   [
@@ -4668,7 +4973,7 @@
    "human movement_motorola",
    26.08,
    2.61,
-   0.0683,
+   0.28,
    "human movement"
   ],
   [
@@ -4676,7 +4981,7 @@
    "human movement_motorola",
    34.68,
    2.77,
-   0.0464,
+   0.278,
    "human movement"
   ],
   [
@@ -4684,7 +4989,7 @@
    "human movement_motorola",
    49.63,
    2.75,
-   0.0856,
+   0.328,
    "human movement"
   ],
   [
@@ -4692,7 +4997,7 @@
    "human movement_motorola",
    76.67,
    2.97,
-   0.0399,
+   0.287,
    "human movement"
   ],
   [
@@ -4700,7 +5005,7 @@
    "human movement_motorola",
    111.2,
    2.63,
-   0.005,
+   0.195,
    "human movement"
   ],
   [
@@ -4708,7 +5013,7 @@
    "human movement_motorola",
    116.51,
    2.62,
-   0.005,
+   0.183,
    "human movement"
   ],
   [
@@ -4716,7 +5021,7 @@
    "human movement_samsung",
    61.08,
    4.57,
-   0.1246,
+   0.316,
    "human movement"
   ],
   [
@@ -4724,7 +5029,7 @@
    "human movement_samsung",
    68.35,
    3.22,
-   0.0355,
+   0.226,
    "human movement"
   ],
   [
@@ -4732,7 +5037,7 @@
    "human movement_samsung",
    78.2,
    4.09,
-   0.1017,
+   0.258,
    "human movement"
   ],
   [
@@ -4740,7 +5045,7 @@
    "human movement_samsung",
    98.94,
    2.93,
-   0.0189,
+   0.036,
    "human movement"
   ],
   [
@@ -4748,7 +5053,7 @@
    "human movement_samsung",
    110.26,
    2.64,
-   0.0488,
+   0.254,
    "human movement"
   ],
   [
@@ -4756,7 +5061,7 @@
    "human movement_samsung",
    145.09,
    2.83,
-   0.0366,
+   0.247,
    "human movement"
   ],
   [
@@ -4780,7 +5085,7 @@
    "12M0-1 a zen2",
    90.37,
    2.5,
-   0.01,
+   0.0,
    "rough surface"
   ],
   [
@@ -4788,7 +5093,7 @@
    "12M0-1 a zen2",
    98.35,
    3.22,
-   0.035,
+   0.071,
    "speed bump"
   ],
   [
@@ -4820,7 +5125,7 @@
    "12M0-1 a zen2",
    163.26,
    2.58,
-   0.005,
+   0.017,
    "rough surface"
   ],
   [
@@ -4836,7 +5141,7 @@
    "12M0-1 a zen2",
    177.65,
    3.16,
-   0.0,
+   0.003,
    "rough surface"
   ],
   [
@@ -4876,7 +5181,7 @@
    "12M0-1 a zen2",
    218.18,
    2.62,
-   0.0,
+   0.011,
    "rough surface"
   ],
   [
@@ -4884,7 +5189,7 @@
    "12M0-1 a zen2",
    225.64,
    3.03,
-   0.0328,
+   0.211,
    "pothole"
   ],
   [
@@ -4892,7 +5197,7 @@
    "12M0-1 a zen2",
    235.46,
    3.34,
-   0.1358,
+   0.35,
    "pothole"
   ],
   [
@@ -4900,7 +5205,7 @@
    "12M0-1 a zen2",
    244.93,
    2.98,
-   0.004,
+   0.1,
    "rough surface"
   ],
   [
@@ -4908,7 +5213,7 @@
    "12M0-1 a zen2",
    254.17,
    2.89,
-   0.0942,
+   0.248,
    "rough surface"
   ],
   [
@@ -4916,7 +5221,7 @@
    "12M0-1 a zen2",
    261.67,
    3.17,
-   0.134,
+   0.334,
    "pothole"
   ],
   [
@@ -4932,7 +5237,7 @@
    "12M0-1 a zen2",
    273.95,
    2.96,
-   0.0,
+   0.086,
    "rough surface"
   ],
   [
@@ -4940,7 +5245,7 @@
    "12M0-1 a zen2",
    278.99,
    3.46,
-   0.3123,
+   0.341,
    "pothole"
   ],
   [
@@ -4948,7 +5253,7 @@
    "12M0-1 a zen2",
    295.16,
    3.04,
-   0.0103,
+   0.122,
    "rough surface"
   ],
   [
@@ -4956,7 +5261,7 @@
    "12M0-1 a zen2",
    300.33,
    3.03,
-   0.0225,
+   0.173,
    "rough surface"
   ],
   [
@@ -4972,7 +5277,7 @@
    "12M0-1 a zen2",
    318.6,
    2.91,
-   0.0,
+   0.003,
    "rough surface"
   ],
   [
@@ -4980,7 +5285,7 @@
    "12M0-1 a zen2",
    324.02,
    2.7,
-   0.009,
+   0.19,
    "rough surface"
   ],
   [
@@ -4988,7 +5293,7 @@
    "12M0-1 a zen2",
    329.05,
    2.62,
-   0.004,
+   0.206,
    "flat road"
   ],
   [
@@ -4996,7 +5301,7 @@
    "12M0-1 a zen2",
    334.33,
    3.07,
-   0.005,
+   0.012,
    "rough surface"
   ],
   [
@@ -5004,7 +5309,7 @@
    "12M0-1 a zen2",
    339.35,
    2.64,
-   0.0083,
+   0.019,
    "rough surface"
   ],
   [
@@ -5020,7 +5325,7 @@
    "12M0-1 a zen2",
    366.4,
    2.91,
-   0.0,
+   0.007,
    "pothole"
   ],
   [
@@ -5060,7 +5365,7 @@
    "12M0-1 a zen2",
    434.8,
    2.88,
-   0.0,
+   0.016,
    "rough surface"
   ],
   [
@@ -5068,7 +5373,7 @@
    "12M0-1 a zen2",
    443.07,
    3.25,
-   0.01,
+   0.135,
    "speed bump"
   ],
   [
@@ -5076,7 +5381,7 @@
    "12M0-1 a zen2",
    473.83,
    3.46,
-   0.0216,
+   0.24,
    "rough surface"
   ],
   [
@@ -5124,7 +5429,7 @@
    "12M0-1 a zen2",
    550.48,
    3.0,
-   0.0067,
+   0.003,
    "rough surface"
   ],
   [
@@ -5140,7 +5445,7 @@
    "12M0-1 b samsung a30",
    209.95,
    2.58,
-   0.0083,
+   0.0,
    "rough surface"
   ],
   [
@@ -5148,7 +5453,7 @@
    "12M0-1 b samsung a30",
    225.49,
    4.38,
-   0.02,
+   0.012,
    "pothole"
   ],
   [
@@ -5156,7 +5461,7 @@
    "12M0-1 b samsung a30",
    235.21,
    4.34,
-   0.0972,
+   0.26,
    "pothole"
   ],
   [
@@ -5172,7 +5477,7 @@
    "12M0-1 b samsung a30",
    253.03,
    2.52,
-   0.0,
+   0.025,
    "rough surface"
   ],
   [
@@ -5180,7 +5485,7 @@
    "12M0-1 b samsung a30",
    261.57,
    3.6,
-   0.0414,
+   0.233,
    "pothole"
   ],
   [
@@ -5188,7 +5493,7 @@
    "12M0-1 b samsung a30",
    274.3,
    2.83,
-   0.0173,
+   0.024,
    "rough surface"
   ],
   [
@@ -5196,7 +5501,7 @@
    "12M0-1 b samsung a30",
    280.18,
    2.94,
-   0.0362,
+   0.079,
    "rough surface"
   ],
   [
@@ -5220,7 +5525,7 @@
    "12M0-1 b samsung a30",
    366.21,
    4.17,
-   0.0472,
+   0.196,
    "pothole"
   ],
   [
@@ -5228,7 +5533,7 @@
    "12M0-1 b samsung a30",
    398.07,
    3.65,
-   0.0,
+   0.061,
    "pothole"
   ],
   [
@@ -5236,7 +5541,7 @@
    "12M0-1 b samsung a30",
    407.58,
    2.57,
-   0.0175,
+   0.023,
    "rough surface"
   ],
   [
@@ -5244,7 +5549,7 @@
    "12M0-1 b samsung a30",
    442.98,
    2.55,
-   0.0,
+   0.016,
    "speed bump"
   ],
   [
@@ -5268,7 +5573,7 @@
    "12M0-1 b samsung a30",
    542.1,
    2.74,
-   0.0,
+   0.003,
    "rough surface"
   ],
   [
@@ -5276,7 +5581,7 @@
    "12M0-1 d zen max",
    7.36,
    4.66,
-   0.2002,
+   0.349,
    "human movement"
   ],
   [
@@ -5284,7 +5589,7 @@
    "12M0-1 d zen max",
    13.15,
    3.77,
-   0.2771,
+   0.399,
    "human movement"
   ],
   [
@@ -5292,7 +5597,7 @@
    "12M0-1 d zen max",
    52.59,
    4.88,
-   0.2119,
+   0.304,
    "human movement"
   ],
   [
@@ -5300,7 +5605,7 @@
    "12M0-1 d zen max",
    225.73,
    3.25,
-   0.0399,
+   0.218,
    "pothole"
   ],
   [
@@ -5308,7 +5613,7 @@
    "12M0-1 d zen max",
    575.82,
    3.1,
-   0.0254,
+   0.267,
    "human movement"
   ],
   [
@@ -5316,7 +5621,7 @@
    "12M0-1 e motorola",
    269.03,
    2.53,
-   0.0427,
+   0.089,
    "pothole"
   ],
   [
@@ -5332,7 +5637,7 @@
    "12M0-1 e motorola",
    449.14,
    3.42,
-   0.1469,
+   0.216,
    "human movement"
   ],
   [
@@ -5348,7 +5653,7 @@
    "12M0-2 a zen2 part2",
    723.45,
    3.05,
-   0.0083,
+   0.006,
    "rough surface"
   ],
   [
@@ -5356,7 +5661,7 @@
    "12M0-2 a zen2 part2",
    738.29,
    2.53,
-   0.015,
+   0.003,
    "rough surface"
   ],
   [
@@ -5364,7 +5669,7 @@
    "12M0-2 a zen2 part2",
    765.41,
    2.76,
-   0.1118,
+   0.127,
    "rough surface"
   ],
   [
@@ -5380,7 +5685,7 @@
    "12M0-2 a zen2 part2",
    804.86,
    2.86,
-   0.2174,
+   0.39,
    "rough surface"
   ],
   [
@@ -5388,7 +5693,7 @@
    "12M0-2 a zen2 part2",
    813.21,
    2.6,
-   0.0,
+   0.01,
    "rough surface"
   ],
   [
@@ -5404,7 +5709,7 @@
    "12M0-2 a zen2 part2",
    931.09,
    3.46,
-   0.1271,
+   0.318,
    "pothole"
   ],
   [
@@ -5428,7 +5733,7 @@
    "12M0-2 a zen2 part2",
    1059.65,
    2.79,
-   0.0,
+   0.032,
    "speed bump"
   ],
   [
@@ -5436,7 +5741,7 @@
    "12M0-2 a zen2 part2",
    1082.99,
    2.87,
-   0.0,
+   0.003,
    "speed bump"
   ],
   [
@@ -5444,7 +5749,7 @@
    "12M0-2 a zen2 part2",
    1137.36,
    2.62,
-   0.0,
+   0.007,
    "rough surface"
   ],
   [
@@ -5452,7 +5757,7 @@
    "12M0-2 a zen2 part3",
    1165.83,
    2.88,
-   0.0352,
+   0.255,
    "speed bump"
   ],
   [
@@ -5468,7 +5773,7 @@
    "12M0-2 a zen2 part3",
    1352.94,
    2.84,
-   0.0,
+   0.011,
    "pothole"
   ],
   [
@@ -5484,7 +5789,7 @@
    "12M0-2 a zen2 part3",
    1415.84,
    3.33,
-   0.0,
+   0.016,
    "rough surface"
   ],
   [
@@ -5508,7 +5813,7 @@
    "12M0-2 b samsung a30 part2",
    722.7,
    3.09,
-   0.004,
+   0.007,
    "rough surface"
   ],
   [
@@ -5516,7 +5821,7 @@
    "12M0-2 b samsung a30 part2",
    764.73,
    3.48,
-   0.0261,
+   0.036,
    "rough surface"
   ],
   [
@@ -5532,7 +5837,7 @@
    "12M0-2 b samsung a30 part2",
    803.9,
    2.62,
-   0.0805,
+   0.076,
    "rough surface"
   ],
   [
@@ -5548,7 +5853,7 @@
    "12M0-2 b samsung a30 part2",
    930.95,
    4.32,
-   0.0952,
+   0.31,
    "pothole"
   ],
   [
@@ -5580,7 +5885,7 @@
    "12M0-2 b samsung a30 part2",
    1137.13,
    3.06,
-   0.0,
+   0.016,
    "rough surface"
   ],
   [
@@ -5596,7 +5901,7 @@
    "12M0-2 b samsung a30 part4",
    1967.45,
    2.77,
-   0.0,
+   0.007,
    "speed bump"
   ],
   [
@@ -5612,7 +5917,7 @@
    "12M0-2 b samsung a30 part4",
    2015.7,
    3.2,
-   0.0,
+   0.017,
    "rough surface"
   ],
   [
@@ -5636,7 +5941,7 @@
    "12M0-2 b samsung a30 part4",
    2046.31,
    3.09,
-   0.0313,
+   0.02,
    "rough surface"
   ],
   [
@@ -5644,7 +5949,7 @@
    "12M0-2 b samsung a30 part4",
    2052.92,
    2.62,
-   0.0759,
+   0.275,
    "rough surface"
   ],
   [
@@ -5652,7 +5957,7 @@
    "12M0-2 b samsung a30 part4",
    2059.07,
    3.01,
-   0.0838,
+   0.185,
    "rough surface"
   ],
   [
@@ -5660,7 +5965,7 @@
    "12M0-2 b samsung a30 part4",
    2064.57,
    4.31,
-   0.0158,
+   0.037,
    "pothole"
   ],
   [
@@ -5676,7 +5981,7 @@
    "12M0-2 b samsung a30 part4",
    2077.22,
    3.26,
-   0.0,
+   0.035,
    "rough surface"
   ],
   [
@@ -5684,7 +5989,7 @@
    "12M0-2 b samsung a30 part4",
    2085.91,
    3.52,
-   0.0,
+   0.039,
    "pothole"
   ],
   [
@@ -5692,7 +5997,7 @@
    "12M0-2 b samsung a30 part4",
    2092.5,
    3.14,
-   0.0787,
+   0.212,
    "rough surface"
   ],
   [
@@ -5700,7 +6005,7 @@
    "12M0-2 b samsung a30 part4",
    2097.95,
    3.49,
-   0.01,
+   0.019,
    "rough surface"
   ],
   [
@@ -5716,7 +6021,7 @@
    "12M0-2 b samsung a30 part4",
    2126.2,
    3.38,
-   0.0086,
+   0.016,
    "rough surface"
   ],
   [
@@ -5732,7 +6037,7 @@
    "12M0-2 d zen max part2",
    950.36,
    2.64,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -5740,7 +6045,7 @@
    "12M0-2 d zen max part3",
    1579.29,
    2.51,
-   0.0,
+   0.003,
    "pothole"
   ],
   [
@@ -5748,7 +6053,7 @@
    "12M0-2 e motorola part2",
    1345.41,
    2.82,
-   0.0,
+   0.006,
    "rough surface"
   ],
   [
@@ -5756,7 +6061,7 @@
    "12M0-2 e motorola part2",
    1600.56,
    2.99,
-   0.053,
+   0.269,
    "human movement"
   ],
   [
@@ -5772,7 +6077,7 @@
    "measurement_05",
    44.11,
    3.33,
-   0.269,
+   0.409,
    "driving along a stone route"
   ],
   [
@@ -5780,7 +6085,7 @@
    "measurement_05",
    50.09,
    3.35,
-   0.072,
+   0.08,
    "driving along a stone route"
   ],
   [
@@ -5788,7 +6093,7 @@
    "measurement_05",
    55.98,
    3.62,
-   0.082,
+   0.09,
    "driving along a stone route"
   ],
   [
@@ -5796,7 +6101,7 @@
    "measurement_05",
    61.96,
    3.69,
-   0.032,
+   0.011,
    "driving along a stone route"
   ],
   [
@@ -5804,7 +6109,7 @@
    "measurement_05",
    67.25,
    4.65,
-   0.279,
+   0.192,
    "driving along a stone route"
   ],
   [
@@ -5812,7 +6117,7 @@
    "measurement_05",
    73.24,
    3.77,
-   0.22,
+   0.164,
    "driving along a stone route"
   ],
   [
@@ -5820,7 +6125,7 @@
    "measurement_05",
    79.0,
    3.76,
-   0.197,
+   0.187,
    "driving along a stone route"
   ],
   [
@@ -5828,7 +6133,7 @@
    "measurement_05",
    84.83,
    3.2,
-   0.007,
+   0.019,
    "driving along a stone route"
   ],
   [
@@ -5844,7 +6149,7 @@
    "measurement_05",
    106.52,
    3.29,
-   0.013,
+   0.045,
    "driving along an asphalt route"
   ],
   [
@@ -5852,7 +6157,7 @@
    "measurement_05",
    128.89,
    2.7,
-   0.025,
+   0.064,
    "driving along an asphalt route"
   ],
   [
@@ -5860,7 +6165,7 @@
    "measurement_05",
    134.96,
    2.56,
-   0.0,
+   0.018,
    "driving along an asphalt route"
   ],
   [
@@ -5868,7 +6173,7 @@
    "measurement_05",
    167.18,
    2.9,
-   0.03,
+   0.079,
    "driving along an asphalt route"
   ],
   [
@@ -5876,7 +6181,7 @@
    "measurement_05",
    180.42,
    2.58,
-   0.032,
+   0.071,
    "driving along an asphalt route"
   ],
   [
@@ -5884,7 +6189,7 @@
    "measurement_05",
    186.83,
    4.5,
-   0.035,
+   0.036,
    "driving along an asphalt route"
   ],
   [
@@ -5892,7 +6197,7 @@
    "measurement_05",
    194.95,
    2.93,
-   0.0,
+   0.03,
    "driving along an asphalt route"
   ],
   [
@@ -5900,7 +6205,7 @@
    "measurement_05",
    202.36,
    2.63,
-   0.03,
+   0.053,
    "driving along an asphalt route"
   ],
   [
@@ -5908,7 +6213,7 @@
    "measurement_05",
    212.86,
    3.9,
-   0.017,
+   0.02,
    "driving along an asphalt route"
   ],
   [
@@ -5916,7 +6221,7 @@
    "measurement_05",
    218.52,
    3.64,
-   0.217,
+   0.236,
    "driving along a stone route"
   ],
   [
@@ -5924,7 +6229,7 @@
    "measurement_05",
    223.58,
    3.62,
-   0.212,
+   0.178,
    "driving along a stone route"
   ],
   [
@@ -5932,7 +6237,7 @@
    "measurement_05",
    229.02,
    4.4,
-   0.307,
+   0.374,
    "driving along a stone route"
   ],
   [
@@ -5940,7 +6245,7 @@
    "measurement_05",
    234.22,
    4.28,
-   0.202,
+   0.144,
    "driving along a stone route"
   ],
   [
@@ -5948,7 +6253,7 @@
    "measurement_05",
    239.73,
    4.85,
-   0.301,
+   0.388,
    "driving along a stone route"
   ],
   [
@@ -5956,7 +6261,7 @@
    "measurement_05",
    245.79,
    3.18,
-   0.282,
+   0.326,
    "return to the car park"
   ],
   [
@@ -5964,7 +6269,7 @@
    "measurement_06",
    12.18,
    3.92,
-   0.134,
+   0.172,
    "driving along a stone route"
   ],
   [
@@ -5972,7 +6277,7 @@
    "measurement_06",
    17.35,
    3.24,
-   0.267,
+   0.255,
    "driving along a stone route"
   ],
   [
@@ -5980,7 +6285,7 @@
    "measurement_06",
    23.05,
    4.06,
-   0.282,
+   0.348,
    "driving along a stone route"
   ],
   [
@@ -5988,7 +6293,7 @@
    "measurement_06",
    28.58,
    4.01,
-   0.169,
+   0.162,
    "driving along a stone route"
   ],
   [
@@ -5996,7 +6301,7 @@
    "measurement_06",
    33.68,
    3.34,
-   0.145,
+   0.099,
    "driving along a stone route"
   ],
   [
@@ -6004,7 +6309,7 @@
    "measurement_06",
    38.95,
    3.95,
-   0.241,
+   0.188,
    "driving along a stone route"
   ],
   [
@@ -6012,7 +6317,7 @@
    "measurement_06",
    44.47,
    3.2,
-   0.199,
+   0.211,
    "driving along a stone route"
   ],
   [
@@ -6020,7 +6325,7 @@
    "measurement_06",
    49.48,
    3.86,
-   0.114,
+   0.129,
    "driving along a stone route"
   ],
   [
@@ -6028,7 +6333,7 @@
    "measurement_06",
    63.07,
    3.32,
-   0.03,
+   0.05,
    "driving along an asphalt route"
   ],
   [
@@ -6036,7 +6341,7 @@
    "measurement_06",
    84.21,
    2.57,
-   0.016,
+   0.015,
    "driving along an asphalt route"
   ],
   [
@@ -6044,7 +6349,7 @@
    "measurement_06",
    102.01,
    2.82,
-   0.054,
+   0.095,
    "driving along an asphalt route"
   ],
   [
@@ -6052,7 +6357,7 @@
    "measurement_06",
    141.36,
    2.52,
-   0.079,
+   0.106,
    "driving along an asphalt route"
   ],
   [
@@ -6060,7 +6365,7 @@
    "measurement_06",
    162.99,
    2.82,
-   0.054,
+   0.1,
    "driving along an asphalt route"
   ],
   [
@@ -6068,7 +6373,7 @@
    "measurement_06",
    168.36,
    3.16,
-   0.064,
+   0.095,
    "driving along an asphalt route"
   ],
   [
@@ -6076,7 +6381,7 @@
    "measurement_06",
    177.15,
    3.73,
-   0.118,
+   0.132,
    "driving along an asphalt route"
   ],
   [
@@ -6084,7 +6389,7 @@
    "measurement_06",
    182.17,
    2.64,
-   0.252,
+   0.287,
    "driving along a stone route"
   ],
   [
@@ -6092,7 +6397,7 @@
    "measurement_06",
    187.17,
    3.7,
-   0.389,
+   0.357,
    "driving along a stone route"
   ],
   [
@@ -6100,7 +6405,7 @@
    "measurement_06",
    192.7,
    3.52,
-   0.069,
+   0.106,
    "driving along a stone route"
   ],
   [
@@ -6108,7 +6413,7 @@
    "measurement_06",
    198.11,
    3.84,
-   0.132,
+   0.101,
    "driving along a stone route"
   ],
   [
@@ -6116,7 +6421,7 @@
    "measurement_06",
    203.85,
    4.51,
-   0.317,
+   0.301,
    "driving along a stone route"
   ],
   [
@@ -6124,7 +6429,7 @@
    "measurement_06",
    209.05,
    3.32,
-   0.272,
+   0.292,
    "driving along a stone route"
   ],
   [
@@ -6132,7 +6437,7 @@
    "measurement_06",
    214.46,
    2.55,
-   0.07,
+   0.103,
    "driving along a stone route"
   ],
   [
@@ -6140,7 +6445,7 @@
    "measurement_07",
    13.64,
    3.84,
-   0.333,
+   0.289,
    "driving along a stone route"
   ],
   [
@@ -6148,7 +6453,7 @@
    "measurement_07",
    19.55,
    3.39,
-   0.334,
+   0.356,
    "driving along a stone route"
   ],
   [
@@ -6156,7 +6461,7 @@
    "measurement_07",
    25.38,
    3.26,
-   0.304,
+   0.248,
    "driving along a stone route"
   ],
   [
@@ -6164,7 +6469,7 @@
    "measurement_07",
    31.35,
    4.61,
-   0.332,
+   0.273,
    "driving along a stone route"
   ],
   [
@@ -6172,7 +6477,7 @@
    "measurement_07",
    36.72,
    3.96,
-   0.212,
+   0.208,
    "driving along a stone route"
   ],
   [
@@ -6180,7 +6485,7 @@
    "measurement_07",
    41.97,
    3.65,
-   0.34,
+   0.401,
    "driving along a stone route"
   ],
   [
@@ -6188,7 +6493,7 @@
    "measurement_07",
    47.25,
    5.0,
-   0.225,
+   0.15,
    "driving along a stone route"
   ],
   [
@@ -6196,7 +6501,7 @@
    "measurement_07",
    52.5,
    3.66,
-   0.312,
+   0.383,
    "driving along a stone route"
   ],
   [
@@ -6204,7 +6509,7 @@
    "measurement_07",
    58.34,
    3.32,
-   0.019,
+   0.007,
    "driving along an asphalt route"
   ],
   [
@@ -6212,7 +6517,7 @@
    "measurement_07",
    73.55,
    2.91,
-   0.003,
+   0.012,
    "driving along an asphalt route"
   ],
   [
@@ -6220,7 +6525,7 @@
    "measurement_07",
    105.88,
    2.82,
-   0.0,
+   0.004,
    "driving along an asphalt route"
   ],
   [
@@ -6228,7 +6533,7 @@
    "measurement_07",
    177.05,
    2.75,
-   0.019,
+   0.032,
    "driving along an asphalt route"
   ],
   [
@@ -6236,7 +6541,7 @@
    "measurement_07",
    197.88,
    3.61,
-   0.025,
+   0.031,
    "driving along an asphalt route"
   ],
   [
@@ -6244,7 +6549,7 @@
    "measurement_07",
    203.73,
    2.82,
-   0.025,
+   0.069,
    "driving along an asphalt route"
   ],
   [
@@ -6252,7 +6557,7 @@
    "measurement_07",
    212.04,
    4.05,
-   0.265,
+   0.344,
    "driving along a stone route"
   ],
   [
@@ -6260,7 +6565,7 @@
    "measurement_07",
    217.05,
    3.18,
-   0.013,
+   0.002,
    "driving along a stone route"
   ],
   [
@@ -6268,7 +6573,7 @@
    "measurement_07",
    223.06,
    3.98,
-   0.299,
+   0.349,
    "driving along a stone route"
   ],
   [
@@ -6276,7 +6581,7 @@
    "measurement_07",
    228.18,
    3.95,
-   0.184,
+   0.15,
    "driving along a stone route"
   ],
   [
@@ -6284,7 +6589,7 @@
    "measurement_07",
    233.54,
    4.42,
-   0.362,
+   0.328,
    "driving along a stone route"
   ],
   [
@@ -6292,7 +6597,7 @@
    "measurement_07",
    238.54,
    3.59,
-   0.268,
+   0.238,
    "driving along a stone route"
   ],
   [
@@ -6300,7 +6605,7 @@
    "measurement_07",
    244.42,
    2.62,
-   0.262,
+   0.387,
    "driving along a stone route"
   ],
   [
@@ -6308,7 +6613,7 @@
    "measurement_07",
    250.34,
    3.71,
-   0.262,
+   0.375,
    "driving along a stone route"
   ],
   [
@@ -6316,7 +6621,7 @@
    "measurement_08",
    85.5,
    3.3,
-   0.062,
+   0.119,
    "(before first labelled event)"
   ],
   [
@@ -6324,7 +6629,7 @@
    "drive_06",
    1.34,
    2.78,
-   0.025,
+   0.031,
    "no labelled clip within 2 s"
   ]
  ],
@@ -6333,9 +6638,9 @@
   "recording",
   "t_s",
   "peak_g",
-  "crash_prob_v3",
+  "crash_prob_v4",
   "label"
  ],
  "speed_note": "Speed matters to the model (speed before/after the hit). Indonesian motorcycle rides and comma2k19 have real GPS/CAN speed. Witulska motorbike speeds are approximate (documented cruise speeds, 15 km/h assumed in the car park and U-turn). Car sets without speed use 0, which the app also sees when GPS is lost.",
- "seconds": 74.3
+ "seconds": 26.8
 }

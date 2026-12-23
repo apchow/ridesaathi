@@ -27,7 +27,7 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 
 | Component | Code | Status |
 |---|---|---|
-| Crash classifier + rule baseline | `ridesaathi/crash/` | Working; simulated crashes plus 376 real no-crash moments from public rides |
+| Crash classifier + rule baseline | `ridesaathi/crash/` | Working; trained on simulated data, checked on 4.8 h of real public rides |
 | Classify a real recording | `ridesaathi/crash/classify_csv.py`, `real_check.py` | Run on 4.8 h of real two-wheeler riding and 1.9 h of car driving |
 | Hazard time-to-collision | `ridesaathi/hazard/ttc.py`, `app/js/camera.js` | Working; replayed on real road video; pauses when too dark |
 | Helmet prompts (Hindi, English) | `ridesaathi/voice/prompts.py` | Working (espeak-ng) |
@@ -53,7 +53,7 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 
 The simple rule misses crashes where the bike stays upright. A loose mount is the worst case: the phone slipping in its holder looks like a fall. "Are you okay?" starts about 2 s after the impact (early model), and the SOS still needs the full model's confirmation. Real data will be harder than simulated data.
 
-**Crash checks on real riding** (public phone recordings with no crashes in them: 4.6 h of motorbike rides in Indonesia and 9 min in Poland; plus 1.9 h of car driving). We count every "Are you okay?" the rider would hear, including the early 2 s check. The previous model started 80 checks in 4.8 h of two-wheeler riding (16.8 an hour). Training on 376 real no-crash moments from the Indonesian rides cut that to 25 (5.2 an hour). On Indonesian rides the model never saw (each ride session held out in turn) it is 7 checks in 4.6 h (1.5 an hour). The weak spot is fast riding on cobblestones in Poland, never used in training: 18 checks in 9 minutes. Car driving: none. These recordings have no crashes, so they measure false checks only.
+**Crash checks on real riding** (public phone recordings with no crashes in them: 4.6 h of motorbike rides in Indonesia and 9 min in Poland; plus 1.9 h of car driving). We count every "Are you okay?" the rider would hear, including the early 2 s check. The model has never seen any of these rides. It starts 80 checks in 4.8 h of two-wheeler riding (16.8 an hour; 95% interval 13.3 to 20.8). An earlier version that also trained on the Indonesian rides got this to 5.2 an hour, but that dataset has no licence file, so we took it out; licensed real riding from our pilot is the fix. The worst case is fast riding on cobblestones in Poland: 20 checks in 9 minutes. Car driving: none. These recordings have no crashes, so they measure false checks only.
 
 **Camera alert on real video.** The app's own camera code was replayed over about 2 minutes of public daytime car dashcam video (four clips, MIT-licensed): vehicles were detected in 299 of 623 frames and no alert fired. On one real night ride (5.5 minutes) it raised 6 alerts and all were false (parked bikes, people at the roadside, a shadow), so the camera now also pauses when the picture is too dark; that pause works on a darkened clip but is not yet tuned on real night video.
 
@@ -83,7 +83,7 @@ Phone crash detection exists (several phones and watches ship it), as do dashcam
 | Situation | Effect | Mitigation |
 |---|---|---|
 | Night, rain, glare | Camera unreliable; on one real night clip, 6 alerts and all were false | Camera alerts pause when the picture is too dark or the detector is unsure; crash detection does not use the camera |
-| Rough rural roads | More false crash checks (5.2 an hour on real riding; far more on cobblestones) | 20 s voice cancel; pilot measures checks per 100 km on Indian roads |
+| Rough rural roads | More false crash checks (16.8 an hour on real riding; far more on cobblestones) | 20 s voice cancel; pilot measures checks per 100 km on Indian roads |
 | Phone in a pocket or bag | Signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Stated plainly; SOS still goes when anyone passes |
 | Phone destroyed or thrown | No SOS | Optional helmet pod (pilot item) |

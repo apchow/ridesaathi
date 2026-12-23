@@ -515,7 +515,7 @@
     <div class="real-card" id="cr-real"></div>
   </div>
   <footer class="foot src"><span id="cr-src">outputs/crash_report.json</span><span class="chip sim">simulated traces, not field accuracy</span></footer>
-  <aside class="notes">The model catches crashes where the bike stays upright; a threshold rule misses most of those. On rougher roads, two hard cases raise false alarms: that is why every alert starts a 20-second voice check, so a false alarm costs a "cancel", not an ambulance. On 4.8 hours of real two-wheeler riding with no crash in it, the model starts about 5 checks an hour, down from about 17 before we trained on real rides; fast riding on cobblestones is the weak spot.</aside>
+  <aside class="notes">The model catches crashes where the bike stays upright; a threshold rule misses most of those. On rougher roads, two hard cases raise false alarms: that is why every alert starts a 20-second voice check, so a false alarm costs a "cancel", not an ambulance. On 4.8 hours of real two-wheeler riding with no crash in it, the model, which never saw those rides, starts about 17 checks an hour; each costs the rider one "I'm okay". Training on licensed real rides from the pilot is how that comes down; fast riding on cobblestones is the worst case.</aside>
 </section>
 
 <!-- 9 ─────────────────────────────── RELAY EVIDENCE -->
@@ -596,7 +596,7 @@
     <thead><tr><th>Situation</th><th>What happens</th><th>What we do</th></tr></thead>
     <tbody>
       <tr><td>Night, rain, glare, dirty lens</td><td>Camera detection becomes unreliable</td><td>Camera alerts pause and say so; crash check needs no camera</td></tr>
-      <tr><td>Roads rougher than any training data</td><td>False alarms rise to <span data-bind="cr.veryRoughFa"></span> (simulated)</td><td>20 s voice cancel; on 4.8 h of real riding, <span data-bind="rd.checksPerHour">5.2</span> checks an hour</td></tr>
+      <tr><td>Roads rougher than any training data</td><td>False alarms rise to <span data-bind="cr.veryRoughFa"></span> (simulated)</td><td>20 s voice cancel; on 4.8 h of real riding, <span data-bind="rd.checksPerHour">16.8</span> checks an hour</td></tr>
       <tr><td>Loose phone mount</td><td>False alarms rise to <span data-bind="cr.looseFa"></span> (simulated)</td><td>App asks for a firm mount; pilot collects loose-mount data</td></tr>
       <tr><td>Phone in a pocket or bag</td><td>Motion differs from the mounted training data</td><td>Not claimed yet; needs real data</td></tr>
       <tr><td>Alone, no signal, quiet road</td><td>The relay can take over an hour</td><td>Said plainly in the app; the SOS leaves when anyone passes</td></tr>

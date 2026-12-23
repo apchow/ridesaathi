@@ -2,13 +2,11 @@
 
 > Every number on this page comes from **simulated** motion traces (`ridesaathi/crash/simulate.py`), except where it says real. None of it is field accuracy. Read the figures as "what this approach can do on clean simulated data", an upper bound to be checked on real rides.
 
-## v3 (current): real no-crash riding in training
+## v4 (current): the v2 recipe, simulated training only
 
-- **What changed:** the same v2 recipe plus **376 real no-crash moments** (hits above 2.5 g) from public Indonesian motorbike rides, labelled non-crash, in both the 4.5 s model and the 2.0 s early check. Only derived features are committed: `data/real/no_crash_windows_indonesia.csv`.
-- **Threshold 0.30** (v2: 0.31), picked by the unchanged rule below. The early check's threshold is now 0.51 (v2: 0.55), also by its unchanged rule.
-- **Simulated tests, v3 vs v2 retrained in the same run:** crashes caught 99.8% on every set; false alarms on very rough roads 9.1% (v2 10.9%), loose mount 17.6% (v2 18.9%), held-out 0.07% (0.14%), rough 1.1% (1.1%).
-- **Real riding** (no crashes in it; Indonesia scored leave one session out, Poland never trained on): "Are you okay?" checks fell from 80 to 25 in 4.8 hours. Details: `docs/real_data_check.md`.
-- The sections below describe v2, which v3 builds on; their tables are v2's own numbers.
+- **What changed:** v3 added 376 real no-crash moments from public Indonesian motorbike rides to training. That dataset has no licence file, so v4 takes them out again. v4 is the v2 recipe: simulated traces only, threshold 0.31, early-check threshold 0.55. No real recording is in training.
+- **Real riding** (no crashes in it, none of it in training): 80 "Are you okay?" checks in 4.8 hours, 16.8 an hour (v3: 25, 5.2 an hour). Details: `docs/real_data_check.md`.
+- The sections below describe v2, which is v4's recipe; their tables are v2's own numbers.
 
 ## In one minute
 
@@ -171,7 +169,7 @@ Each d gets its own forest and its own threshold, from the same recipe and rule.
 ## Reproduce
 
 ```bash
-python -m ridesaathi.crash.model           # trains v3, v2 and v1, writes outputs/crash_report.json and crash_model.joblib (about 20 s)
+python -m ridesaathi.crash.model           # trains v4 (the v2 recipe) and v1, writes outputs/crash_report.json and crash_model.joblib (about 20 s)
 python -m ridesaathi.crash.latency_study   # writes outputs/latency_study.json and .png (about 1 minute)
 pytest -q tests/test_crash.py              # 10 tests, about 7 s
 ```

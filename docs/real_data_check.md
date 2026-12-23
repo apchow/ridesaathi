@@ -1,64 +1,56 @@
 # Does the crash model false-alarm on real roads?
 
-`python -m ridesaathi.crash.real_check` runs the shipped crash model (v3, `outputs/crash_model.joblib`,
-threshold 0.30 from `ridesaathi/crash/model.py`) and the early check (fast lane, threshold 0.51) over
+`python -m ridesaathi.crash.real_check` runs the shipped crash model (v4, `outputs/crash_model.joblib`,
+threshold 0.31 from `ridesaathi/crash/model.py`) and the early check (fast lane, threshold 0.55) over
 **real** phone recordings of normal riding and driving. It writes `outputs/real_data_check.json`.
-`--write-negatives` first rebuilds `data/real/no_crash_windows_indonesia.csv` from the downloaded rides.
 
 **None of these recordings contains a crash.** Every hit the model flags is a false alarm.
 
-## What changed in v3, and how we keep the test honest
+## No real ride is in training
 
-v1 and v2 were trained on simulated traces only. v3 adds **376 real no-crash moments** (hits above 2.5 g)
-from the Indonesian rides to training, as non-crash examples, for both the full model and the early check.
-Only derived features are committed (`data/real/no_crash_windows_indonesia.csv`), never the recordings.
+v4 is trained on simulated traces only (the v2 recipe). Every recording on this page is unseen test data.
 
-Training on the test data would make the numbers meaningless, so:
-
-- **Indonesia is scored leave one session out.** For each of the 7 recording sessions, a model is trained
-  without that session (its four phones held out together, since they recorded the same ride) and scores
-  only that session. The table below uses those held-out scores.
-- **Poland and the car drives are never used in training.** They are the test from a country and road the
-  model has not seen.
-- **The threshold rule did not change** (highest threshold with 99% recall on the simulated validation set,
-  at 95% confidence). It now gives 0.30, against 0.31 for v2. The early check's rule did not change either
-  (at most 0.1% of simulated non-crash events start early); it now gives 0.51, against 0.55.
+v3 also trained on 376 real no-crash moments from the Indonesian rides (scored here leave one session out).
+That cut the voice checks on real two-wheeler riding to 25 in 4.8 hours (5.2 per hour), and on Indonesian
+sessions it never saw to 7 (1.5 per hour). But the Indonesian dataset has no licence file, so v4 takes
+those rows out of training and out of the repo. The Indonesian rides are now test data only, like the rest.
 
 A **voice check** is any "Are you okay?" the rider hears: started by the early check at 2.0 s, or by the full
 model at 4.5 s. The full model withdraws an early check it disagrees with, but the rider still heard it, so
-it is counted. Earlier versions of this page counted only the full model; the early check alone would have
-started 85 checks on these hits with the old model.
+it is counted.
 
 ## Short answer
 
-| Real data (no crashes) | Hours | km | Hits above 2.5 g | Voice checks v3 | Per hour [95% CI] | Reach SOS countdown v3 | Voice checks, previous model (v2) |
+| Real data (no crashes) | Hours | km | Hits above 2.5 g | Voice checks | Per hour [95% CI] | Reach SOS countdown | Voice checks, v3 (trained on Indonesia) |
 |---|---|---|---|---|---|---|---|
-| Motorcycle, phone on the handlebar (Indonesia, held out) | 1.10 | 23.9 | 119 | 4 | 3.6 [1.0-9.3] | 1 | 14 |
-| Motorcycle, phone in the shirt pocket (Indonesia, held out) | 1.19 | 21.6 | 51 | 0 | 0 [0-3.1] | 0 | 8 |
-| Motorcycle, phone placement not stated (Indonesia, held out) | 2.33 | 48.1 | 192 | 3 | 1.3 [0.3-3.8] | 2 | 38 |
-| Motorbike on cobblestone and asphalt, 50-80 km/h (Poland, never trained on) | 0.15 | ~7 (approx.) | 46 | 18 | 120 [71-190] | 9 | 20 |
-| **All two-wheeler riding** | **4.78** | **~101** | **408** | **25** | **5.2 [3.4-7.7]** | **12** (2.5/h) | **80** (16.8/h) |
+| Motorcycle, phone on the handlebar (Indonesia) | 1.10 | 23.9 | 119 | 14 | 12.7 [6.9-21.3] | 4 | 4 |
+| Motorcycle, phone in the shirt pocket (Indonesia) | 1.19 | 21.6 | 51 | 8 | 6.7 [2.9-13.2] | 3 | 0 |
+| Motorcycle, phone placement not stated (Indonesia) | 2.33 | 48.1 | 192 | 38 | 16.3 [11.5-22.4] | 10 | 3 |
+| Motorbike on cobblestone and asphalt, 50-80 km/h (Poland) | 0.15 | ~7 (approx.) | 46 | 20 | 133 [81-206] | 12 | 18 |
+| **All two-wheeler riding** | **4.78** | **~101** | **408** | **80** | **16.8 [13.3-20.8]** | **29** (6.1/h) | **25** (5.2/h) |
 | Car, phone on the windshield (USA, Brazil, Poland) | 1.86 | (1.0 known) | 1 | 0 | 0 [0-2.0] | 0 | 0 |
-| Walking with the phone (Indonesia, held out) | 0.14 | - | 14 | 0 | - | 0 | 9 |
+| Walking with the phone (Indonesia) | 0.14 | - | 14 | 9 | - | 2 | 0 |
 
-- **Real no-crash riding in training works on new rides from the same place.** On Indonesian sessions each
-  model never saw, voice checks fell from 60 to 7 over 4.6 hours (1.5 per hour).
-- **It does not yet carry over to cobblestones at speed.** Poland went from 20 to 18 voice checks in 9 minutes.
-  All 9 hits there that would reach the SOS countdown were on the stone route, with probabilities 0.30-0.39.
-  This is the clearest next step: real riding on more road types, ideally Indian ones.
-- **The simulated tests barely moved** (see `docs/crash_model.md`): crashes caught stays at 99.8% on every simulated test
-  set, and simulated false alarms fell a little on very rough roads (10.9% to 9.1%) and loose mounts
-  (18.9% to 17.6%), against v2 retrained in the same run. Each leave-one-session-out model keeps 99.4-99.5% simulated validation recall.
+The v3 column scored each Indonesian session with a model trained without that session.
+
+- **Most checks are on rough Indonesian streets.** Of the 17 Indonesian hits that would reach the SOS
+  countdown, 9 were potholes and 4 were the phone being handled. The other 43 Indonesian voice checks are
+  early checks that the full model then withdraws.
+- **Cobblestones at speed are the worst case.** Poland gives 20 voice checks in 9 minutes. 11 of the 12 hits
+  that would reach the SOS countdown were on the stone route, with probabilities 0.33-0.41.
+- **The fix is licensed real riding.** Training on real no-crash rides worked (v3 above), so the next step
+  is the same with data we may use: a pilot fleet on Indian roads, or a licensed set such as JIIT's.
+- **Cars stay quiet:** 1 hit in 1.9 hours, no check.
 
 ### Threshold vs false alarms (information only, not used to pick the threshold)
 
 | Threshold | Real two-wheeler hits reaching the SOS countdown, per hour | Simulated crash recall (validation) |
 |---|---|---|
-| 0.20 | 6.9 | 99.7% |
-| 0.25 | 4.6 | 99.5% |
-| **0.30 (shipped)** | **2.5** | 99.5% |
-| 0.35 | 0.6 | 99.3% |
-| 0.40 | 0.2 | 99.2% |
+| 0.20 | 19.3 | 99.7% |
+| 0.25 | 13.0 | 99.5% |
+| **0.31 (shipped)** | **6.1** | 99.5% |
+| 0.35 | 2.9 | 99.4% |
+| 0.40 | 0.6 | 99.2% |
 
 The recall column is measured on **simulated** crashes only. No real two-wheeler crash recording was
 available, so **real crash recall is not measured**. A false check costs the rider a voice cancel, not
@@ -68,7 +60,7 @@ an ambulance; no SOS goes out unless the rider stays silent for 20 s.
 
 The full list with licences is in `data/real/README.md`.
 
-- Indonesian motorcycle set (Setiawan et al. 2022). No licence file; the README asks users to cite the paper.
+- Indonesian motorcycle set (Setiawan et al. 2022). No licence file; the README asks users to cite the paper. Used as test data only.
 - Polish motorbike and car set (Witulska, CC BY 4.0).
 - Austin car drives (Stading, CC BY-NC 4.0).
 - comma2k19 example (MIT).
