@@ -47,9 +47,9 @@ Architecture and the state machine: [`architecture.md`](architecture.md).
 | Test set | Crashes caught | False alarms | Simple rule: caught |
 |---|---|---|---|
 | Same kinds of roads as training | 99.8% | 0.07% | 52% |
-| Rough roads | 99.8% | 1.1% | 55% |
-| Stress: very rough roads | 99.8% | 9.1% | 49% |
-| Stress: loose phone mount | 99.8% | 17.6% | 54% |
+| Rough roads | 99.8% | 0.9% | 55% |
+| Stress: very rough roads | 100% | 10.5% | 49% |
+| Stress: loose phone mount | 99.8% | 18.6% | 54% |
 
 The simple rule misses crashes where the bike stays upright. A loose mount is the worst case: the phone slipping in its holder looks like a fall. "Are you okay?" starts about 2 s after the impact (early model), and the SOS still needs the full model's confirmation. Real data will be harder than simulated data.
 

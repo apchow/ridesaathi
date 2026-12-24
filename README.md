@@ -69,7 +69,7 @@ node e2e/dashboards.mjs
 
 | Suite | What it covers | Result |
 |---|---|---|
-| `pytest` | crash model, near-miss engine, server API, packet, relay, router, export | 65 passed |
+| `pytest` | crash model, near-miss engine, server API, packet, relay, router, export | 67 passed |
 | `node --test app/test/` | browser engines match the Python byte for byte or to 1e-4 (features, forest, early check, TTC, router, packet, hard brakes, nudges) | 65 passed |
 | `e2e/rider_app.mjs` | demo ride end to end, cancel path, live mode via sensor hooks, offline SOS then send, dark theme | 6 of 6 |
 | `e2e/dashboards.mjs` | city map, table, chart, GeoJSON export, live SOS arrival, dark theme, no third-party requests | 31 of 31 |
@@ -194,7 +194,7 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 | Situation | What happens | What we do about it |
 |---|---|---|
 | Night, rain, glare, dirty lens | Camera detection becomes unreliable; on our one real night clip, 6 alerts and all were false | Camera alerts pause when the picture is too dark or the detector is unsure, and say so; crash detection does not use the camera. The dark pause is checked on a darkened clip, not yet tuned on real night video |
-| Loose phone mount, very rough roads | More false crash alarms (17.6%, 9.1% in simulated stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
+| Loose phone mount, very rough roads | More false crash alarms (18.6% and 10.5% in simulated stress tests) | Early check is withdrawn if the full model disagrees; 20 s voice cancel; locking mount |
 | Real roads | 16.8 "Are you okay?" checks per hour on 4.8 h of real riding the model never saw (13 on Indonesian rides; far more on fast cobblestone riding) | Train on licensed real no-crash riding from the pilot; 20 s cancel means no false SOS |
 | Phone in a bag or pocket | Motion signals differ from training | Needs real data; app asks for mount use |
 | Rider alone, no signal, quiet road | Relay may take over an hour | Shown honestly; SOS sends as soon as anyone passes or signal returns |
