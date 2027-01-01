@@ -1,5 +1,8 @@
-"""Builds docs/RideSaathi_deck.pptx (10 slides). Run: python docs/make_deck.py
-Needs python-pptx (pip install python-pptx). Figures come from outputs/."""
+"""Builds docs/RideSaathi_deck.pptx (and exports docs/RideSaathi_deck.pdf when LibreOffice is installed).
+Run: python docs/make_deck.py
+Needs python-pptx (pip install python-pptx) and optional LibreOffice (soffice) for PDF export. Figures come from outputs/."""
+import shutil
+import subprocess
 from pathlib import Path
 
 from pptx import Presentation
@@ -110,7 +113,7 @@ arrow(s, 8.05, 3.55, 0.8)
 box(s, 9.0, 1.9, 3.7, 1.1, "Signal: SOS to contacts and dispatcher")
 box(s, 9.0, 3.2, 3.7, 1.1, "No signal: Bluetooth relay via passing app phones")
 box(s, 9.0, 4.5, 3.7, 1.1, "Suggested trauma-capable hospital")
-text(s, 0.6, 5.9, 12, 0.8, ["SOS bundle: location, time, severity, last 10 s of dashcam video, suggested hospital."], size=16, color=MUTED)
+text(s, 0.6, 5.9, 12, 0.8, ["SOS alert (~2 kB JSON / 32 B relay packet): location, time, severity, suggested hospital. Any 10 s dashcam clip stays on-device and uploads separately when direct signal returns."], size=15, color=MUTED)
 
 # 5 Current stage: crash detection
 s = slide("Working proof of concept: it knows a fall from a pothole", "Current stage")
@@ -146,7 +149,7 @@ for i, (a, b) in enumerate(fails):
 s = slide("Cheap to start, simple to spread", "Feasibility, adoption and scale")
 text(s, 0.6, 1.7, 6.1, 4.8, ["Cost to rider: free app + phone mount (a few hundred ₹, approx.).",
                              "Optional: helmet headset (from ~₹1,500), Wi-Fi dashcam, helmet pod (<₹1,000 in parts, approx.).",
-                             "No server for detection; SOS is a ~2 kB message."], size=17, bullet=True)
+                             "No server for detection; Bluetooth relay carries only the ~2 kB SOS alert (dashcam clip uploads separately on direct signal)."], size=17, bullet=True)
 text(s, 6.9, 1.7, 6.0, 4.8, ["Who deploys: delivery fleets and riding groups first; then 108 operators, insurers and two-wheeler makers.",
                              "Scale: every new user is also a relay for others, so dead-zone coverage improves as adoption grows.",
                              "Needs: a checked hospital capability list per district; an alert format agreed with 108."], size=17, bullet=True)
@@ -171,3 +174,10 @@ text(s, 0.6, 5.9, 12.2, 0.9, ["Ask: a delivery fleet or riding group for the pil
 
 prs.save(OUT)
 print(OUT)
+PDF_OUT = OUT.with_suffix(".pdf")
+soffice = shutil.which("soffice") or shutil.which("libreoffice")
+if soffice:
+    subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT.parent), str(OUT)], check=True)
+    print(PDF_OUT)
+else:
+    print(f"NOTE: LibreOffice (soffice) not found; export {OUT} -> {PDF_OUT} so the linked PDF matches.")

@@ -1,0 +1,78 @@
+{
+ "what": "Real road videos replayed through the app's own camera code (app/js/camera.js: COCO-SSD lite, IoU tracker, TTC alerter, pause rules) with tools/replay_video_node.mjs on TF.js's CPU backend, 5 frames per second on the video clock.",
+ "warning": "Car dashcam footage from the USA, daytime, with no near-miss in it. It shows that the alert does not fire on ordinary traffic; it says nothing about catching a real hazard, two-wheeler footage or Indian traffic.",
+ "licence": "All four videos: MIT licence, copyright Udacity, from the GitHub repositories named below (raw.githubusercontent.com). Not committed here; download them to rerun.",
+ "dark_rule": {
+  "dark_luma": 30,
+  "hold_s": 2.0,
+  "note": "Applied to the measured brightness of each frame: no daytime clip would have paused. A copy of project_video darkened from 4 s to 9 s paused at 6.0 s (reason dark) and resumed at 9.0 s."
+ },
+ "clips": [
+  {
+   "source": "github.com/udacity/CarND-Vehicle-Detection",
+   "file": "project_video.mp4",
+   "scene": "Highway, sunny, traffic in the next lanes",
+   "seconds": 50.4,
+   "frames": 252,
+   "frames_with_a_vehicle": 165,
+   "vehicle_tracks": 34,
+   "alerts": 0,
+   "paused_low_confidence_frames": 0,
+   "luma_min": 67.1,
+   "luma_max": 128.1,
+   "longest_stretch_below_dark_luma_s": 0.0,
+   "would_pause_dark": false
+  },
+  {
+   "source": "github.com/udacity/CarND-Advanced-Lane-Lines",
+   "file": "harder_challenge_video.mp4",
+   "scene": "Winding country road, deep tree shade and glare",
+   "seconds": 48.0,
+   "frames": 240,
+   "frames_with_a_vehicle": 33,
+   "vehicle_tracks": 47,
+   "alerts": 0,
+   "paused_low_confidence_frames": 0,
+   "luma_min": 17.3,
+   "luma_max": 206.3,
+   "longest_stretch_below_dark_luma_s": 0.2,
+   "would_pause_dark": false
+  },
+  {
+   "source": "github.com/udacity/CarND-Advanced-Lane-Lines",
+   "file": "challenge_video.mp4",
+   "scene": "Highway under an overpass, shadows",
+   "seconds": 16.2,
+   "frames": 81,
+   "frames_with_a_vehicle": 58,
+   "vehicle_tracks": 68,
+   "alerts": 0,
+   "paused_low_confidence_frames": 0,
+   "luma_min": 52.2,
+   "luma_max": 147.5,
+   "longest_stretch_below_dark_luma_s": 0.0,
+   "would_pause_dark": false
+  },
+  {
+   "source": "github.com/udacity/CarND-LaneLines-P1",
+   "file": "test_videos/challenge.mp4",
+   "scene": "Highway curve, cars ahead",
+   "seconds": 10.0,
+   "frames": 50,
+   "frames_with_a_vehicle": 43,
+   "vehicle_tracks": 19,
+   "alerts": 0,
+   "paused_low_confidence_frames": 0,
+   "luma_min": 67,
+   "luma_max": 122.8,
+   "longest_stretch_below_dark_luma_s": 0.0,
+   "would_pause_dark": false
+  }
+ ],
+ "total": {
+  "seconds": 124.6,
+  "frames": 623,
+  "alerts": 0,
+  "vehicle_frames": 299
+ }
+}

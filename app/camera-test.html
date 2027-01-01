@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>RideSaathi · camera alert test</title>
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 30px; margin: 4px 0 0; }
+  .lede { margin: 0; color: var(--muted); }
+  .theme-btn { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
+  .segmented { align-self: flex-start; flex-wrap: wrap; }
+  .stage { position: relative; overflow: hidden; background: var(--panel); border-radius: var(--radius-m); min-height: 120px; }
+  .stage video, .stage canvas.media { display: block; width: 100%; height: auto; }
+  .stage #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .stage .empty { color: var(--panel-muted); padding: 44px 16px; text-align: center; font-size: 14px; }
+  .chip { position: absolute; top: 8px; right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--panel-text); background: rgba(0,0,0,.45); padding: 3px 8px; border-radius: 6px; letter-spacing: .04em; }
+  .alertband { background: var(--warn); color: #241600; border-radius: var(--radius-l); padding: 14px 16px; text-align: center; margin-top: -4px; }
+  .alertband .big { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; }
+  .alertband .hi { font-size: 18px; font-weight: 700; margin-top: 4px; }
+  .alertband .ttc { margin-top: 6px; font-size: 14px; font-weight: 600; }
+  .statusrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13.5px; }
+  .statusrow .pill.off { background: var(--surface-2); color: var(--muted); }
+  .statusrow .pill.err { background: var(--danger-soft); color: var(--danger-text); }
+  .statusmsg { color: var(--muted); font-size: 13.5px; margin-top: -6px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field input[type=number], .field select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 9px 10px; min-height: 44px; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--primary); }
+  input[type=file] { font: inherit; font-size: 14px; color: var(--muted); max-width: 100%; }
+  input[type=file]::file-selector-button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: var(--radius-s); padding: 9px 12px; margin-right: 10px; cursor: pointer; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .targets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .targets button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13.5px; }
+  .targets button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+  .card h2 { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0; padding: 12px 16px 0; }
+  .tablewrap { overflow-x: auto; }
+  #alerts { list-style: none; margin: 0; padding: 6px 16px 12px; font-size: 14px; }
+  #alerts li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  #alerts li:last-child { border-bottom: 0; }
+  #alerts .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 64px; }
+  #alerts .what { font-weight: 600; color: var(--danger-text); }
+  #alerts .none { color: var(--muted); }
+  .foot { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="strip primary"><span class="tag">Camera alert test</span><button class="theme-btn" id="themeBtn" type="button" aria-label="Change theme">Auto</button></div>
+  <div>
+    <h1 class="display">Vehicle closing ahead</h1>
+    <p class="lede">The real detector, on this device: camera or video → COCO-SSD lite → tracker → time to collision. Frames are not uploaded or saved.</p>
+  </div>
+
+  <div class="segmented" role="group" aria-label="Video source">
+    <button type="button" data-src="camera" aria-pressed="true">Camera</button>
+    <button type="button" data-src="file" aria-pressed="false">Video file</button>
+    <button type="button" data-src="synthetic" aria-pressed="false">Synthetic approach</button>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Video with detections">
+    <video id="video" playsinline muted hidden></video>
+    <canvas id="synth" class="media" width="640" height="360" hidden></canvas>
+    <canvas id="overlay" width="640" height="360"></canvas>
+    <div class="empty" id="empty">Start a source to see what the detector sees.</div>
+    <span class="chip" id="chip" hidden></span>
+  </section>
+  <div class="alertband" id="alertBand" role="alert" hidden>
+    <div class="big">Vehicle closing ahead</div>
+    <div class="hi" lang="hi">आगे गाड़ी पास आ रही है</div>
+    <div class="ttc" id="alertTtc"></div>
+  </div>
+
+  <div class="statusrow" aria-live="polite">
+    <span class="pill off" id="statePill">Idle</span>
+    <span class="mono num" id="fps">– fps</span>
+    <span class="mono num" id="infer"></span>
+    <span class="mono" id="backend"></span>
+    <span class="mono num" id="load"></span>
+  </div>
+  <div class="statusmsg" id="statusMsg"></div>
+
+  <section class="card pad panel" data-panel="camera">
+    <div class="row2">
+      <button class="btn primary" id="camStart" type="button">Start camera</button>
+      <button class="btn" id="camStop" type="button" disabled>Stop</button>
+    </div>
+    <label class="check"><input type="checkbox" id="sound" checked> Sound on alert</label>
+    <div class="foot">Mount the phone facing the road. Uses the rear camera at 640×360. Needs https (or localhost).</div>
+  </section>
+
+  <section class="card pad panel" data-panel="file" hidden>
+    <label class="field"><span class="label">Video of the road ahead</span><input type="file" id="fileInput" accept="video/*"></label>
+    <div class="grid">
+      <label class="field"><span class="label">Frames per second</span><input type="number" id="fileFps" value="10" min="2" max="30" step="1"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="fileEvery"> Every frame on a simulated clock (for slow devices)</label>
+    <div class="row2">
+      <button class="btn primary" id="fileStart" type="button" disabled>Play and detect</button>
+      <button class="btn" id="fileStop" type="button" disabled>Stop</button>
+    </div>
+  </section>
+
+  <section class="card pad panel" data-panel="synthetic" hidden>
+    <label class="field"><span class="label">Photo with a vehicle</span><input type="file" id="imgInput" accept="image/*"></label>
+    <div class="targets" id="targets" aria-label="Vehicle to approach"></div>
+    <div class="grid">
+      <label class="field"><span class="label">Start distance (m)</span><input type="number" id="d0" value="30" min="3" max="80" step="1"></label>
+      <label class="field"><span class="label">Closing speed (km/h)</span><input type="number" id="kmh" value="29" min="0" max="120" step="1"></label>
+      <label class="field"><span class="label">Sideways offset (m)</span><input type="number" id="lateral" value="0" min="-6" max="6" step="0.5"></label>
+      <label class="field"><span class="label">Frames per second</span><input type="number" id="synFps" value="15" min="2" max="30" step="1"></label>
+      <label class="field"><span class="label">Shake (px)</span><input type="number" id="shake" value="2" min="0" max="20" step="1"></label>
+      <label class="field"><span class="label">Detector region</span><select id="roi"><option value="center">Centre square</option><option value="full">Whole frame</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="synEvery" checked> Every frame on a simulated clock (results do not depend on device speed)</label>
+    <div class="row2">
+      <button class="btn primary" id="synStart" type="button" disabled>Run approach</button>
+      <button class="btn" id="synStop" type="button" disabled>Stop</button>
+    </div>
+    <div class="foot">The photo is zoomed as a pinhole camera (66° wide, 640×360) would see the vehicle getting closer at a steady speed; the true time to collision is distance ÷ speed. 0 km/h = a vehicle that keeps its distance.</div>
+  </section>
+
+  <section class="card">
+    <h2>Tracks</h2>
+    <div class="tablewrap">
+      <table class="data num" id="tracks">
+        <thead><tr><th>Track</th><th>Class</th><th>Score</th><th>Height</th><th>TTC</th><th id="trueHead" hidden>True TTC</th></tr></thead>
+        <tbody><tr><td colspan="6" class="muted">No detections yet</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Alerts</h2>
+    <ul id="alerts"><li class="none">No alerts. They are rare on purpose: only a vehicle in your path closing in under 2 s.</li></ul>
+  </section>
+
+  <p class="foot">Detector: COCO-SSD lite (SSDLite MobileNet v2, TensorFlow.js, Apache-2.0), weights stored as 8-bit (4.7 MB), loaded only on this page or when camera alerts are switched on. Distances and closing speeds are rough (they assume a typical phone lens and typical vehicle heights). Test page: not validated on real road video yet.</p>
+</main>
+
+<script type="module">
+import { startCameraAlerts, detectOnce, loadDetector, detectorInfo } from "./js/camera.js";
+
+const $ = (s) => document.querySelector(s);
+const video = $("#video"), synth = $("#synth"), overlay = $("#overlay"), octx = overlay.getContext("2d");
+const VEHICLES = ["car", "bus", "truck", "motorcycle", "bicycle"];
+const CLASS_H_M = { car: 1.5, truck: 3.2, bus: 3.1, motorcycle: 1.2, bicycle: 1.1, person: 1.7 };
+let mode = "camera", handle = null, synthSrc = null, photo = null, photoDets = [], target = null;
+let run = null; // results of the current run (for the e2e test)
+let audio = null, bandTimer = 0;
+
+/* ---- theme: auto → day → night ---- */
+const themes = ["auto", "light", "dark"];
+const themeLabel = { auto: "Auto", light: "Day", dark: "Night" };
+let theme = localStorage.getItem("rs-theme") || "auto";
+const applyTheme = () => {
+  if (theme === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  $("#themeBtn").textContent = themeLabel[theme];
+};
+$("#themeBtn").onclick = () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; localStorage.setItem("rs-theme", theme); applyTheme(); };
+applyTheme();
+
+/* ---- source tabs ---- */
+document.querySelectorAll("[data-src]").forEach((b) => b.addEventListener("click", async () => {
+  await stopAll();
+  mode = b.dataset.src;
+  document.querySelectorAll("[data-src]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== mode; });
+  $("#trueHead").hidden = mode !== "synthetic";
+  showMedia(null);
+  if (mode === "synthetic" && photo && target) drawSynthPreview();
+}));
+
+function showMedia(el) {
+  video.hidden = el !== video;
+  synth.hidden = el !== synth;
+  $("#empty").hidden = !!el;
+  $("#chip").hidden = !el;
+  if (!el) clearOverlay();
+}
+
+/* ---- status ---- */
+const pillClass = { loading: "info", running: "ok", paused: "warn", error: "err", idle: "off" };
+function onStatus(s) {
+  const pill = $("#statePill");
+  pill.className = "pill " + (pillClass[s.state] || "off");
+  pill.textContent = { loading: "Loading", running: "Watching", paused: "Paused", error: "Error" }[s.state] || s.state;
+  $("#statusMsg").textContent = s.message || "";
+  if (s.fps) $("#fps").textContent = `${s.fps.toFixed(1)} fps`;
+  if (s.infer_ms) $("#infer").textContent = `${s.infer_ms} ms/frame`;
+  if (s.backend) $("#backend").textContent = s.backend === "webgl" ? "WebGL (GPU)" : "CPU (slow)";
+  if (run) run.statuses.push({ state: s.state, reason: s.reason || null, message: s.message });
+}
+function setIdle(msg = "") {
+  onStatus({ state: "idle", message: msg });
+  $("#statePill").textContent = "Idle";
+}
+async function showLoad() {
+  const i = await detectorInfo();
+  if (i) $("#load").textContent = `model ready in ${(i.total_ms / 1000).toFixed(1)} s`;
+}
+
+/* ---- overlay ---- */
+function clearOverlay() { octx.clearRect(0, 0, overlay.width, overlay.height); }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawOverlay(dets, info) {
+  if (overlay.width !== info.frameW || overlay.height !== info.frameH) { overlay.width = info.frameW; overlay.height = info.frameH; }
+  clearOverlay();
+  const k = info.frameW / 640;
+  octx.lineWidth = Math.max(2, 2.5 * k);
+  octx.setLineDash([6 * k, 6 * k]);
+  octx.strokeStyle = "rgba(255,255,255,.35)";
+  octx.strokeRect(info.roi.x + 1, info.roi.y + 1, info.roi.w - 2, info.roi.h - 2);
+  octx.setLineDash([]);
+  octx.font = `600 ${Math.round(12 * k)}px ${css("--font-body") || "sans-serif"}`;
+  for (const d of dets) {
+    const closing = d.ttc_s !== null && d.ttc_s < 4;
+    const col = d.score < 0.5 ? "rgba(200,200,200,.7)" : closing ? css("--warn") : css("--ok-bright");
+    octx.strokeStyle = col;
+    octx.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1);
+    const label = `${d.cls} · ${d.score.toFixed(2)} · #${d.trackId}${d.ttc_s !== null ? ` · ${d.ttc_s.toFixed(1)} s` : ""}`;
+    const tw = octx.measureText(label).width + 10 * k, th = 18 * k;
+    const ly = d.y1 - th < 0 ? d.y1 : d.y1 - th;
+    octx.fillStyle = col;
+    octx.fillRect(d.x1 - 1, ly, tw, th);
+    octx.fillStyle = "#1c2321";
+    octx.fillText(label, d.x1 + 4 * k, ly + 13 * k);
+  }
+  if (info.paused) {
+    octx.fillStyle = "rgba(0,0,0,.45)";
+    octx.fillRect(0, 0, info.frameW, 26 * k);
+    octx.fillStyle = "#fff";
+    octx.fillText("Camera alerts paused: low confidence", 8 * k, 17 * k);
+  }
+}
+
+/* ---- tracks table ---- */
+function renderTracks(dets, info) {
+  const tb = $("#tracks tbody");
+  const truth = info.frame && Number.isFinite(info.frame.trueTTC) ? info.frame.trueTTC : null;
+  if (!dets.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">No vehicles or people in view</td></tr>`; return; }
+  tb.innerHTML = dets.map((d) => `<tr><td>#${d.trackId}</td><td>${d.cls}</td><td>${d.score.toFixed(2)}</td><td>${Math.round(d.y2 - d.y1)} px</td>` +
+    `<td>${d.ttc_s === null ? "–" : d.ttc_s.toFixed(2) + " s"}</td>${mode === "synthetic" ? `<td>${d.isTarget && truth !== null ? truth.toFixed(2) + " s" : ""}</td>` : ""}</tr>`).join("");
+}
+
+/* ---- alerts ---- */
+function beep() {
+  if (!$("#sound").checked || !audio) return;
+  const t = audio.currentTime;
+  for (const [dt, f] of [[0, 880], [0.18, 880]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + dt);
+    g.gain.exponentialRampToValueAtTime(0.3, t + dt + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.14);
+    o.connect(g).connect(audio.destination);
+    o.start(t + dt);
+    o.stop(t + dt + 0.15);
+  }
+}
+function unlockAudio() {
+  try { audio = audio || new AudioContext(); audio.resume(); } catch (e) { audio = null; }
+}
+function onAlert(a) {
+  const truth = synthSrc ? synthSrc.geometry(a.t) : null;
+  const rec = { ...a, trueTTC: truth ? truth.ttc : null, d: truth ? truth.d : null };
+  if (run) run.alerts.push(rec);
+  const ul = $("#alerts");
+  if (ul.querySelector(".none")) ul.innerHTML = "";
+  const li = document.createElement("li");
+  const rough = a.distance_m ? ` · ~${a.distance_m} m · closing ~${a.closing_kmh} km/h` : "";
+  li.innerHTML = `<span class="when">t ${a.t.toFixed(2)} s</span><span class="what">TTC ${a.ttc_s.toFixed(2)} s</span><span>${a.cls} #${a.trackId}${rough}</span>` +
+    (truth ? `<span class="muted">(simulated: true TTC ${truth.ttc.toFixed(2)} s at ${truth.d.toFixed(1)} m)</span>` : "");
+  ul.prepend(li);
+  $("#alertTtc").textContent = `Time to collision ${a.ttc_s.toFixed(1)} s` + (a.closing_kmh ? ` · closing ~${a.closing_kmh} km/h` : "");
+  $("#alertBand").hidden = false;
+  clearTimeout(bandTimer);
+  bandTimer = setTimeout(() => { $("#alertBand").hidden = true; }, 2500);
+  beep();
+}
+function resetLog() {
+  $("#alerts").innerHTML = `<li class="none">No alerts yet.</li>`;
+  $("#alertBand").hidden = true;
+}
+
+/* ---- per-frame hook ---- */
+function iou(a, b) {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h);
+}
+function onDetections(dets, info) {
+  if (info.frame && info.frame.targetBox) {
+    let best = null, bv = 0.3;
+    for (const d of dets) {
+      if (!VEHICLES.includes(d.cls)) continue;
+      const v = iou([d.x1, d.y1, d.x2, d.y2], info.frame.targetBox);
+      if (v > bv) { bv = v; best = d; }
+    }
+    if (best) best.isTarget = true;
+    if (run) run.frames.push({ t: info.t, d: info.frame.d, trueTTC: info.frame.trueTTC, n: dets.length, target: best ? { trackId: best.trackId, cls: best.cls, score: best.score, h: best.y2 - best.y1, w: best.x2 - best.x1, cx: (best.x1 + best.x2) / 2, ttc_s: best.ttc_s, iou: bv } : null, infer_ms: info.infer_ms });
+  } else if (run) {
+    run.frames.push({ t: info.t, n: dets.length, dets: dets.map((d) => ({ trackId: d.trackId, cls: d.cls, score: +d.score.toFixed(3), h: Math.round(d.y2 - d.y1), cx: Math.round((d.x1 + d.x2) / 2), ttc_s: d.ttc_s })), infer_ms: info.infer_ms, paused: info.paused });
+  }
+  drawOverlay(dets, info);
+  renderTracks(dets, info);
+  $("#chip").textContent = `${info.frameW}×${info.frameH} · ${Math.round(info.infer_ms)} ms`;
+}
+
+function newRun(kind, params = {}) {
+  run = { kind, params, alerts: [], frames: [], statuses: [], startedWall: performance.now() };
+  resetLog();
+  return run;
+}
+async function finishRun() {
+  if (!run) return null;
+  run.wall_s = (performance.now() - run.startedWall) / 1000;
+  run.detector = await detectorInfo();
+  run.stats = handle ? { ...handle.stats } : null;
+  return run;
+}
+
+async function stopAll() {
+  if (handle) { handle.stop(); await handle.done; }
+  handle = null;
+  if (synthSrc) synthSrc.stop();
+  if (!video.paused) video.pause();
+  ["#camStop", "#fileStop", "#synStop"].forEach((s) => { $(s).disabled = true; });
+  $("#camStart").disabled = false;
+  $("#fileStart").disabled = !$("#fileInput").files.length;
+  $("#synStart").disabled = !target;
+}
+
+/* ---- camera ---- */
+$("#camStart").onclick = async () => {
+  unlockAudio();
+  await stopAll();
+  newRun("camera");
+  $("#camStart").disabled = true;
+  showMedia(video);
+  video.removeAttribute("src");
+  handle = await startCameraAlerts({ video, onAlert, onStatus, onDetections });
+  if (!handle.ok) { showMedia(null); $("#camStart").disabled = false; return; }
+  $("#camStop").disabled = false;
+  showLoad();
+};
+$("#camStop").onclick = async () => { await stopAll(); showMedia(null); setIdle("Stopped."); };
+
+/* ---- video file ---- */
+$("#fileInput").onchange = () => { $("#fileStart").disabled = !$("#fileInput").files.length; };
+function seekSource(fps) {
+  let i = 0, stopped = false;
+  return {
+    element: video,
+    async nextFrame() {
+      const t = i++ / fps;
+      if (stopped || t > video.duration) return null;
+      await new Promise((r) => { video.addEventListener("seeked", r, { once: true }); video.currentTime = t; });
+      return { t };
+    },
+    stop() { stopped = true; },
+  };
+}
+async function startFile(every, fps) {
+  unlockAudio();
+  await stopAll();
+  const f = $("#fileInput").files[0];
+  if (!f) return null;
+  newRun("file", { name: f.name, every, fps });
+  video.srcObject = null;
+  video.src = URL.createObjectURL(f);
+  video.loop = false;
+  await new Promise((r, j) => { video.onloadeddata = r; video.onerror = () => j(new Error("This video cannot be played here.")); }).catch((e) => { onStatus({ state: "error", message: e.message }); throw e; });
+  showMedia(video);
+  $("#fileStart").disabled = true;
+  $("#fileStop").disabled = false;
+  if (every) {
+    video.pause();
+    handle = await startCameraAlerts({ source: seekSource(fps), onAlert, onStatus, onDetections });
+  } else {
+    handle = await startCameraAlerts({ source: video, onAlert, onStatus, onDetections, options: { maxFps: fps } });
+    video.onended = () => handle && handle.stop();
+    await video.play();
+  }
+  showLoad();
+  await handle.done;
+  $("#fileStart").disabled = false;
+  $("#fileStop").disabled = true;
+  if (run && run.kind === "file") setIdle(`Done: ${run.frames.length} frames, ${run.alerts.length} alert(s).`);
+  return finishRun();
+}
+$("#fileStart").onclick = () => startFile($("#fileEvery").checked, +$("#fileFps").value || 10).catch(() => {});
+$("#fileStop").onclick = async () => { await stopAll(); setIdle("Stopped."); };
+
+/* ---- synthetic approach ---- */
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+class SyntheticApproach {
+  constructor(canvas, img, box, cls, { d0 = 30, speedMps = 8, lateralM = 0, fps = 15, dEnd = 4, hfovDeg = 66, realtime = false, shakePx = 0, seed = 1 } = {}) {
+    Object.assign(this, { canvas, img, box, d0, v: speedMps, lateral: lateralM, fps, dEnd, realtime, shakePx });
+    this.rand = mulberry32(seed); // handlebar shake, reproducible
+    this.element = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.W = canvas.width;
+    this.H = canvas.height;
+    this.f = Math.max(this.W, this.H) / 2 / Math.tan((hfovDeg / 2) * Math.PI / 180);
+    this.objH = CLASS_H_M[cls] || 1.5;
+    this.durationS = speedMps > 0 ? Math.max(0.5, (d0 - dEnd) / speedMps) : 6;
+    this.i = 0;
+    this.stopped = false;
+    this.backdrop = this.makeBackdrop();
+    this.layer = this.makeLayer();
+  }
+  makeLayer() {
+    // The photo with its edges faded out, so its border is not a hard rectangle the detector
+    // could box as an object when the photo is drawn smaller than the frame.
+    const w = this.img.naturalWidth, h = this.img.naturalHeight, c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    x.drawImage(this.img, 0, 0);
+    x.globalCompositeOperation = "destination-in";
+    const fx = w * 0.12, fy = h * 0.12;
+    const gx = x.createLinearGradient(0, 0, w, 0);
+    gx.addColorStop(0, "rgba(0,0,0,0)"); gx.addColorStop(fx / w, "#000"); gx.addColorStop(1 - fx / w, "#000"); gx.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = gx; x.fillRect(0, 0, w, h);
+    const gy = x.createLinearGradient(0, 0, 0, h);
+    gy.addColorStop(0, "rgba(0,0,0,0)"); gy.addColorStop(fy / h, "#000"); gy.addColorStop(1 - fy / h, "#000"); gy.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = gy; x.fillRect(0, 0, w, h);
+    return c;
+  }
+  makeBackdrop() {
+    // Plain sky-to-road gradient in the photo's own colours (no extra objects to detect).
+    const c = document.createElement("canvas");
+    c.width = 1; c.height = 2;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(this.img, 0, 0, 1, 2);
+    const [r1, g1, b1, , r2, g2, b2] = x.getImageData(0, 0, 1, 2).data;
+    const g = this.ctx.createLinearGradient(0, 0, 0, this.H);
+    g.addColorStop(0, `rgb(${r1},${g1},${b1})`);
+    g.addColorStop(1, `rgb(${r2},${g2},${b2})`);
+    return g;
+  }
+  geometry(t) {
+    const d = Math.max(this.d0 - this.v * t, this.dEnd);
+    const s = (this.f * this.objH) / (d * (this.box.y2 - this.box.y1)); // pinhole: height = f * H / d
+    return { d, s, cx: this.W / 2 + (this.f * this.lateral) / d, cy: this.H / 2, ttc: this.v > 0 ? d / this.v : Infinity };
+  }
+  draw(t) {
+    const g = this.geometry(t), b = this.box, ctx = this.ctx;
+    const tcx = (b.x1 + b.x2) / 2, tcy = (b.y1 + b.y2) / 2;
+    if (this.shakePx) {
+      g.cx += (this.rand() * 2 - 1) * this.shakePx;
+      g.cy += (this.rand() * 2 - 1) * this.shakePx;
+    }
+    ctx.fillStyle = this.backdrop;
+    ctx.fillRect(0, 0, this.W, this.H);
+    ctx.setTransform(g.s, 0, 0, g.s, g.cx - tcx * g.s, g.cy - tcy * g.s);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(this.layer, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const hw = ((b.x2 - b.x1) * g.s) / 2, hh = ((b.y2 - b.y1) * g.s) / 2;
+    return { ...g, box: [g.cx - hw, g.cy - hh, g.cx + hw, g.cy + hh] };
+  }
+  async nextFrame() {
+    let t;
+    if (this.realtime) {
+      const now = performance.now();
+      if (this.start === undefined) this.start = now;
+      const wait = this.lastWall === undefined ? 0 : this.lastWall + 1000 / this.fps - now;
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      this.lastWall = performance.now();
+      t = (this.lastWall - this.start) / 1000;
+    } else {
+      t = this.i++ / this.fps;
+    }
+    if (this.stopped || t > this.durationS) return null;
+    const g = this.draw(t);
+    return { t, d: g.d, trueTTC: g.ttc, targetBox: g.box };
+  }
+  stop() { this.stopped = true; }
+}
+
+function loadImageFile(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error("This image cannot be read."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+function synthParams() {
+  return {
+    d0: +$("#d0").value || 30, speedMps: (+$("#kmh").value || 0) / 3.6, lateralM: +$("#lateral").value || 0,
+    fps: +$("#synFps").value || 15, roi: $("#roi").value, realtime: !$("#synEvery").checked, shakePx: +$("#shake").value || 0,
+  };
+}
+function drawSynthPreview() {
+  const p = synthParams();
+  const s = new SyntheticApproach(synth, photo, target, target.cls, p);
+  const g = s.draw(0);
+  showMedia(synth);
+  clearOverlay();
+  octx.strokeStyle = css("--info");
+  octx.lineWidth = 2;
+  octx.setLineDash([5, 5]);
+  octx.strokeRect(g.box[0], g.box[1], g.box[2] - g.box[0], g.box[3] - g.box[1]);
+  octx.setLineDash([]);
+  $("#chip").textContent = `start: ${p.d0} m · true TTC ${p.speedMps > 0 ? (p.d0 / p.speedMps).toFixed(1) + " s" : "∞"}`;
+}
+function renderTargets() {
+  const el = $("#targets");
+  const vs = photoDets.filter((d) => VEHICLES.includes(d.cls));
+  el.innerHTML = vs.length ? "" : `<span class="muted">No vehicle found in this photo; try another.</span>`;
+  vs.forEach((d) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${d.cls} ${d.score.toFixed(2)}`;
+    b.setAttribute("aria-pressed", String(d === target));
+    b.onclick = () => { target = d; renderTargets(); drawSynthPreview(); };
+    el.appendChild(b);
+  });
+  $("#synStart").disabled = !target;
+}
+async function setPhoto(file) {
+  onStatus({ state: "loading", message: "Loading the detector and finding vehicles in the photo…" });
+  photo = await loadImageFile(file);
+  photoDets = await detectOnce(photo, { minScore: 0.3 });
+  const motor = (d) => (["car", "bus", "truck", "motorcycle"].includes(d.cls) ? 1 : 0);
+  const vs = photoDets.filter((d) => VEHICLES.includes(d.cls)).sort((a, b) => motor(b) - motor(a) || b.score - a.score);
+  target = vs[0] || null;
+  renderTargets();
+  showLoad();
+  setIdle(target ? `Picked ${target.cls} (score ${target.score.toFixed(2)}). Tap another to change.` : "No vehicle found in this photo.");
+  if (target) drawSynthPreview();
+  return { width: photo.naturalWidth, height: photo.naturalHeight, dets: photoDets, target };
+}
+let photoReady = null;
+$("#imgInput").onchange = () => {
+  const f = $("#imgInput").files[0];
+  if (f) photoReady = setPhoto(f).catch((e) => { onStatus({ state: "error", message: e.message }); return null; });
+};
+["#d0", "#kmh", "#lateral"].forEach((s) => $(s).addEventListener("change", () => { if (target && !handle) drawSynthPreview(); }));
+
+async function runSynthetic(p = synthParams()) {
+  if (!target) throw new Error("no target vehicle");
+  unlockAudio();
+  await stopAll();
+  newRun("synthetic", { ...p, target: { cls: target.cls, score: target.score, box: [target.x1, target.y1, target.x2, target.y2] } });
+  synthSrc = new SyntheticApproach(synth, photo, target, target.cls, p);
+  synthSrc.realtime = !!p.realtime;
+  run.params.durationS = synthSrc.durationS;
+  run.params.expected_t_ttc2 = p.speedMps > 0 ? p.d0 / p.speedMps - 2 : null;
+  showMedia(synth);
+  $("#synStart").disabled = true;
+  $("#synStop").disabled = false;
+  handle = await startCameraAlerts({ source: synthSrc, onAlert, onStatus, onDetections, options: { roi: p.roi || "center" } });
+  showLoad();
+  await handle.done;
+  $("#synStart").disabled = false;
+  $("#synStop").disabled = true;
+  const r = await finishRun();
+  setIdle(`Done: ${r.alerts.length} alert(s) in ${r.frames.length} frames (${r.wall_s.toFixed(1)} s).`);
+  return r;
+}
+$("#synStart").onclick = () => runSynthetic().catch((e) => onStatus({ state: "error", message: e.message }));
+$("#synStop").onclick = async () => { await stopAll(); setIdle("Stopped."); };
+
+/* ---- hooks for e2e/camera.mjs ---- */
+window.cameraTest = {
+  photo: () => photoReady,
+  runSynthetic: (p) => runSynthetic({ ...synthParams(), ...p }),
+  runFile: (every = true, fps = 10) => startFile(every, fps),
+  loadDetector: async () => { await loadDetector(); return detectorInfo(); },
+  stop: stopAll,
+  ready: true,
+};
+setIdle("Choose a source.");
+</script>
+</body>
+</html>

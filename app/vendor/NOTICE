@@ -1,0 +1,27 @@
+Third-party files in app/vendor/ (used only by the optional camera alerts, app/js/camera.js)
+
+1. TensorFlow.js 4.22.0 (tfjs/)
+   tf-core.es2017.min.js, tf-converter.es2017.min.js, tf-backend-webgl.es2017.min.js,
+   tf-backend-cpu.es2017.min.js: unmodified dist files of the npm packages
+   @tensorflow/tfjs-core, @tensorflow/tfjs-converter, @tensorflow/tfjs-backend-webgl and
+   @tensorflow/tfjs-backend-cpu, version 4.22.0.
+   Copyright 2024 Google LLC. Licensed under the Apache License, Version 2.0: tfjs/LICENSE.
+   Source: https://github.com/tensorflow/tfjs
+
+2. COCO-SSD 2.2.3 (coco-ssd/coco-ssd.min.js)
+   Unmodified dist file of the npm package @tensorflow-models/coco-ssd 2.2.3. The app does not
+   need it at run time (camera.js runs the model itself); it is kept as the reference
+   implementation that e2e/camera.mjs compares against.
+   Copyright 2023 Google LLC. Licensed under the Apache License, Version 2.0: coco-ssd/LICENSE.
+   Source: https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd
+
+3. SSDLite MobileNet v2 COCO model weights (coco-ssd/lite_mobilenet_v2/)
+   From https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2/model.json
+   (the default model of COCO-SSD; TensorFlow Object Detection API model, Apache License 2.0:
+   coco-ssd/lite_mobilenet_v2/LICENSE, https://github.com/tensorflow/models).
+   MODIFIED by the RideSaathi team: large float32 weight tensors are stored as 8-bit integers
+   (affine quantization per tensor, the TF.js converter's uint8 scheme) to cut the download from
+   18.0 MB to 4.7 MB; TF.js turns them back into float32 when the model loads. The graph is
+   unchanged. Script: coco-ssd/quantize_weights.py. On six test photos the 8-bit weights found
+   the same objects as the original (mean box IoU 0.95, mean score difference 0.01).
+   The model was trained on the COCO dataset (annotations CC BY 4.0, https://cocodataset.org).

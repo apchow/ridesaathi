@@ -10,6 +10,8 @@ Run from the repo root: python docs/make_video.py
 """
 from __future__ import annotations
 
+import ast
+import json
 import shutil
 import subprocess
 import sys
@@ -54,7 +56,7 @@ def frame_text(title: str, lines: list[str], kicker: str = "") -> Image.Image:
 
 def frame_term(cmd: str, lines: list[str], highlight: int | None = None, cap=None) -> Image.Image:
     im = Image.new("RGB", (W, H), TERM_BG); d = ImageDraw.Draw(im, "RGBA")
-    d.rectangle([0, 0, W, 34], fill="#232A33"); d.text((16, 6), "ridesaathi — terminal (real output from this repository)", font=sans(17), fill="#9AA4B2")
+    d.rectangle([0, 0, W, 34], fill="#232A33"); d.text((16, 6), "ridesaathi — terminal (captured repo output, shortened for display)", font=sans(17), fill="#9AA4B2")
     y = 52
     d.text((24, y), f"$ {cmd}", font=mono(19), fill=GREEN); y += 32
     shown = lines[-17:]
@@ -94,7 +96,21 @@ def main():
     b_end = next(i for i, l in enumerate(demo) if l.startswith("== C"))
     A, B, C = demo[:a_end], demo[a_end:b_end], demo[b_end:b_end + 5]
     sos_line = next(l for l in A if "sos_built" in l)
-    sos_short = sos_line.split("{")[0] + '{"severity": "high", "clip": "last_10s_dashcam.mp4", "hospital": "H5, 23.8 min"}'
+    prefix, raw_payload = sos_line.split("{", 1)
+    payload = ast.literal_eval("{" + raw_payload)
+    hosp = payload.get("suggested_hospital") or payload.get("hospital") or {}
+    if isinstance(hosp, dict):
+        hid = hosp.get("id") or hosp.get("hospital_id") or hosp.get("name") or "?"
+        eta = hosp.get("eta_min")
+        hosp_summary = f"{hid}, {eta:.1f} min" if isinstance(eta, (int, float)) else str(hid)
+    else:
+        hosp_summary = str(hosp)
+    compact = {
+        "severity": payload.get("severity", "unknown"),
+        "clip": Path(str(payload.get("dashcam_clip") or payload.get("clip") or "last_10s_dashcam.mp4")).name,
+        "hospital": hosp_summary,
+    }
+    sos_short = prefix + json.dumps(compact)
     A_disp = [sos_short if l == sos_line else l for l in A]
 
     scenes: list[tuple[Image.Image, float, str | None]] = []  # (frame, seconds, wav to start with it)

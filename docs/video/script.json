@@ -1,0 +1,15 @@
+{
+  "voice_placeholder": {"name": "Ilia - Calm & Articulate Narrator", "voice_id": "kjjHZ9Z9xSYogUIuC2Fg", "note": "Replace with the team's own cloned voice (ElevenLabs) and regenerate with make_narration.md."},
+  "scenes": [
+    {"id": "01_title", "text": "RideSaathi. A phone-based safety assistant for two-wheeler riders. Built for theme three of the IIT Madras Road Safety Hackathon: emergency care for crash victims."},
+    {"id": "02_problem", "text": "Two-wheeler riders were forty-six point two percent of India's road deaths in 2024. In one study, only one in five crash victims reached hospital within the first hour."},
+    {"id": "03_three_stages", "text": "RideSaathi works before, during and after a crash. Before: it finds dangerous crossings from the hard braking already in fleet GPS. During: the phone camera warns when a vehicle is closing in. After: it checks for a fall, asks if you are okay, and sends an SOS."},
+    {"id": "04_on_the_phone", "text": "Every decision runs on the rider's own phone. The network is used only to deliver an SOS, and the app is a web app, so it can be wrapped as a native app later."},
+    {"id": "05_real_footage", "text": "This is one real night recording from a handlebar camera. The phone runs an on-device vehicle detector, a tracker, and a time-to-collision estimate. On this footage it raised six alerts. By eye, five were parked bikes or people at the roadside, and one was a shadow. So we are showing what we found, and what we fix next: parked-vehicle rules, lane width, and labelled data."},
+    {"id": "06_crash_model", "text": "For crash detection, the phone reads acceleration and rotation over about eight seconds. A random forest on nine features separates a fall from a pothole. On simulated data it catches ninety-nine point eight percent of crashes, with about one tenth of a percent false alarms. On real riding with no crashes in it, it gives about six false checks an hour. So the threshold is a pilot decision."},
+    {"id": "07_are_you_okay", "text": "A faster early model can start the Are you okay check about two seconds after an impact. The full model confirms it before any SOS goes out. The rider has twenty seconds to cancel by voice or by the helmet button."},
+    {"id": "08_near_miss", "text": "The near-miss engine finds dangerous spots from hard braking in ordinary fleet GPS. On a simulated city it found all ten planted danger spots within seven days. A three-year blackspot rule, with assumed crash rates, would have identified forty-two percent of them."},
+    {"id": "09_sos_path", "text": "Without signal, the thirty-two byte SOS waits on the phone and sends as soon as signal returns. In the native app, passing riders' phones can carry it. A suggested trauma-capable hospital goes to the dispatcher, who decides."},
+    {"id": "10_close", "text": "Every number here is simulated or labelled as such. Not yet tested: real crashes, a phone test of the camera, and a pilot. Our ask is a four-week pilot on one rural corridor. Thank you."}
+  ]
+}

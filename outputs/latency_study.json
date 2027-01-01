@@ -1,0 +1,1130 @@
+{
+  "warning": "SIMULATED traces only. These are not field accuracy figures, and the timings after an impact are simulator assumptions, not measurements.",
+  "question": "How soon after the impact can the phone decide, and what does deciding sooner cost?",
+  "method": {
+    "delays_s": [
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.5
+    ],
+    "post_window_rule": "[min(2.0, d - 0.5), d] seconds after the peak",
+    "impact_window_s": [
+      -0.3,
+      1.5
+    ],
+    "pre_window_s": [
+      -2.5,
+      -0.5
+    ],
+    "only_samples_up_to_the_decision": true,
+    "per_delay": "own forest (model.py recipe) and own threshold (model.py rule, validation set)",
+    "sets": {
+      "held_out": "held-out, same roads as training (roughness 0.05-0.45)",
+      "stress_very_rough": "stress: very rough roads (0.45-0.60), rougher than any training trace",
+      "stress_loose_mount": "stress: loose phone mount (wobble, rattle, slip), never in training"
+    },
+    "timing_checks": {
+      "timing_crash_settles_1s": {
+        "set": "timing check A: crashed bikes go still 1.0 s after the impact (simulator: 2.0 s)",
+        "watch": "recall",
+        "options": {
+          "crash_still_after_s": 1.0
+        }
+      },
+      "timing_events_settle_1p5s": {
+        "set": "timing check B: stops, drops and tip-overs go still 1.5 s after the hit (simulator: 0.5 s)",
+        "watch": "false_alarm_rate",
+        "options": {
+          "other_still_after_s": 1.5
+        }
+      }
+    },
+    "simulated_timings": {
+      "crash_still_after_s": 2.0,
+      "crash_slide_s": [
+        0.5,
+        2.0
+      ],
+      "hard_negative_still_after_s": 0.5,
+      "gps_update_hz": 1
+    }
+  },
+  "per_delay": [
+    {
+      "delay_s": 1.5,
+      "post_window_s": [
+        1.0,
+        1.5
+      ],
+      "threshold": 0.44,
+      "node_count": 12082,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.0029,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.0016,
+          0.0053
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.01,
+          "hard_brake": 0.008,
+          "phone_drop_at_stop": 0.002,
+          "pothole_then_stop": 0.0,
+          "tipover_parked": 0.0,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.984
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.0014,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.0004,
+            0.0052
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.005,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.0,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_very_rough": {
+          "recall": 0.995,
+          "false_alarm_rate": 0.1664,
+          "recall_ci95": [
+            0.9854,
+            0.9983
+          ],
+          "false_alarm_ci95": [
+            0.1478,
+            0.1868
+          ],
+          "per_class": {
+            "normal": 0.095,
+            "pothole": 0.285,
+            "speed_breaker": 0.35,
+            "hard_brake": 0.385,
+            "phone_drop_at_stop": 0.015,
+            "pothole_then_stop": 0.01,
+            "tipover_parked": 0.025,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.985
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.1643,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.1458,
+            0.1846
+          ],
+          "per_class": {
+            "normal": 0.04,
+            "pothole": 0.42,
+            "speed_breaker": 0.42,
+            "hard_brake": 0.22,
+            "phone_drop_at_stop": 0.01,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.04,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.99
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.825,
+          "false_alarm_rate": 0.0014,
+          "recall_ci95": [
+            0.7926,
+            0.8533
+          ],
+          "false_alarm_ci95": [
+            0.0004,
+            0.0052
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.74,
+            "crash_collision": 0.85,
+            "crash_upright": 0.885
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.28,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.2571,
+            0.3041
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.945,
+            "pothole_then_stop": 0.02,
+            "tipover_parked": 0.99,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        }
+      }
+    },
+    {
+      "delay_s": 2.0,
+      "post_window_s": [
+        1.5,
+        2.0
+      ],
+      "threshold": 0.42,
+      "node_count": 13438,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.002,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.001,
+          0.0041
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.002,
+          "speed_breaker": 0.002,
+          "hard_brake": 0.01,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.0,
+          "tipover_parked": 0.0,
+          "crash_fall": 1.0,
+          "crash_collision": 1.0,
+          "crash_upright": 0.984
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0,
+            0.0027
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.0,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "stress_very_rough": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.1657,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.1472,
+            0.1861
+          ],
+          "per_class": {
+            "normal": 0.115,
+            "pothole": 0.165,
+            "speed_breaker": 0.245,
+            "hard_brake": 0.475,
+            "phone_drop_at_stop": 0.02,
+            "pothole_then_stop": 0.09,
+            "tipover_parked": 0.05,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.99
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.17,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.1512,
+            0.1906
+          ],
+          "per_class": {
+            "normal": 0.045,
+            "pothole": 0.385,
+            "speed_breaker": 0.39,
+            "hard_brake": 0.235,
+            "phone_drop_at_stop": 0.005,
+            "pothole_then_stop": 0.09,
+            "tipover_parked": 0.04,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.94,
+          "false_alarm_rate": 0.0029,
+          "recall_ci95": [
+            0.9181,
+            0.9563
+          ],
+          "false_alarm_ci95": [
+            0.0011,
+            0.0073
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.015,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.93,
+            "crash_collision": 0.96,
+            "crash_upright": 0.93
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0564,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0455,
+            0.0698
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.015,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.19,
+            "pothole_then_stop": 0.015,
+            "tipover_parked": 0.175,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        }
+      }
+    },
+    {
+      "delay_s": 2.5,
+      "post_window_s": [
+        2.0,
+        2.5
+      ],
+      "threshold": 0.33,
+      "node_count": 14692,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.0037,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.0022,
+          0.0063
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.004,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.016,
+          "tipover_parked": 0.006,
+          "crash_fall": 1.0,
+          "crash_collision": 0.998,
+          "crash_upright": 0.986
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0007,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.0001,
+            0.004
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "stress_very_rough": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0907,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0768,
+            0.1069
+          ],
+          "per_class": {
+            "normal": 0.015,
+            "pothole": 0.035,
+            "speed_breaker": 0.045,
+            "hard_brake": 0.11,
+            "phone_drop_at_stop": 0.035,
+            "pothole_then_stop": 0.14,
+            "tipover_parked": 0.255,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.1521,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.1343,
+            0.1719
+          ],
+          "per_class": {
+            "normal": 0.005,
+            "pothole": 0.215,
+            "speed_breaker": 0.28,
+            "hard_brake": 0.03,
+            "phone_drop_at_stop": 0.02,
+            "pothole_then_stop": 0.325,
+            "tipover_parked": 0.19,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.99
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0029,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0011,
+            0.0073
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.005,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.01,
+            "tipover_parked": 0.005,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.0043,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.002,
+            0.0093
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.005,
+            "pothole_then_stop": 0.015,
+            "tipover_parked": 0.01,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        }
+      }
+    },
+    {
+      "delay_s": 3.0,
+      "post_window_s": [
+        2.0,
+        3.0
+      ],
+      "threshold": 0.28,
+      "node_count": 14204,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.0051,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.0033,
+          0.0081
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.004,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.02,
+          "tipover_parked": 0.012,
+          "crash_fall": 0.996,
+          "crash_collision": 0.998,
+          "crash_upright": 0.99
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0014,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0004,
+            0.0052
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_very_rough": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.1143,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.0987,
+            0.132
+          ],
+          "per_class": {
+            "normal": 0.03,
+            "pothole": 0.04,
+            "speed_breaker": 0.045,
+            "hard_brake": 0.2,
+            "phone_drop_at_stop": 0.035,
+            "pothole_then_stop": 0.155,
+            "tipover_parked": 0.295,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.1736,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.1546,
+            0.1943
+          ],
+          "per_class": {
+            "normal": 0.01,
+            "pothole": 0.255,
+            "speed_breaker": 0.315,
+            "hard_brake": 0.04,
+            "phone_drop_at_stop": 0.025,
+            "pothole_then_stop": 0.355,
+            "tipover_parked": 0.215,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0036,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0015,
+            0.0083
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.015,
+            "tipover_parked": 0.01,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.0057,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.0029,
+            0.0112
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.005,
+            "pothole_then_stop": 0.02,
+            "tipover_parked": 0.01,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        }
+      }
+    },
+    {
+      "delay_s": 3.5,
+      "post_window_s": [
+        2.0,
+        3.5
+      ],
+      "threshold": 0.35,
+      "node_count": 14642,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.0026,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.0014,
+          0.0049
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.002,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.014,
+          "tipover_parked": 0.002,
+          "crash_fall": 1.0,
+          "crash_collision": 0.998,
+          "crash_upright": 0.986
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0007,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.0001,
+            0.004
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "stress_very_rough": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.0864,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.0728,
+            0.1023
+          ],
+          "per_class": {
+            "normal": 0.015,
+            "pothole": 0.03,
+            "speed_breaker": 0.03,
+            "hard_brake": 0.135,
+            "phone_drop_at_stop": 0.01,
+            "pothole_then_stop": 0.135,
+            "tipover_parked": 0.25,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.1529,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.135,
+            0.1727
+          ],
+          "per_class": {
+            "normal": 0.005,
+            "pothole": 0.225,
+            "speed_breaker": 0.3,
+            "hard_brake": 0.035,
+            "phone_drop_at_stop": 0.015,
+            "pothole_then_stop": 0.29,
+            "tipover_parked": 0.2,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.995,
+          "false_alarm_rate": 0.0021,
+          "recall_ci95": [
+            0.9854,
+            0.9983
+          ],
+          "false_alarm_ci95": [
+            0.0007,
+            0.0063
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.01,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 0.99
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0043,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.002,
+            0.0093
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.02,
+            "tipover_parked": 0.005,
+            "crash_fall": 1.0,
+            "crash_collision": 0.995,
+            "crash_upright": 1.0
+          }
+        }
+      }
+    },
+    {
+      "delay_s": 4.5,
+      "post_window_s": [
+        2.0,
+        4.5
+      ],
+      "threshold": 0.31,
+      "node_count": 14532,
+      "validation": {
+        "recall": 0.9947,
+        "false_alarm_rate": 0.0031,
+        "recall_ci95": [
+          0.9895,
+          0.9973
+        ],
+        "false_alarm_ci95": [
+          0.0018,
+          0.0056
+        ],
+        "per_class": {
+          "normal": 0.0,
+          "pothole": 0.0,
+          "speed_breaker": 0.002,
+          "hard_brake": 0.0,
+          "phone_drop_at_stop": 0.0,
+          "pothole_then_stop": 0.016,
+          "tipover_parked": 0.004,
+          "crash_fall": 0.998,
+          "crash_collision": 0.998,
+          "crash_upright": 0.988
+        }
+      },
+      "results": {
+        "held_out": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0007,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.0001,
+            0.004
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.0,
+            "tipover_parked": 0.005,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_very_rough": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.105,
+          "recall_ci95": [
+            0.9936,
+            1.0
+          ],
+          "false_alarm_ci95": [
+            0.09,
+            0.1222
+          ],
+          "per_class": {
+            "normal": 0.035,
+            "pothole": 0.035,
+            "speed_breaker": 0.045,
+            "hard_brake": 0.18,
+            "phone_drop_at_stop": 0.015,
+            "pothole_then_stop": 0.16,
+            "tipover_parked": 0.265,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 1.0
+          }
+        },
+        "stress_loose_mount": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.1857,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.1662,
+            0.2069
+          ],
+          "per_class": {
+            "normal": 0.01,
+            "pothole": 0.27,
+            "speed_breaker": 0.315,
+            "hard_brake": 0.045,
+            "phone_drop_at_stop": 0.045,
+            "pothole_then_stop": 0.355,
+            "tipover_parked": 0.26,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_crash_settles_1s": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0029,
+          "recall_ci95": [
+            0.9879,
+            0.9991
+          ],
+          "false_alarm_ci95": [
+            0.0011,
+            0.0073
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.0,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.01,
+            "tipover_parked": 0.01,
+            "crash_fall": 0.995,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        },
+        "timing_events_settle_1p5s": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0043,
+          "recall_ci95": [
+            0.9906,
+            0.9997
+          ],
+          "false_alarm_ci95": [
+            0.002,
+            0.0093
+          ],
+          "per_class": {
+            "normal": 0.0,
+            "pothole": 0.0,
+            "speed_breaker": 0.005,
+            "hard_brake": 0.0,
+            "phone_drop_at_stop": 0.0,
+            "pothole_then_stop": 0.02,
+            "tipover_parked": 0.005,
+            "crash_fall": 1.0,
+            "crash_collision": 1.0,
+            "crash_upright": 0.995
+          }
+        }
+      }
+    }
+  ],
+  "fast_lane": {
+    "delay_s": 2.0,
+    "threshold": 0.55,
+    "full_delay_s": 4.5,
+    "full_threshold": 0.31,
+    "threshold_rule": "lowest threshold (0.01 steps) at which at most 0.1% of validation non-crash events would start the check early",
+    "sets": {
+      "validation": {
+        "crashes_started_early": 0.9893,
+        "non_crash_started_early": 0.0009,
+        "keep_policy": {
+          "recall": 0.9973,
+          "false_alarm_rate": 0.004
+        },
+        "confirm_policy": {
+          "recall": 0.9947,
+          "false_alarm_rate": 0.0031,
+          "prompts_withdrawn_non_crash": 0.0009,
+          "crashes_started_early_then_withdrawn": 0.0027
+        },
+        "app_today": {
+          "recall": 0.9947,
+          "false_alarm_rate": 0.0031
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.02,
+        "mean_time_to_sos_if_rider_silent_s": 22.02
+      },
+      "held_out": {
+        "crashes_started_early": 0.9917,
+        "non_crash_started_early": 0.0,
+        "keep_policy": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.0007
+        },
+        "confirm_policy": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0007,
+          "prompts_withdrawn_non_crash": 0.0,
+          "crashes_started_early_then_withdrawn": 0.0017
+        },
+        "app_today": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0007
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.02,
+        "mean_time_to_sos_if_rider_silent_s": 22.02
+      },
+      "stress_very_rough": {
+        "crashes_started_early": 0.995,
+        "non_crash_started_early": 0.1114,
+        "keep_policy": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.1736
+        },
+        "confirm_policy": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.105,
+          "prompts_withdrawn_non_crash": 0.0686,
+          "crashes_started_early_then_withdrawn": 0.0
+        },
+        "app_today": {
+          "recall": 1.0,
+          "false_alarm_rate": 0.105
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.01,
+        "mean_time_to_sos_if_rider_silent_s": 22.01
+      },
+      "stress_loose_mount": {
+        "crashes_started_early": 0.9967,
+        "non_crash_started_early": 0.1314,
+        "keep_policy": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.2221
+        },
+        "confirm_policy": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.1857,
+          "prompts_withdrawn_non_crash": 0.0364,
+          "crashes_started_early_then_withdrawn": 0.0
+        },
+        "app_today": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.1857
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.0,
+        "mean_time_to_sos_if_rider_silent_s": 22.0
+      },
+      "timing_crash_settles_1s": {
+        "crashes_started_early": 0.845,
+        "non_crash_started_early": 0.0014,
+        "keep_policy": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0043
+        },
+        "confirm_policy": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0029,
+          "prompts_withdrawn_non_crash": 0.0014,
+          "crashes_started_early_then_withdrawn": 0.0
+        },
+        "app_today": {
+          "recall": 0.9967,
+          "false_alarm_rate": 0.0029
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.38,
+        "mean_time_to_sos_if_rider_silent_s": 22.38
+      },
+      "timing_events_settle_1p5s": {
+        "crashes_started_early": 0.9933,
+        "non_crash_started_early": 0.0214,
+        "keep_policy": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0243
+        },
+        "confirm_policy": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0043,
+          "prompts_withdrawn_non_crash": 0.02,
+          "crashes_started_early_then_withdrawn": 0.0
+        },
+        "app_today": {
+          "recall": 0.9983,
+          "false_alarm_rate": 0.0043
+        },
+        "mean_check_start_s_for_confirmed_crashes": 2.01,
+        "mean_time_to_sos_if_rider_silent_s": 22.01
+      }
+    }
+  },
+  "compute_per_decision": {
+    "features_ms": 0.135,
+    "forest_sklearn_ms": 5.369,
+    "forest_plain_python_tree_walk_ms": 0.053,
+    "note": "Python 3 on the machine that ran the study; the browser engine was not timed here"
+  },
+  "voice_countdown_s": 20.0,
+  "runtime_s": 54.0,
+  "conclusion": {
+    "single_decision_at_2.0s": "Deciding once at 2.0 s matches 4.5 s on held-out data (caught 99.8% vs 99.8%, false alarms 0.00% vs 0.07%) but is fragile: if crashed bikes go still at 1.0 s instead of 2.0 s it catches 94.0% (at 4.5 s: 99.7%); if stops, drops and tip-overs take 1.5 s to go still, false alarms are 5.6% (at 4.5 s: 0.43%); on very rough roads 16.6% vs 10.5%.",
+    "single_decision_at_2.5s": "Deciding once at 2.5 s held up in every check here: caught 99.7% held-out and 99.8% in timing check A; false alarms 0.07% held-out, 0.43% in timing check B, 9.1% on very rough roads and 15.2% with a loose mount. But it judges stillness from only 0.5 s of data, which has not been tried on real rides.",
+    "fast_lane": "Fast lane with confirmation: start the voice check at 2.0 s when the 2.0 s model gives >= 0.55; the 4.5 s model still makes the SOS decision and withdraws the check if it disagrees. SOS decisions are exactly today's. Crashes that hear the check 2.5 s sooner: 99.2% held-out, 84.5% in timing check A. Check started and then withdrawn for non-crash events: 0.0% held-out, 2.0% in timing check B, 6.9% on very rough roads, 3.6% with a loose mount. Time to SOS for a silent rider: 22.02 s instead of 24.5 s.",
+    "recommendation": "Recommendation: keep the 4.5 s decision for the SOS and add the fast lane. It cannot catch fewer crashes than today and costs only withdrawn prompts. Do not replace 4.5 s with a single 2.0 s decision: it depends on post-impact timings the simulator assumes. A single 2.5 s decision is the next thing to test on real rides. Either way the saving is 2.0-2.5 s against a 20 s voice countdown, so the countdown, not the model, sets how fast an SOS goes out. Compute is not the bottleneck: about 0.19 ms per decision in plain Python."
+  }
+}

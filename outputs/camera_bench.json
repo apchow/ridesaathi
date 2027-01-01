@@ -1,0 +1,17 @@
+{
+ "detector_ms": {
+  "median": 611,
+  "p95": 891
+ },
+ "model_load_ms": 8181,
+ "backend": "webgl",
+ "headless": true,
+ "load_breakdown_ms": {
+  "scripts": 66,
+  "model_fetch_parse": 72,
+  "warmup_shader_compile": 8043
+ },
+ "frames": 189,
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "note": "Headless Chromium 158 on a 4-core cloud VM; WebGL runs on SwiftShader (software GPU), so per-frame times are far slower than a phone GPU. Not measured on a phone. Model: COCO-SSD lite (SSDLite MobileNet v2), 8-bit weights, 300x300 input, served from localhost. CPU backend measured separately: ~3000 ms/frame."
+}
