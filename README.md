@@ -1,6 +1,6 @@
 # RideSaathi: before, during and after a two-wheeler crash
 
-Entry for the IIT Madras Road Safety Hackathon 2027.
+Entry for the IIT Madras Road Safety Hackathon 2027, **Theme 03: Emergency Care that Saves Crash Victims**.
 
 RideSaathi is a phone web app for two-wheeler riders, built mobile-first so it can be wrapped as a native app, plus a near-miss engine for cities:
 
@@ -20,6 +20,18 @@ It **assists** riders, responders and cities. It does not replace 108 or 112.
 |---|---|
 | ![City dashboard](docs/screenshots/city_light.png) | ![SOS inbox](docs/screenshots/inbox_dark.png) |
 
+## Demo and pitch
+
+| What | Where |
+|---|---|
+| Demo video (1:54) | [`docs/RideSaathi_demo.mp4`](docs/RideSaathi_demo.mp4) · public link: _add YouTube/Drive link_ |
+| Pitch deck (10 slides) | [`docs/RideSaathi_deck.pdf`](docs/RideSaathi_deck.pdf) ([pptx](docs/RideSaathi_deck.pptx)) |
+| Idea submission text | [`docs/idea_submission.md`](docs/idea_submission.md) |
+
+The Stage 1 video and 10-slide deck are rebuilt from this repository by:
+- `python docs/make_video.py` — requires `ffmpeg`, `Pillow` (built with `raqm` for Devanagari shaping), and Linux font packages `fonts-noto-core` and `fonts-dejavu`. It captures console output from `demo.py`, `ridesaathi.crash.model`, and `ridesaathi.routing.router` (shortening the captured `sos_built` dict fields for terminal width), adds narrative captions, and mixes the pre-generated helmet WAVs in `outputs/voice/`.
+- `python docs/make_deck.py` — requires `pip install python-pptx` (and LibreOffice `soffice` on `PATH` to auto-export `docs/RideSaathi_deck.pdf` alongside `docs/RideSaathi_deck.pptx`; otherwise export the updated `.pptx` to `docs/RideSaathi_deck.pdf` manually before submitting).
+
 ## The problem
 
 - Two-wheeler riders were **46.2%** of India's road deaths in 2024, and **70.8%** of road deaths were on rural roads (MoRTH figures quoted on the hackathon page).
@@ -30,10 +42,25 @@ It **assists** riders, responders and cities. It does not replace 108 or 112.
 
 ## Run it
 
+## How it works
+
+1. **Sense.** The phone samples its motion sensors at 100 Hz and GPS; an optional dashcam (or the phone camera) gives vehicle boxes from an on-device detector.
+2. **Decide on the phone.** `crash/features.py` turns each 8 s window into nine features and `crash/model.py` (random forest) scores it; `hazard/ttc.py` turns growing boxes into time-to-collision and rate-limits alerts.
+3. **Ask the rider.** In the Python engine, `fusion.py` records simulated prompt and delivery events in a timeline log (using prompt strings/WAVs from `voice/prompts.py`) with a 20 s cancel window; the browser rider app (`app/`) plays the live check UI, while native Bluetooth headset I/O is proposed for the wrapped mobile build.
+4. **Send.** With signal, the SOS goes to contacts and a dispatcher (`app/` posts to `/api/sos`). Without signal, the web app queues locally until signal returns, while `relay/sim.py` simulates store-and-forward Bluetooth relay across passing app phones (proposed for the native wrapper).
+5. **Suggest a hospital.** For **high-severity** crashes, `routing/router.py` prefers a level 1-2 trauma-capable hospital if it is within 20 extra minutes of the nearest hospital; for lower severities, `choose()` picks the nearest hospital with a blood bank.
+
+## Run it
+
 Tested with Python 3.13 and Node 22 on Linux, CPU only.
 
 ```bash
 pip install -r requirements.txt
+python -m ridesaathi.crash.model      # train + evaluate the crash model
+python -m ridesaathi.relay.sim        # dead-zone relay sweep
+python -m ridesaathi.routing.router   # hospital choice for a sample location
+python -m ridesaathi.voice.prompts    # rebuild helmet prompts as WAV (needs espeak-ng)
+python demo.py                        # end-to-end simulated timelines
 ```
 
 ```bash
@@ -234,10 +261,10 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 
 | Name | Role |
 |---|---|
-| Apoorv | Lead, Integration ,API |
-| Ratujeet |Demo, Footage , Presentation|
-|Sharan |Connections ,Code|
-|Adamya |Testing, Evaluation|
+| Apoorv | Lead, Integration, API |
+| Ratujeet | Demo, Footage, Presentation |
+| Sharan | Connections, Code |
+| Adamya | Testing, Evaluation |
 
 ## Licence
 

@@ -16,9 +16,11 @@ PROMPTS = {
     "sos_sent_en": ("en", "No response. Sending your location to your emergency contacts and the nearest trauma centre."),
     "sos_sent_hi": ("hi", "कोई जवाब नहीं मिला। आपकी लोकेशन आपातकालीन संपर्कों और नज़दीकी ट्रॉमा सेंटर को भेजी जा रही है।"),
     "cancelled_en": ("en", "Okay. Alert cancelled. Ride safe."),
+    "cancelled_hi": ("hi", "ठीक है। अलर्ट रद्द कर दिया गया। सुरक्षित चलाइए।"),
     "vehicle_ahead_en": ("en", "Vehicle closing ahead."),
     "vehicle_ahead_hi": ("hi", "आगे गाड़ी पास आ रही है।"),
     "camera_paused_en": ("en", "Camera alerts paused. Low visibility."),
+    "camera_paused_hi": ("hi", "कैमरा अलर्ट रोके गए हैं। दिखाई कम दे रहा है।"),
 }
 
 
