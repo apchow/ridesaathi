@@ -1,6 +1,6 @@
 # RideSaathi: before, during and after a two-wheeler crash
 
-Entry for the IIT Madras Road Safety Hackathon 2027, **Theme 03: Emergency Care that Saves Crash Victims**.
+A personal project by Apoorv Chowdhary.
 
 RideSaathi is a phone web app for two-wheeler riders, built mobile-first so it can be wrapped as a native app, plus a near-miss engine for cities:
 
@@ -10,7 +10,7 @@ RideSaathi is a phone web app for two-wheeler riders, built mobile-first so it c
 
 It **assists** riders, responders and cities. It does not replace 108 or 112.
 
-> **Read this first.** Most result numbers here come from **simulated** data or stated assumptions, and are labelled so. The real-data numbers are: crash false alarms on 4.8 hours of public real two-wheeler riding (no crashes in it), and camera replays of real road video. None of it is field accuracy, and real crash recall is not measured. The pilot plan says how we would get real figures.
+> **Read this first.** Most result numbers here come from **simulated** data or stated assumptions, and are labelled so. The real-data numbers are: crash false alarms on 4.8 hours of public real two-wheeler riding (no crashes in it), and camera replays of real road video. None of it is field accuracy, and real crash recall is not measured. The roadmap says what it would take to get real figures.
 
 | Rider app (day) | Rider app (night) |
 |---|---|
@@ -20,27 +20,11 @@ It **assists** riders, responders and cities. It does not replace 108 or 112.
 |---|---|
 | ![City dashboard](docs/screenshots/city_light.png) | ![SOS inbox](docs/screenshots/inbox_dark.png) |
 
-## Demo and pitch
-
-| What | Where |
-|---|---|
-| Demo video (1:54) | [`docs/RideSaathi_demo.mp4`](docs/RideSaathi_demo.mp4) · public link: _add YouTube/Drive link_ |
-| Pitch deck (10 slides) | [`docs/RideSaathi_deck.pdf`](docs/RideSaathi_deck.pdf) ([pptx](docs/RideSaathi_deck.pptx)) |
-| Idea submission text | [`docs/idea_submission.md`](docs/idea_submission.md) |
-
-The Stage 1 video and 10-slide deck are rebuilt from this repository by:
-- `python docs/make_video.py` — requires `ffmpeg`, `Pillow` (built with `raqm` for Devanagari shaping), and Linux font packages `fonts-noto-core` and `fonts-dejavu`. It captures console output from `demo.py`, `ridesaathi.crash.model`, and `ridesaathi.routing.router` (shortening the captured `sos_built` dict fields for terminal width), adds narrative captions, and mixes the pre-generated helmet WAVs in `outputs/voice/`.
-- `python docs/make_deck.py` — requires `pip install python-pptx` (and LibreOffice `soffice` on `PATH` to auto-export `docs/RideSaathi_deck.pdf` alongside `docs/RideSaathi_deck.pptx`; otherwise export the updated `.pptx` to `docs/RideSaathi_deck.pdf` manually before submitting).
-
 ## The problem
 
-- Two-wheeler riders were **46.2%** of India's road deaths in 2024, and **70.8%** of road deaths were on rural roads (MoRTH figures quoted on the hackathon page).
+- Two-wheeler riders were **46.2%** of India's road deaths in 2024, and **70.8%** of road deaths were on rural roads (MoRTH figures, as quoted on the [IIT Madras CoERS road safety page](https://coers.iitm.ac.in/road-safety-hackathon-2027/)).
 - In a Sangli, Maharashtra study, only **20.6%** of crash victims reached hospital within the first hour. Delay came from transport (33%), money (30.5%) and not knowing where to go (14.6%) (PMC11896012).
 - A spot becomes an official blackspot only after serious crashes pile up over 3 years (MoRTH definition: about 500 m with 5 fatal or grievous crashes, or 10 deaths, in 3 calendar years). Meanwhile the GPS of buses, autos, cabs and delivery bikes already shows where vehicles brake hard for people crossing.
-
-**Pitch video (3 min, three.js animation with narration and sound effects):** [docs/video/RideSaathi_pitch_animated.mp4](docs/video/RideSaathi_pitch_animated.mp4) · **Pitch deck PDF (14 pages):** [docs/deck/RideSaathi_deck.pdf](docs/deck/RideSaathi_deck.pdf) · **Slide video:** [docs/deck/RideSaathi_pitch.mp4](docs/deck/RideSaathi_pitch.mp4) · **What we flag and what we fix:** [docs/evaluation_flags.md](docs/evaluation_flags.md)
-
-## Run it
 
 ## How it works
 
@@ -114,10 +98,6 @@ python -m ridesaathi.nearmiss.evaluate
 
 ```bash
 python -m ridesaathi.export_app
-```
-
-```bash
-node docs/deck/export.mjs
 ```
 
 ## Results (mostly simulated; real-data checks are marked)
@@ -212,9 +192,8 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 | `ridesaathi/crash/` | Crash simulator, features, model, latency study, real-data check |
 | `ridesaathi/hazard/`, `relay/`, `routing/`, `voice/`, `fusion.py` | TTC, SOS packet + relay model, hospital router, voice prompts, state machine |
 | `ridesaathi/export_app.py` | Exports the models and demo data the app uses |
-| `tools/` | Replays a real video through the app's camera code and cuts annotated demo clips; renders the pitch video and its sound |
-| `docs/video/` | The three.js pitch video: page, narration, clip frames, and the rendered MP4 |
-| `docs/` | Write-up, architecture, crash model, camera, real-data check, pitch deck (`docs/deck/`), demo script, judge Q&A |
+| `tools/` | Replays a real video through the app's camera code and cuts annotated demo clips |
+| `docs/` | Architecture, crash model, camera, real-data check, real-footage findings, internal API contracts, screenshots |
 
 ## Where it fails
 
@@ -235,14 +214,18 @@ For a high-severity crash it prefers a level 1-2 trauma centre with 24x7 CT if t
 
 The rider app costs a rider nothing beyond a phone mount (approximate, a few hundred rupees). A Bluetooth helmet headset (approximate, from ₹1,500) and a dashcam are optional. The near-miss engine runs on telemetry fleets already collect, on one small server. All prices are estimates to be confirmed.
 
-## Pilot plan (four weeks after shortlisting)
+## Roadmap
 
-1. Week 1: one fleet shares GPS logs for one ward; map no-signal stretches on one rural corridor; confirm trauma capability with the hospitals on it.
-2. Weeks 2-3: 20 to 30 riders use the app; log false crash alarms per 100 km, cancels and hazard alerts per hour; walk the top near-miss hotspots with the city's engineers.
-3. Week 3: staged SOS drops in no-signal stretches; measure delivery times.
-4. Week 4: report every figure, including failures.
+Not built yet, roughly in order:
 
-No real 108 call is placed in the pilot. SOS messages go to a test inbox the team controls.
+1. **Real data.** Train on licensed real no-crash riding and measure false checks per 100 km; check crash recall with staged falls. Real crash recall is unmeasured today.
+2. **Camera.** Label a real clip set, ignore vehicles that do not close on the rider, steady boxes against handlebar wobble, tune the dark pause on real night video, add an auto-rickshaw class.
+3. **Native wrapper.** Bluetooth relay between phones and headset input/output.
+4. **Safety of SOS.** Sign packets and check them at a gateway; add a consent screen and retention policy for ride data.
+5. **Hospitals and dispatch.** Replace the made-up list with one checked with hospitals; integrate with a real emergency gateway only with the authority's approval.
+6. **Pilot.** One fleet's GPS logs for one ward, then 20 to 30 riders, with every figure reported, failures included.
+
+No real 108 or 112 call is placed; SOS messages go to a local test inbox.
 
 ## Data, tools and licences
 
@@ -255,16 +238,7 @@ No real 108 call is placed in the pilot. SOS messages go to a test inbox the tea
 | Fonts: Oswald, Inter, IBM Plex Mono, Noto Sans Devanagari | Google Fonts, bundled in `app/fonts/` | SIL Open Font License 1.1 |
 | numpy, scipy, scikit-learn, matplotlib, joblib, pytest | PyPI | BSD / PSF-style |
 | Voice prompt WAVs | Generated with espeak-ng (a tool we run) | espeak-ng GPL-3.0, not bundled |
-| Road statistics | IIT Madras hackathon page (MoRTH 2024); Sangli study PMC11896012 | Cited |
-
-## Team
-
-| Name | Role |
-|---|---|
-| Apoorv | Lead, Integration, API |
-| Ratujeet | Demo, Footage, Presentation |
-| Sharan | Connections, Code |
-| Adamya | Testing, Evaluation |
+| Road statistics | MoRTH 2024, as quoted on the IIT Madras CoERS road safety page; Sangli study PMC11896012 | Cited |
 
 ## Licence
 

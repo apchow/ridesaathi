@@ -7,9 +7,9 @@ Run: offline replay of the app's own camera code (COCO-SSD lite on WebGL, IoU tr
 
 Whole-video result: 6 alerts, 162 of 1,643 sampled frames with a detection, classes person 88, motorcycle 54, bicycle 19, car 6, truck 2. The alerter never paused, even on the dark stretches. No auto-rickshaw class exists, so auto-rickshaws are not counted.
 
-Honest read of the 6 alerts (checked by eye on the frames): none is a clear closing hazard. Five are a parked or kerb-side motorbike or a person at the roadside, and one is a dark shadow on the road. This is the finding to show, and the first thing to fix (lane width and parked vehicles).
+Honest read of the 6 alerts (checked by eye on the frames): none is a clear closing hazard. Five are a parked or kerb-side motorbike or a person at the roadside, and one is a dark shadow on the road. This is the first thing to fix (lane width and parked vehicles).
 
-| # | Clip | Start in video | What it shows | What the app did | Use it to show |
+| # | Clip | Start in video | What it shows | What the app did | What it tells us |
 |---|---|---|---|---|---|
 | 01 | dark_start_glare | 0:00 | Almost black, headlight glare, blur | Nothing detected; no pause | The camera is weak in the dark |
 | 02 | roadside_pedestrian_alert | 0:58 | Quiet road; a person at the roadside | Alert at 1:01.8, TTC 2.0 s (person 4-5 m) | A false alert on a pedestrian that is not approaching |
@@ -24,4 +24,4 @@ Honest read of the 6 alerts (checked by eye on the frames): none is a clear clos
 
 Not in these clips: a turn (the camera has no turn detection), a clear closing car (none in this footage), any fall or crash (the video has no motion sensors, so the crash check cannot run on it).
 
-Before sharing outside the team: faces and number plates are visible. Blur them first.
+Before sharing the clips: faces and number plates are visible. Blur them first.

@@ -8,11 +8,11 @@ RideSaathi covers a two-wheeler rider **before** a crash (near-miss hotspots lea
 
 ## Pages
 
-| Page | Who uses it | Owner |
-|---|---|---|
-| `app/index.html` | Rider, on the phone (mobile first, works on desktop) | UI agent |
-| `app/city.html` | City road engineer: near-miss hotspot dashboard | Server/dashboard agent |
-| `app/inbox.html` | Pilot SOS test inbox (stands in for the 108 dispatcher; no real dispatch) | Server/dashboard agent |
+| Page | Who uses it |
+|---|---|
+| `app/index.html` | Rider, on the phone (mobile first, works on desktop) |
+| `app/city.html` | City road engineer: near-miss hotspot dashboard |
+| `app/inbox.html` | Pilot SOS test inbox (stands in for the 108 dispatcher; no real dispatch) |
 
 All pages use `app/css/tokens.css` (design tokens, light/dark, shared components). Do not edit `tokens.css`; add page CSS in your own file. Light is default; dark follows `prefers-color-scheme` or `html[data-theme="dark"]`; `html[data-theme="light"]` forces light.
 
@@ -25,17 +25,17 @@ All pages use `app/css/tokens.css` (design tokens, light/dark, shared components
 
 ## Data files (`app/data/`)
 
-### `crash_model.json` (engine agent, from `ridesaathi/export_app.py`)
+### `crash_model.json` (from `ridesaathi/export_app.py`)
 ```json
 {"features": ["peak_acc_g", "..."], "threshold": 0.5, "trigger_g": 2.5, "n_trees": 200,
  "trees": [{"f": [0, -2, ...], "t": [3.1, 0, ...], "l": [1, -1, ...], "r": [2, -1, ...], "p": [0.0, 0.93, ...]}]}
 ```
 Node arrays per tree: `f` feature index (`-2` at a leaf), `t` threshold (go left if `value <= t`, with `value` rounded to float32), `l`/`r` child index (`-1` at a leaf), `p` crash probability at the node (normalised leaf value). Forest probability = mean of leaf `p` over trees (same as scikit-learn `predict_proba`).
 
-### `hospitals.json` (engine agent)
+### `hospitals.json`
 `[{"id": "H1", "name": "...", "lat": 12.92, "lon": 79.13, "trauma_level": "none|level1|level2", "ct_24x7": false, "neurosurgery": false, "blood_bank": false}]`, from `data/sample/hospitals_SAMPLE.csv`. SAMPLE data.
 
-### `demo_sensors.json` (engine agent)
+### `demo_sensors.json`
 ```json
 {"fs": 100,
  "traces": {"pothole": {"acc": [[ax, ay, az], ...], "gyro": [[gx, gy, gz], ...], "speed_kmh": [...]},
@@ -47,10 +47,10 @@ Node arrays per tree: `f` feature index (`-2` at a leaf), `t` threshold (go left
 ```
 Traces are 8 s at 100 Hz from `ridesaathi.crash.simulate`, peak near 3 s.
 
-### `city.json` (me, from `ridesaathi.nearmiss.evaluate`)
+### `city.json` (from `ridesaathi.nearmiss.evaluate`)
 Synthetic city geometry: `streets` (`[{name, coords: [[lat, lon], [lat, lon]]}]`), `highway` (`{name, coords}`), `signals` (`[[lat, lon]]`), `dead_zones` (`[{name, coords: [[lat, lon], [lat, lon]]}]`, a stretch of the highway with no mobile signal), `bbox` (`[lat0, lon0, lat1, lon1]`), `simulation_truth.zones` (planted conflict points: `{id, lat, lon, street, kind, p_conflict, serious_crashes_per_year}`; shown only behind a "simulation check" toggle, never used by the engine).
 
-### `hotspots.json` (me, from `ridesaathi.nearmiss`; the server returns the same shape at `/api/hotspots`)
+### `hotspots.json` (from `ridesaathi.nearmiss`; the server returns the same shape at `/api/hotspots`)
 ```json
 {"generated": "ISO time", "source": "text", "simulated": true,
  "summary": {"trips": 0, "km": 0, "points": 0, "hard_brakes": 0, "windows_scored": 0, "hotspots": 0},
@@ -62,7 +62,7 @@ Synthetic city geometry: `streets` (`[{name, coords: [[lat, lon], [lat, lon]]}]`
 ```
 `rate_ratio` = hard braking here divided by what is normal for this kind of spot (midblock or junction), shrunk towards 1 when there is little data (empirical Bayes). `nudge_kmh` = speed the rider app suggests when approaching.
 
-### `demo_route.json` (me)
+### `demo_route.json`
 ```json
 {"samples": [{"t": 0, "lat": 0, "lon": 0, "speed_mps": 0, "heading_deg": 90, "signal": true}],
  "beats": {"nudge_hotspot_id": "N3", "hard_brake_t": 0, "camera_t": 0, "pothole_t": 0, "signal_lost_t": 0, "fall_t": 0},
@@ -70,10 +70,10 @@ Synthetic city geometry: `streets` (`[{name, coords: [[lat, lon], [lat, lon]]}]`
 ```
 1 Hz samples of a simulated ride: city streets past a hotspot (with a hard brake there), then out onto the highway into the no-signal stretch, ending at the fall.
 
-### `nearmiss_eval.json` (me)
+### `nearmiss_eval.json`
 Near-miss engine vs the 3-year blackspot rule on the synthetic city: zones found per week of fleet data, blackspot identification by year, assumptions.
 
-## JavaScript engine API (`app/js/engine/`, engine agent)
+## JavaScript engine API (`app/js/engine/`)
 
 Pure functions/classes, no DOM, run in browsers and Node 22 (ES modules). Each mirrors a Python module and is checked against fixtures exported from Python (`app/test/fixtures.json`, `node --test app/test/`).
 
@@ -129,7 +129,7 @@ export class NudgeEngine {
 export function haversineM(lat1, lon1, lat2, lon2); export function bearingDeg(lat1, lon1, lat2, lon2);
 ```
 
-## Server API (`ridesaathi/server.py`, server/dashboard agent; Python standard library only)
+## Server API (`ridesaathi/server.py`, Python standard library only)
 
 `python -m ridesaathi.server [--host 0.0.0.0] [--port 8000] [--cert cert.pem --key key.pem]` serves `app/` at `/` and:
 
@@ -145,13 +145,3 @@ export function haversineM(lat1, lon1, lat2, lon2); export function bearingDeg(l
 SOS messages go to `outputs/sos_inbox.jsonl`: a **test inbox**. Nothing is sent to 108 or 112.
 
 The near-miss state the server keeps is `ridesaathi.nearmiss.hotspots.NearMissMap` (see that module): `NearMissMap.load(path)`, `.add_trips(trip, t, lat, lon, speed)` (returns hard-brake events), `.score()` (returns the `hotspots.json` dict).
-
-## File ownership while building
-
-| Owner | Files |
-|---|---|
-| Me (lead) | `ridesaathi/nearmiss/*`, `app/css/tokens.css`, `app/fonts/*`, `app/data/{city,hotspots,demo_route,nearmiss_eval}.json`, `docs/dev_contracts.md`, README, CI, `.gitignore` |
-| Engine agent | `app/js/engine/*`, `app/test/*`, `ridesaathi/export_app.py`, `app/data/{crash_model,hospitals,demo_sensors}.json`, `tests/test_export_app.py` |
-| UI agent | `app/index.html`, `app/css/app.css`, `app/js/*.js` (not `engine/`, `camera.js`, `city.js`, `inbox.js`), `app/manifest.webmanifest`, `app/sw.js`, `app/icons/*`, `e2e/rider_app.mjs` |
-| Server/dashboard agent | `ridesaathi/server.py`, `tests/test_server.py`, `app/city.html`, `app/inbox.html`, `app/js/city.js`, `app/js/inbox.js`, `app/css/dashboard.css`, `e2e/dashboards.mjs` |
-| Camera agent | `app/js/camera.js`, `app/vendor/*`, `app/camera-test.html`, `e2e/camera.mjs` |
