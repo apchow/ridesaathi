@@ -1,7 +1,7 @@
 """Check the crash model on REAL phone motion recordings (riding and driving), not simulated ones.
 
 The model (v4) is trained on simulated traces only; no real recording is in its training.
-This script asks the question a judge will ask:
+This script asks the obvious next question:
 "does it false-alarm on real roads?" It downloads openly published phone recordings, converts them to
 our CSV format (see load_csv.py), runs the same whole-ride pipeline the phone uses (classify_csv.events),
 and counts how often the 2.5 g trigger fires and how often the model would start the "Are you okay?" check.

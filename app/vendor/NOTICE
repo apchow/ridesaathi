@@ -19,7 +19,7 @@ Third-party files in app/vendor/ (used only by the optional camera alerts, app/j
    From https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2/model.json
    (the default model of COCO-SSD; TensorFlow Object Detection API model, Apache License 2.0:
    coco-ssd/lite_mobilenet_v2/LICENSE, https://github.com/tensorflow/models).
-   MODIFIED by the RideSaathi team: large float32 weight tensors are stored as 8-bit integers
+   MODIFIED by the RideSaathi project: large float32 weight tensors are stored as 8-bit integers
    (affine quantization per tensor, the TF.js converter's uint8 scheme) to cut the download from
    18.0 MB to 4.7 MB; TF.js turns them back into float32 when the model loads. The graph is
    unchanged. Script: coco-ssd/quantize_weights.py. On six test photos the 8-bit weights found
